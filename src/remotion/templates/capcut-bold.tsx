@@ -10,16 +10,16 @@ export const SlideCapcutBold: React.FC<{ imageUrl: string; text: string }> = ({ 
     extrapolateRight: "clamp",
   });
 
-  // Text spring pop-in
-  const textProgress = spring({ frame: frame - 8, fps, config: { damping: 120, stiffness: 200 } });
-  const textScale = interpolate(textProgress, [0, 1], [0.6, 1]);
+  // Text spring pop-in (damping:200 = instant snap, the official TikTok template value)
+  const textProgress = spring({ frame: frame - 5, fps, config: { damping: 200 }, durationInFrames: 5 });
+  const textScale = interpolate(textProgress, [0, 1], [0.8, 1]);
   const textOpacity = interpolate(frame, [5, 18], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  // Text slide up
-  const textY = interpolate(textProgress, [0, 1], [40, 0]);
+  // Text slide up (50px like official template)
+  const textY = interpolate(textProgress, [0, 1], [50, 0]);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
@@ -70,10 +70,12 @@ export const SlideCapcutBold: React.FC<{ imageUrl: string; text: string }> = ({ 
             lineHeight: 1.25,
             opacity: textOpacity,
             transform: `translateY(${textY}px) scale(${textScale})`,
-            textShadow: "0 4px 30px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.5)",
-            WebkitTextStroke: "1px rgba(0,0,0,0.3)",
+            WebkitTextStroke: "16px black",
+            paintOrder: "stroke" as const,
+            textTransform: "uppercase" as const,
+            whiteSpace: "pre-wrap" as const,
             maxWidth: "100%",
-            wordBreak: "keep-all",
+            wordBreak: "keep-all" as const,
           }}
         >
           {text}
