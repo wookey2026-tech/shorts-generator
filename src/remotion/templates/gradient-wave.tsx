@@ -60,10 +60,10 @@ export const SlideGradientWave: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={68}
+        fontSize={72}
         color="#fff"
         position="bottom"
-        fontFamily="'Jua', sans-serif"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={14}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

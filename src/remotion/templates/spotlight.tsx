@@ -64,10 +64,10 @@ export const SlideSpotlight: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={62}
+        fontSize={72}
         color="#fff"
         position="center"
-        fontFamily="'Noto Sans KR', sans-serif"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={12}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

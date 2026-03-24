@@ -73,10 +73,10 @@ export const SlidePaper: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={48}
+        fontSize={72}
         color="#2c2020"
         position="bottom"
-        fontFamily="'Gaegu', cursive"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={0}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

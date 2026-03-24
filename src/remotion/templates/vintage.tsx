@@ -64,10 +64,10 @@ export const SlideVintage: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={56}
+        fontSize={72}
         color="#f5e6d0"
         position="bottom"
-        fontFamily="'Noto Serif KR', serif"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={8}
         strokeColor="rgba(30,20,5,0.8)"
         slideIndex={slideIndex}

@@ -64,10 +64,10 @@ export const SlideTypewriter: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={48}
+        fontSize={72}
         color="#333"
         position="center"
-        fontFamily="'Courier New', 'Noto Sans Mono', monospace"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={0}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

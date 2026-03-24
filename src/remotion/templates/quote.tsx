@@ -67,10 +67,10 @@ export const SlideQuote: React.FC<{
           <SubtitleRenderer
             text={text}
             style={subtitleStyle as SubtitleStyle}
-            fontSize={60}
+            fontSize={72}
             color="#fff"
             position="center"
-            fontFamily="'Noto Serif KR', serif"
+            fontFamily="'Black Han Sans', sans-serif"
             strokeWidth={10}
             strokeColor="rgba(0,0,0,0.9)"
             delaySec={subtitleDelay}

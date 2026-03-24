@@ -52,10 +52,10 @@ export const SlideNewsFlash: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={56}
+        fontSize={72}
         color="#fff"
         position="center"
-        fontFamily="'Noto Sans KR', sans-serif"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={0}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}

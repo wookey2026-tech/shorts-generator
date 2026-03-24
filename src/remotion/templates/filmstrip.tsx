@@ -87,10 +87,10 @@ export const SlideFilmstrip: React.FC<{
         <SubtitleRenderer
           text={text}
           style={subtitleStyle as SubtitleStyle}
-          fontSize={56}
+          fontSize={72}
           color="#fff"
           position="bottom"
-          fontFamily="'Noto Sans KR', sans-serif"
+          fontFamily="'Black Han Sans', sans-serif"
           strokeWidth={10}
           slideIndex={slideIndex}
           delaySec={subtitleDelay}

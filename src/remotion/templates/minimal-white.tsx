@@ -52,10 +52,10 @@ export const SlideMinimalWhite: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={56}
+        fontSize={72}
         color="#1a1a2e"
         position="center"
-        fontFamily="'Noto Sans KR', sans-serif"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={0}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

@@ -26,22 +26,22 @@ export const SlideCanvaClean: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#fafafa", overflow: "hidden" }}>
       {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "65%", objectFit: "cover", transform: `scale(${scale})` }} />
+        <Img src={imageUrl} style={{ width: "100%", height: "80%", objectFit: "cover", transform: `scale(${scale})` }} />
       ) : (
-        <div style={{ width: "100%", height: "65%", background: "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)" }} />
+        <div style={{ width: "100%", height: "80%", background: "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)" }} />
       )}
       <AbsoluteFill style={{ justifyContent: "flex-end" }}>
-        <div style={{ width: "100%", height: "40%", backgroundColor: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", position: "relative" }}>
+        <div style={{ width: "100%", height: "20%", backgroundColor: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", position: "relative" }}>
           <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: `${barWidth}%`, maxWidth: 120, height: 4, backgroundColor: "#6366f1", borderRadius: 2 }} />
         </div>
       </AbsoluteFill>
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={56}
+        fontSize={72}
         color="#1a1a2e"
         position="center"
-        fontFamily="'Jua', sans-serif"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={0}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}

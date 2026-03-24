@@ -77,10 +77,10 @@ export const SlideMagazine: React.FC<{
             <SubtitleRenderer
               text={text}
               style={subtitleStyle as SubtitleStyle}
-              fontSize={64}
+              fontSize={72}
               color="#fff"
               position="center"
-              fontFamily="'Noto Serif KR', serif"
+              fontFamily="'Black Han Sans', sans-serif"
               strokeWidth={0}
               slideIndex={slideIndex}
               delaySec={subtitleDelay}

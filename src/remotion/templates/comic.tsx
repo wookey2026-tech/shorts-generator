@@ -95,10 +95,10 @@ export const SlideComic: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={58}
+        fontSize={72}
         color="#000"
         position="center"
-        fontFamily="'Do Hyeon', sans-serif"
+        fontFamily="'Black Han Sans', sans-serif"
         strokeWidth={0}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}

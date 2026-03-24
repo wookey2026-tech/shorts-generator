@@ -50,7 +50,7 @@ export const SlideFullText: React.FC<{
         <SubtitleRenderer
           text={text}
           style={subtitleStyle as SubtitleStyle}
-          fontSize={80}
+          fontSize={72}
           color="#fff"
           position="center"
           fontFamily="'Black Han Sans', sans-serif"

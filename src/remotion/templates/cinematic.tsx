@@ -47,10 +47,10 @@ export const SlideCinematic: React.FC<{
           <SubtitleRenderer
             text={text}
             style={subtitleStyle as SubtitleStyle}
-            fontSize={58}
+            fontSize={72}
             color="#fff"
             position="bottom"
-            fontFamily="'Noto Serif KR', serif"
+            fontFamily="'Black Han Sans', sans-serif"
             strokeWidth={12}
             slideIndex={slideIndex}
             delaySec={subtitleDelay}
