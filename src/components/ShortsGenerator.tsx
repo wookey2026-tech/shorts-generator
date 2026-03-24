@@ -28,12 +28,27 @@ const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[]
   { id: "gradient-wave", name: "Gradient Wave", desc: "컬러풀 웨이브", color: "from-green-400 to-cyan-500" },
 ];
 
-const SUBTITLE_STYLES: { id: SubtitleStyle; name: string; desc: string }[] = [
-  { id: "snap", name: "Snap", desc: "즉시 등장" },
-  { id: "typing", name: "Typing", desc: "타자기" },
-  { id: "bounce", name: "Bounce", desc: "바운스" },
-  { id: "highlight", name: "Highlight", desc: "하이라이트" },
-  { id: "fade", name: "Fade", desc: "페이드" },
+const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
+  { id: "snap", name: "스냅" },
+  { id: "typing", name: "타자기" },
+  { id: "bounce", name: "바운스" },
+  { id: "highlight", name: "하이라이트" },
+  { id: "fade", name: "페이드" },
+  { id: "glow", name: "글로우" },
+  { id: "neon", name: "네온" },
+  { id: "shake", name: "쉐이크" },
+  { id: "pop", name: "팝" },
+  { id: "slide-left", name: "슬라이드 L" },
+  { id: "slide-right", name: "슬라이드 R" },
+  { id: "slide-up", name: "슬라이드 Up" },
+  { id: "wave", name: "웨이브" },
+  { id: "blur-in", name: "블러인" },
+  { id: "color-shift", name: "컬러체인지" },
+  { id: "outline-pulse", name: "아웃라인" },
+  { id: "rotate-in", name: "회전" },
+  { id: "glitch", name: "글리치" },
+  { id: "karaoke", name: "노래방" },
+  { id: "split", name: "스플릿" },
 ];
 
 const CAMERA_KEYWORDS = ["줌인", "줌아웃", "클로즈업", "와이드", "팬 왼쪽", "팬 오른쪽", "틸트 업", "틸트 다운", "시네마틱", "패럴랙스", "회전", "정적", "close-up", "wide", "pan left", "pan right", "tilt up", "tilt down", "cinematic", "parallax", "rotate", "static"];
@@ -60,7 +75,7 @@ export function ShortsGenerator() {
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>("snap");
   const [bgmFile, setBgmFile] = useState<File | null>(null);
   const [bgmPreview, setBgmPreview] = useState("");
-  const [bgmVolume, setBgmVolume] = useState(0.3);
+  const [bgmVolume, setBgmVolume] = useState(0.2);
   const [rendering, setRendering] = useState(false);
   const [error, setError] = useState("");
 
@@ -207,17 +222,17 @@ export function ShortsGenerator() {
             {/* Subtitle style */}
             <section>
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                자막 효과
+                자막 효과 ({SUBTITLE_STYLES.length}개)
               </h2>
-              <div className="flex gap-1.5 flex-wrap">
+              <div className="grid grid-cols-5 gap-1.5">
                 {SUBTITLE_STYLES.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => setSubtitleStyle(s.id)}
-                    className={`px-3 py-1.5 rounded-lg border text-xs transition-all ${
+                    className={`py-1.5 rounded-lg border text-[11px] transition-all ${
                       subtitleStyle === s.id
-                        ? "border-indigo-500 bg-indigo-500/10 text-indigo-300"
-                        : "border-gray-700 bg-gray-800/30 text-gray-400 hover:border-gray-600"
+                        ? "border-indigo-500 bg-indigo-500/10 text-indigo-300 font-bold"
+                        : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
                     }`}
                   >
                     {s.name}
@@ -329,7 +344,7 @@ export function ShortsGenerator() {
                           <input
                             value={slide.prompt}
                             onChange={(e) => handlePromptChange(i, e.target.value)}
-                            placeholder="프롬프트 (예: 카페 풍경, 클로즈업)"
+                            placeholder="프롬프트 입력 → 자막 자동 생성 (예: 오늘의 커피 한잔, 클로즈업)"
                             className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors"
                           />
                         </div>
@@ -345,23 +360,26 @@ export function ShortsGenerator() {
                       </div>
                     </div>
 
-                    {/* Bottom row */}
-                    <div className="flex items-center gap-3 pl-[92px]">
+                    {/* Bottom row - aligned with image */}
+                    <div className="flex items-center gap-3">
                       <div className="flex items-center gap-1">
-                        <span className="text-[10px] text-gray-500">시간</span>
-                        <select
-                          value={slide.durationSec}
-                          onChange={(e) => handleDurationChange(i, Number(e.target.value))}
-                          className="bg-gray-900 border border-gray-700 rounded px-2 py-0.5 text-xs text-gray-300 focus:outline-none"
-                        >
-                          {[2, 3, 4, 5, 6, 8].map((s) => (
-                            <option key={s} value={s}>{s}초</option>
-                          ))}
-                        </select>
+                        {[2, 3, 4, 5, 6, 8].map((s) => (
+                          <button
+                            key={s}
+                            onClick={() => handleDurationChange(i, s)}
+                            className={`w-7 h-7 rounded text-[10px] font-medium transition-all ${
+                              slide.durationSec === s
+                                ? "bg-indigo-500/20 border border-indigo-500 text-indigo-300"
+                                : "bg-gray-800/50 border border-gray-700/50 text-gray-500 hover:border-gray-600"
+                            }`}
+                          >
+                            {s}s
+                          </button>
+                        ))}
                       </div>
                       {slide.prompt && (
-                        <span className="text-[10px] text-gray-500 bg-gray-700/50 px-2 py-0.5 rounded">
-                          카메라: {camera}
+                        <span className="text-[10px] text-gray-500 bg-gray-700/30 px-2 py-0.5 rounded">
+                          {camera}
                         </span>
                       )}
                     </div>

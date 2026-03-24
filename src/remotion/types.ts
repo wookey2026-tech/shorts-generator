@@ -17,7 +17,12 @@ export type TemplateId =
   | "magazine"
   | "gradient-wave";
 
-export type SubtitleStyle = "snap" | "typing" | "bounce" | "highlight" | "fade";
+export type SubtitleStyle =
+  | "snap" | "typing" | "bounce" | "highlight" | "fade"
+  | "glow" | "neon" | "shake" | "pop" | "slide-left"
+  | "slide-right" | "slide-up" | "wave" | "blur-in"
+  | "color-shift" | "outline-pulse" | "rotate-in"
+  | "glitch" | "karaoke" | "split";
 
 export type ShortsProps = {
   slides: Slide[];
