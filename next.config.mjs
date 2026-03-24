@@ -1,0 +1,12 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  webpack: (config) => {
+    config.externals = [...(config.externals || []), "puppeteer-core", "@remotion/renderer", "@remotion/bundler"];
+    return config;
+  },
+  experimental: {
+    serverComponentsExternalPackages: ["@remotion/renderer", "@remotion/bundler", "remotion"],
+  },
+};
+
+export default nextConfig;
