@@ -1,9 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlideComic: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlideComic: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -105,19 +113,15 @@ export const SlideComic: React.FC<{ imageUrl: string; text: string; subtitleStyl
           borderTop: "42px solid #fff",
         }} />
 
-        <div style={{
-          fontSize: 58,
-          fontWeight: 900,
-          fontFamily: "'Bangers', 'Arial Black', Impact, sans-serif",
-          color: "#000",
-          textAlign: "center",
-          lineHeight: 1.2,
-          letterSpacing: "0.04em",
-          textTransform: "uppercase",
-          wordBreak: "keep-all",
-          WebkitTextStroke: "1px rgba(0,0,0,0.2)",
-        }}>
-          {text}
+        <div style={{ position: "relative", width: "100%", minHeight: 120, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={subtitleFontSize || 58}
+            color={subtitleColor || "#000"}
+            strokeWidth={0}
+            position={subtitlePosition || "center"}
+          />
         </div>
       </div>
     </AbsoluteFill>

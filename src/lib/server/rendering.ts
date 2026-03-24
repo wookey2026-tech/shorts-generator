@@ -10,6 +10,9 @@ export type RenderRequestPayload = {
   renderDir: string;
   template: string;
   subtitleStyle: string;
+  subtitleFontSize: number;
+  subtitleColor: string;
+  subtitlePosition: "bottom" | "center" | "top";
   bgmVolume: number;
   bgmUrl: string;
   slides: Array<{
@@ -47,6 +50,9 @@ export async function parseRenderFormData(formData: FormData): Promise<RenderReq
   const { renderDir, uploadDir } = await ensureRenderDirectories(requestId);
   const template = (formData.get("template") as string) || "capcut-bold";
   const subtitleStyle = (formData.get("subtitleStyle") as string) || "snap";
+  const subtitleFontSize = parseInt((formData.get("subtitleFontSize") as string) || "72");
+  const subtitleColor = (formData.get("subtitleColor") as string) || "#ffffff";
+  const subtitlePosition = (formData.get("subtitlePosition") as "bottom" | "center" | "top") || "bottom";
   const bgmVolume = parseFloat((formData.get("bgmVolume") as string) || "0.3");
 
   let bgmUrl = "";
@@ -95,6 +101,9 @@ export async function parseRenderFormData(formData: FormData): Promise<RenderReq
     renderDir,
     template,
     subtitleStyle,
+    subtitleFontSize,
+    subtitleColor,
+    subtitlePosition,
     bgmVolume,
     bgmUrl,
     slides,
@@ -113,6 +122,9 @@ export async function renderShortsVideo(
     bgColor: "#000000",
     bgmUrl: payload.bgmUrl,
     bgmVolume: payload.bgmVolume,
+    subtitleFontSize: payload.subtitleFontSize,
+    subtitleColor: payload.subtitleColor,
+    subtitlePosition: payload.subtitlePosition,
   };
 
   const composition = await selectComposition({

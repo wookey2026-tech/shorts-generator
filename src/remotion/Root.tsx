@@ -22,9 +22,10 @@ export const RemotionRoot: React.FC = () => {
         slides: defaultSlides,
         template: "capcut-bold" as const,
         subtitleStyle: "snap" as const,
+        transition: "fade" as const,
         bgColor: "#000000",
         bgmUrl: "",
-        bgmVolume: 0.3,
+        bgmVolume: 0.15,
       }}
       calculateMetadata={({ props }) => {
         const fps = 30;

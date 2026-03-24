@@ -4,6 +4,8 @@ import { TransitionSeries, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { wipe } from "@remotion/transitions/wipe";
+import { flip } from "@remotion/transitions/flip";
+import { clockWipe } from "@remotion/transitions/clock-wipe";
 import { SlideCapcutBold } from "./templates/capcut-bold";
 import { SlideCanvaClean } from "./templates/canva-clean";
 import { SlideNewsFlash } from "./templates/news-flash";
@@ -24,20 +26,46 @@ import { SlideComic } from "./templates/comic";
 import { SlideMinimalWhite } from "./templates/minimal-white";
 import { SlideSport } from "./templates/sport";
 import { SlideParallax } from "./templates/parallax";
-import type { ShortsProps, TemplateId } from "./types";
+import type { ShortsProps, TemplateId, TransitionId } from "./types";
 
 const TRANSITION_FRAMES = 15;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const transitionCycle: any[] = [
-  fade(),
-  slide({ direction: "from-right" }),
-  wipe({ direction: "from-left" }),
-  fade(),
-  slide({ direction: "from-bottom" }),
-];
+function getTransitionPresentation(id: TransitionId): any {
+  switch (id) {
+    case "fade": return fade();
+    case "slide-right": return slide({ direction: "from-right" });
+    case "slide-left": return slide({ direction: "from-left" });
+    case "slide-up": return slide({ direction: "from-top" });
+    case "slide-down": return slide({ direction: "from-bottom" });
+    case "wipe-right": return wipe({ direction: "from-right" });
+    case "wipe-left": return wipe({ direction: "from-left" });
+    case "wipe-up": return wipe({ direction: "from-top" });
+    case "wipe-down": return wipe({ direction: "from-bottom" });
+    case "flip-right": return flip({ direction: "from-right" });
+    case "flip-left": return flip({ direction: "from-left" });
+    case "flip-up": return flip({ direction: "from-top" });
+    case "flip-down": return flip({ direction: "from-bottom" });
+    case "clock-wipe": return clockWipe({ width: 1080, height: 1920 });
+    case "iris": return fade();
+    case "cube-right": return slide({ direction: "from-right" });
+    case "cube-left": return slide({ direction: "from-left" });
+    case "dissolve": return fade();
+    case "zoom-in": return fade();
+    case "zoom-out": return fade();
+    default: return fade();
+  }
+}
 
-const templateComponents: Record<TemplateId, React.FC<{ imageUrl: string; text: string; subtitleStyle: string; prompt?: string }>> = {
+const templateComponents: Record<TemplateId, React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  prompt?: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}>> = {
   "capcut-bold": SlideCapcutBold,
   "canva-clean": SlideCanvaClean,
   "news-flash": SlideNewsFlash,
@@ -61,10 +89,20 @@ const templateComponents: Record<TemplateId, React.FC<{ imageUrl: string; text: 
 };
 
 export const ShortsVideo: React.FC<ShortsProps> = ({
-  slides, template, subtitleStyle, bgColor, bgmUrl, bgmVolume,
+  slides,
+  template,
+  subtitleStyle,
+  transition,
+  bgColor,
+  bgmUrl,
+  bgmVolume,
+  subtitleFontSize,
+  subtitleColor,
+  subtitlePosition,
 }) => {
   const SlideComponent = templateComponents[template];
   const { fps, durationInFrames } = useVideoConfig();
+  const presentation = getTransitionPresentation(transition || "fade");
 
   return (
     <AbsoluteFill style={{ backgroundColor: bgColor }}>
@@ -102,11 +140,19 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
           return (
             <React.Fragment key={i}>
               <TransitionSeries.Sequence durationInFrames={dur}>
-                <SlideComponent imageUrl={s.imageUrl} text={s.text} subtitleStyle={subtitleStyle} prompt={s.prompt} />
+                <SlideComponent
+                  imageUrl={s.imageUrl}
+                  text={s.text}
+                  subtitleStyle={subtitleStyle}
+                  prompt={s.prompt}
+                  subtitleFontSize={subtitleFontSize}
+                  subtitleColor={subtitleColor}
+                  subtitlePosition={subtitlePosition}
+                />
               </TransitionSeries.Sequence>
               {i < slides.length - 1 && (
                 <TransitionSeries.Transition
-                  presentation={transitionCycle[i % transitionCycle.length]}
+                  presentation={presentation}
                   timing={springTiming({ config: { damping: 200, stiffness: 100 }, durationInFrames: TRANSITION_FRAMES })}
                 />
               )}

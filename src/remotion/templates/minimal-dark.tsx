@@ -3,8 +3,15 @@ import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from 
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlideMinimalDark: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text, subtitleStyle,
+export const SlideMinimalDark: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -42,10 +49,10 @@ export const SlideMinimalDark: React.FC<{ imageUrl: string; text: string; subtit
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={52}
+        fontSize={subtitleFontSize || 52}
         strokeWidth={0}
-        color="rgba(255,255,255,0.92)"
-        position="bottom"
+        color={subtitleColor || "rgba(255,255,255,0.92)"}
+        position={subtitlePosition || "bottom"}
       />
     </AbsoluteFill>
   );

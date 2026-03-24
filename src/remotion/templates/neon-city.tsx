@@ -3,8 +3,15 @@ import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from 
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlideNeonCity: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text, subtitleStyle,
+export const SlideNeonCity: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -92,10 +99,10 @@ export const SlideNeonCity: React.FC<{ imageUrl: string; text: string; subtitleS
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={64}
+        fontSize={subtitleFontSize || 64}
         strokeWidth={0}
-        color={neonCyan}
-        position="bottom"
+        color={subtitleColor || neonCyan}
+        position={subtitlePosition || "bottom"}
       />
     </AbsoluteFill>
   );

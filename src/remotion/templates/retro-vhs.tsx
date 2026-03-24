@@ -4,8 +4,16 @@ import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
 
-export const SlideRetroVhs: React.FC<{ imageUrl: string; text: string; subtitleStyle: string; prompt?: string }> = ({
-  imageUrl, text, subtitleStyle, prompt,
+export const SlideRetroVhs: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  prompt?: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
 
@@ -48,7 +56,14 @@ export const SlideRetroVhs: React.FC<{ imageUrl: string; text: string; subtitleS
         {timestamp}
       </div>
 
-      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={64} strokeWidth={14} />
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={subtitleFontSize || 64}
+        color={subtitleColor}
+        position={subtitlePosition}
+        strokeWidth={14}
+      />
     </AbsoluteFill>
   );
 };

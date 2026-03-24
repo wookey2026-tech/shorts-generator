@@ -3,8 +3,15 @@ import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlideParallax: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text, subtitleStyle,
+export const SlideParallax: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -61,11 +68,11 @@ export const SlideParallax: React.FC<{ imageUrl: string; text: string; subtitleS
         <SubtitleRenderer
           text={text}
           style={subtitleStyle as SubtitleStyle}
-          fontSize={64}
+          fontSize={subtitleFontSize || 64}
           strokeWidth={14}
-          color="#fff"
+          color={subtitleColor || "#fff"}
           strokeColor="rgba(0,0,0,0.9)"
-          position="bottom"
+          position={subtitlePosition || "bottom"}
         />
       </div>
     </AbsoluteFill>

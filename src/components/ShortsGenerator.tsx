@@ -2,8 +2,9 @@
 
 import React, { useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
-import type { TemplateId, SubtitleStyle } from "@/remotion/types";
-import { detectCameraPreset } from "@/lib/camera-detect";
+import type { TemplateId, SubtitleStyle, TransitionId } from "@/remotion/types";
+import { detectCameraPreset, CAMERA_PRESETS } from "@/lib/camera-detect";
+import type { CameraPreset } from "@/lib/camera-detect";
 
 const VideoPreview = dynamic(() => import("./VideoPreview"), { ssr: false });
 
@@ -14,6 +15,7 @@ type SlideInput = {
   subtitle: string;
   durationSec: number;
   ttsUrl: string;
+  cameraPreset: CameraPreset | "auto";
 };
 
 const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[] = [
@@ -62,7 +64,30 @@ const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
   { id: "split", name: "스플릿" },
 ];
 
-const CAMERA_KEYWORDS = ["줌인", "줌아웃", "클로즈업", "와이드", "팬 왼쪽", "팬 오른쪽", "틸트 업", "틸트 다운", "시네마틱", "패럴랙스", "회전", "정적", "close-up", "wide", "pan left", "pan right", "tilt up", "tilt down", "cinematic", "parallax", "rotate", "static"];
+const TRANSITIONS: { id: TransitionId; name: string }[] = [
+  { id: "fade", name: "페이드" },
+  { id: "slide-right", name: "슬라이드 →" },
+  { id: "slide-left", name: "슬라이드 ←" },
+  { id: "slide-up", name: "슬라이드 ↑" },
+  { id: "slide-down", name: "슬라이드 ↓" },
+  { id: "wipe-right", name: "와이프 →" },
+  { id: "wipe-left", name: "와이프 ←" },
+  { id: "wipe-up", name: "와이프 ↑" },
+  { id: "wipe-down", name: "와이프 ↓" },
+  { id: "flip-right", name: "플립 →" },
+  { id: "flip-left", name: "플립 ←" },
+  { id: "flip-up", name: "플립 ↑" },
+  { id: "flip-down", name: "플립 ↓" },
+  { id: "clock-wipe", name: "시계 와이프" },
+  { id: "iris", name: "아이리스" },
+  { id: "cube-right", name: "큐브 →" },
+  { id: "cube-left", name: "큐브 ←" },
+  { id: "dissolve", name: "디졸브" },
+  { id: "zoom-in", name: "줌 인" },
+  { id: "zoom-out", name: "줌 아웃" },
+];
+
+const CAMERA_KEYWORDS = ["줌인", "줌아웃", "클로즈업", "와이드", "팬 왼쪽", "팬 오른쪽", "틸트 업", "틸트 다운", "시네마틱", "패럴랙스", "회전", "정적", "슬로우줌인", "슬로우줌아웃", "드리프트 좌", "드리프트 우", "바운스", "쉐이크", "플래시", "돌리", "브리딩", "스웨이", "close-up", "wide", "pan left", "pan right", "tilt up", "tilt down", "cinematic", "parallax", "rotate", "static", "slow zoom in", "slow zoom out", "drift left", "drift right", "bounce", "shake", "flash", "dolly", "breathe", "sway"];
 
 function extractSubtitleFromPrompt(prompt: string): string {
   let subtitle = prompt;
@@ -79,19 +104,26 @@ const EMPTY_SLIDES: SlideInput[] = Array.from({ length: 5 }, () => ({
   subtitle: "",
   durationSec: 3,
   ttsUrl: "",
+  cameraPreset: "auto" as const,
 }));
 
 export function ShortsGenerator() {
   const [slides, setSlides] = useState<SlideInput[]>(EMPTY_SLIDES);
   const [template, setTemplate] = useState<TemplateId>("capcut-bold");
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>("snap");
+  const [transition, setTransition] = useState<TransitionId>("fade");
   const [bgmFile, setBgmFile] = useState<File | null>(null);
   const [bgmPreview, setBgmPreview] = useState("");
-  const [bgmVolume, setBgmVolume] = useState(0.2);
+  const bgmVolume = 0.15;
+  const [ttsFile, setTtsFile] = useState<File | null>(null);
+  const [ttsPreview, setTtsPreview] = useState("");
   const [ttsLoading, setTtsLoading] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [renderProgress, setRenderProgress] = useState(0);
   const [renderStatus, setRenderStatus] = useState("idle");
+  const [subtitleFontSize, setSubtitleFontSize] = useState(72);
+  const [subtitleColor, setSubtitleColor] = useState("#ffffff");
+  const [subtitlePosition, setSubtitlePosition] = useState<"bottom" | "center" | "top">("bottom");
   const [error, setError] = useState("");
 
   const handleImageChange = useCallback((index: number, file: File | null) => {
@@ -105,9 +137,8 @@ export function ShortsGenerator() {
     });
   }, []);
 
-  // Auto-translate to Korean if non-Korean text detected
   const translateToKorean = useCallback(async (text: string): Promise<string> => {
-    if (!text || /[가-힣]/.test(text)) return text; // already Korean
+    if (!text || /[가-힣]/.test(text)) return text;
     try {
       const res = await fetch("/api/translate", {
         method: "POST",
@@ -131,7 +162,6 @@ export function ShortsGenerator() {
       return next;
     });
 
-    // Auto-translate after typing stops (debounce via timeout)
     const cleaned = extractSubtitleFromPrompt(prompt);
     if (cleaned && !/[가-힣]/.test(cleaned)) {
       const timer = setTimeout(async () => {
@@ -164,6 +194,14 @@ export function ShortsGenerator() {
     });
   }, []);
 
+  const handleCameraChange = useCallback((index: number, preset: CameraPreset | "auto") => {
+    setSlides((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], cameraPreset: preset };
+      return next;
+    });
+  }, []);
+
   const handleDrop = useCallback((index: number, e: React.DragEvent) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
@@ -176,10 +214,15 @@ export function ShortsGenerator() {
     const url = URL.createObjectURL(file);
     setBgmFile(file);
     setBgmPreview(url);
-    // Auto-set volume: BGM with TTS (narration) = low, BGM only = higher
-    const hasText = slides.some((s) => s.subtitle.trim() || s.prompt.trim());
-    setBgmVolume(hasText ? 0.15 : 0.45);
-  }, [bgmPreview, slides]);
+  }, [bgmPreview]);
+
+  const handleTtsFileChange = useCallback((file: File | null) => {
+    if (!file) return;
+    if (ttsPreview) URL.revokeObjectURL(ttsPreview);
+    const url = URL.createObjectURL(file);
+    setTtsFile(file);
+    setTtsPreview(url);
+  }, [ttsPreview]);
 
   const generateTts = useCallback(async () => {
     setTtsLoading(true);
@@ -189,7 +232,6 @@ export function ShortsGenerator() {
       for (let i = 0; i < updated.length; i++) {
         const text = updated[i].subtitle || updated[i].prompt;
         if (!text.trim()) continue;
-        // Revoke previous TTS URL
         if (updated[i].ttsUrl) URL.revokeObjectURL(updated[i].ttsUrl);
         const res = await fetch("/api/tts", {
           method: "POST",
@@ -208,7 +250,6 @@ export function ShortsGenerator() {
     }
   }, [slides]);
 
-  // Auto-generate TTS for all slides with text (called during render)
   const autoGenerateTts = useCallback(async () => {
     setTtsLoading(true);
     try {
@@ -315,9 +356,14 @@ export function ShortsGenerator() {
         if (s.image) formData.append(`image_${i}`, s.image);
       });
       if (bgmFile) formData.append("bgmFile", bgmFile);
+      if (ttsFile) formData.append("ttsFile", ttsFile);
       formData.append("requestId", requestId);
       formData.append("template", template);
       formData.append("subtitleStyle", subtitleStyle);
+      formData.append("transition", transition);
+      formData.append("subtitleFontSize", String(subtitleFontSize));
+      formData.append("subtitleColor", subtitleColor);
+      formData.append("subtitlePosition", subtitlePosition);
       formData.append("bgmVolume", String(bgmVolume));
       formData.append("slides", JSON.stringify(
         slides.map((s, i) => ({
@@ -362,7 +408,7 @@ export function ShortsGenerator() {
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8">
         {/* Left: Input */}
         <div className="space-y-6">
-          {/* Templates */}
+          {/* 1. Templates */}
           <section>
             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
               템플릿
@@ -386,9 +432,9 @@ export function ShortsGenerator() {
             </div>
           </section>
 
-          {/* TTS + Subtitle style + BGM row */}
+          {/* 2. [Subtitle effects] | [Transition effects] - side by side */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Subtitle style */}
+            {/* Subtitle effects */}
             <section>
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                 자막 효과 ({SUBTITLE_STYLES.length}개)
@@ -410,62 +456,169 @@ export function ShortsGenerator() {
               </div>
             </section>
 
+            {/* Transition effects */}
+            <section>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                전환 효과 ({TRANSITIONS.length}개)
+              </h2>
+              <div className="grid grid-cols-5 gap-1.5">
+                {TRANSITIONS.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setTransition(t.id)}
+                    className={`py-1.5 rounded-lg border text-[11px] transition-all ${
+                      transition === t.id
+                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-300 font-bold"
+                        : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
+                    }`}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* 3. Font Options */}
+          <section className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-4 flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Font</span>
+              <div className="flex bg-gray-900 rounded-lg p-1">
+                {[
+                  { label: "S", size: 48 },
+                  { label: "M", size: 72 },
+                  { label: "L", size: 96 },
+                ].map((f) => (
+                  <button
+                    key={f.size}
+                    onClick={() => setSubtitleFontSize(f.size)}
+                    className={`w-8 h-8 rounded-md text-xs font-bold transition-all ${
+                      subtitleFontSize === f.size ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Color</span>
+              <div className="flex gap-2">
+                {[
+                  { name: "white", hex: "#ffffff" },
+                  { name: "yellow", hex: "#ffff00" },
+                  { name: "green", hex: "#00ff00" },
+                  { name: "cyan", hex: "#00ffff" },
+                  { name: "pink", hex: "#ff00ff" },
+                  { name: "red", hex: "#ff0000" },
+                ].map((c) => (
+                  <button
+                    key={c.hex}
+                    onClick={() => setSubtitleColor(c.hex)}
+                    className={`w-6 h-6 rounded-full border-2 transition-all ${
+                      subtitleColor === c.hex ? "border-indigo-400 scale-125 shadow-lg shadow-indigo-500/50" : "border-transparent hover:scale-110"
+                    }`}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Pos</span>
+              <div className="flex bg-gray-900 rounded-lg p-1">
+                {(["top", "center", "bottom"] as const).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setSubtitlePosition(p)}
+                    className={`px-3 h-8 rounded-md text-[10px] font-bold uppercase transition-all ${
+                      subtitlePosition === p ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 4. [BGM upload] | [TTS upload] - side by side */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* BGM */}
             <section>
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                 배경음악
               </h2>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const input = document.createElement("input");
+                    input.type = "file";
+                    input.accept = "audio/*";
+                    input.onchange = (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0];
+                      handleBgmChange(file || null);
+                    };
+                    input.click();
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-800/30 text-xs text-gray-400 hover:border-gray-600 transition-all"
+                >
+                  {bgmFile ? bgmFile.name.slice(0, 20) : "음악 파일 선택"}
+                </button>
+                {bgmFile && (
                   <button
                     onClick={() => {
-                      const input = document.createElement("input");
-                      input.type = "file";
-                      input.accept = "audio/*";
-                      input.onchange = (e) => {
-                        const file = (e.target as HTMLInputElement).files?.[0];
-                        handleBgmChange(file || null);
-                      };
-                      input.click();
+                      if (bgmPreview) URL.revokeObjectURL(bgmPreview);
+                      setBgmFile(null);
+                      setBgmPreview("");
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-800/30 text-xs text-gray-400 hover:border-gray-600 transition-all"
+                    className="text-xs text-red-400 hover:text-red-300"
                   >
-                    {bgmFile ? bgmFile.name.slice(0, 20) : "음악 파일 선택"}
+                    제거
                   </button>
-                  {bgmFile && (
-                    <button
-                      onClick={() => {
-                        if (bgmPreview) URL.revokeObjectURL(bgmPreview);
-                        setBgmFile(null);
-                        setBgmPreview("");
-                      }}
-                      className="text-xs text-red-400 hover:text-red-300"
-                    >
-                      제거
-                    </button>
-                  )}
-                </div>
-                {/* Volume slider */}
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-gray-500 w-8">볼륨</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={bgmVolume}
-                    onChange={(e) => setBgmVolume(Number(e.target.value))}
-                    className="flex-1 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
-                  />
-                  <span className="text-[10px] text-gray-500 w-8 text-right">
-                    {Math.round(bgmVolume * 100)}%
-                  </span>
-                </div>
+                )}
+              </div>
+            </section>
+
+            {/* TTS upload */}
+            <section>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                음성자막 (TTS)
+              </h2>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const input = document.createElement("input");
+                    input.type = "file";
+                    input.accept = "audio/*";
+                    input.onchange = (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0];
+                      handleTtsFileChange(file || null);
+                    };
+                    input.click();
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-800/30 text-xs text-gray-400 hover:border-gray-600 transition-all"
+                >
+                  {ttsFile ? ttsFile.name.slice(0, 20) : "음성 파일 선택"}
+                </button>
+                {ttsFile && (
+                  <button
+                    onClick={() => {
+                      if (ttsPreview) URL.revokeObjectURL(ttsPreview);
+                      setTtsFile(null);
+                      setTtsPreview("");
+                    }}
+                    className="text-xs text-red-400 hover:text-red-300"
+                  >
+                    제거
+                  </button>
+                )}
               </div>
             </section>
           </div>
 
-          {/* Slides */}
+          {/* 5. Slides */}
           <section>
             <div className="flex justify-between items-center mb-3">
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">
@@ -475,7 +628,9 @@ export function ShortsGenerator() {
             </div>
             <div className="space-y-3">
               {slides.map((slide, i) => {
-                const camera = slide.subtitle ? detectCameraPreset(slide.subtitle) : "ken-burns";
+                const resolvedCamera = slide.cameraPreset === "auto"
+                  ? (slide.subtitle ? detectCameraPreset(slide.subtitle) : "ken-burns")
+                  : slide.cameraPreset;
                 return (
                   <div key={i} className="bg-gray-800/50 rounded-xl p-4 border border-gray-700 space-y-3">
                     <div className="flex gap-3">
@@ -506,21 +661,20 @@ export function ShortsGenerator() {
                         )}
                       </div>
 
-                      {/* 자막 입력 (단일 필드) */}
                       <div className="flex-1 flex flex-col justify-center gap-1">
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-gray-500 w-4">{i + 1}</span>
                           <input
                             value={slide.subtitle}
                             onChange={(e) => handleSubtitleChange(i, e.target.value)}
-                            placeholder="자막을 입력하세요 (카메라: 줌인, 와이드, 팬 등)"
+                            placeholder="자막을 입력하세요"
                             className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors"
                           />
                         </div>
                       </div>
                     </div>
 
-                    {/* Bottom row - aligned with image */}
+                    {/* Bottom row - duration buttons + camera dropdown */}
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-1">
                         {[2, 3, 4, 5, 6, 8].map((s) => (
@@ -537,11 +691,17 @@ export function ShortsGenerator() {
                           </button>
                         ))}
                       </div>
-                      {slide.subtitle && camera !== "ken-burns" && (
-                        <span className="text-[10px] text-gray-500 bg-gray-700/30 px-2 py-0.5 rounded">
-                          {camera}
-                        </span>
-                      )}
+                      <select
+                        value={slide.cameraPreset}
+                        onChange={(e) => handleCameraChange(i, e.target.value as CameraPreset | "auto")}
+                        className="h-7 rounded border border-gray-600 bg-gray-900 text-xs text-white px-2 focus:outline-none focus:border-indigo-500 appearance-none cursor-pointer"
+                        style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 6px center", paddingRight: 20 }}
+                      >
+                        <option value="auto">카메라: 자동</option>
+                        {CAMERA_PRESETS.map((cp) => (
+                          <option key={cp.id} value={cp.id}>{cp.label}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 );
@@ -596,7 +756,15 @@ export function ShortsGenerator() {
         <div className="lg:sticky lg:top-24 lg:self-start">
           <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">미리보기</h2>
           <div className="bg-gray-800/50 rounded-xl border border-gray-700 overflow-hidden">
-            <VideoPreview slides={previewSlides} template={template} subtitleStyle={subtitleStyle} />
+            <VideoPreview
+              slides={previewSlides}
+              template={template}
+              subtitleStyle={subtitleStyle}
+              transition={transition}
+              subtitleFontSize={subtitleFontSize}
+              subtitleColor={subtitleColor}
+              subtitlePosition={subtitlePosition}
+            />
           </div>
           <p className="text-xs text-gray-600 mt-2 text-center">1080 x 1920 (9:16) &bull; 30fps &bull; {totalDuration}초</p>
         </div>

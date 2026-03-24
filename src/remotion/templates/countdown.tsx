@@ -1,9 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlideCountdown: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlideCountdown: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -71,26 +79,16 @@ export const SlideCountdown: React.FC<{ imageUrl: string; text: string; subtitle
         </div>
       </AbsoluteFill>
 
-      {/* Overlaid text */}
-      <div style={{
-        position: "absolute",
-        bottom: 200,
-        left: 60,
-        right: 60,
-        textAlign: "center",
-        fontSize: 60,
-        fontWeight: 900,
-        fontFamily: "'Inter', sans-serif",
-        color: "#fff",
-        textTransform: "uppercase",
-        letterSpacing: "0.08em",
-        opacity: textOpacity,
-        transform: `translateY(${textY}px)`,
-        WebkitTextStroke: "2px rgba(0,0,0,0.8)",
-        paintOrder: "stroke",
-        wordBreak: "keep-all",
-      }}>
-        {text}
+      {/* Overlaid text handled by SubtitleRenderer */}
+      <div style={{ opacity: textOpacity, transform: `translateY(${textY}px)`, position: "relative", width: "100%", height: "100%" }}>
+        <SubtitleRenderer
+          text={text}
+          style={subtitleStyle as SubtitleStyle}
+          fontSize={subtitleFontSize || 60}
+          color={subtitleColor || "#fff"}
+          strokeWidth={16}
+          position={subtitlePosition || "bottom"}
+        />
       </div>
     </AbsoluteFill>
   );

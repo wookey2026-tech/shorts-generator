@@ -1,8 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
-export const SlideSplitScreen: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlideSplitScreen: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -37,19 +46,22 @@ export const SlideSplitScreen: React.FC<{ imageUrl: string; text: string; subtit
         zIndex: 1,
       }} />
 
-      {/* Bottom half - Text */}
+      {/* Bottom half - Text handled by SubtitleRenderer */}
       <div style={{
         position: "absolute", bottom: 0, left: 0, right: 0, height: "45%",
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: "0 60px", transform: `translateY(${textY}px)`,
         background: "linear-gradient(180deg, #1a1a2e, #0f0f1a)",
       }}>
-        <div style={{
-          color: "#fff", fontSize: 62, fontWeight: 800,
-          fontFamily: "'Noto Sans KR', 'Inter', sans-serif",
-          textAlign: "center", lineHeight: 1.3, wordBreak: "keep-all",
-        }}>
-          {text}
+        <div style={{ position: "relative", width: "100%", minHeight: 150 }}>
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={subtitleFontSize || 62}
+            color={subtitleColor || "#fff"}
+            position={subtitlePosition || "center"}
+            strokeWidth={0}
+          />
         </div>
       </div>
     </AbsoluteFill>

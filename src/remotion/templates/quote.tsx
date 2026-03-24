@@ -1,9 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlideQuote: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlideQuote: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -44,21 +52,22 @@ export const SlideQuote: React.FC<{ imageUrl: string; text: string; subtitleStyl
           「
         </div>
 
-        {/* Text */}
+        {/* Text handled by SubtitleRenderer */}
         <div style={{
-          fontSize: 62,
-          fontWeight: 700,
-          fontFamily: "Georgia, 'Noto Serif KR', serif",
-          color: "#fff",
-          textAlign: "center",
-          lineHeight: 1.4,
-          letterSpacing: "0.02em",
+          width: "100%",
           opacity,
           transform: `scale(${scale})`,
-          wordBreak: "keep-all",
-          maxWidth: "100%",
+          position: "relative",
+          minHeight: 150,
         }}>
-          {text}
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={subtitleFontSize || 62}
+            color={subtitleColor || "#fff"}
+            position={subtitlePosition || "center"}
+            strokeWidth={0}
+          />
         </div>
 
         {/* Closing quotation mark */}

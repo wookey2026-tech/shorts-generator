@@ -1,9 +1,19 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
-export const SlideMagazine: React.FC<{ imageUrl: string; text: string; subtitleStyle: string; prompt?: string }> = ({
-  imageUrl, text, prompt,
+export const SlideMagazine: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  prompt?: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -35,13 +45,14 @@ export const SlideMagazine: React.FC<{ imageUrl: string; text: string; subtitleS
             }}>
               FEATURED
             </div>
-            <div style={{
-              color: "#fff", fontSize: 64, fontWeight: 800,
-              fontFamily: "'Noto Sans KR', 'Inter', sans-serif",
-              lineHeight: 1.2, wordBreak: "keep-all",
-            }}>
-              {text}
-            </div>
+            <SubtitleRenderer
+              text={text}
+              style={subtitleStyle as SubtitleStyle}
+              fontSize={subtitleFontSize || 64}
+              color={subtitleColor || "#fff"}
+              position={subtitlePosition || "center"}
+              strokeWidth={0}
+            />
           </div>
         </AbsoluteFill>
       </CameraMove>

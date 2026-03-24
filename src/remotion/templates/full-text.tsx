@@ -1,5 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
 const GRADIENTS = [
   "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
@@ -9,8 +11,15 @@ const GRADIENTS = [
   "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
 ];
 
-export const SlideFullText: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  text, subtitleStyle,
+export const SlideFullText: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -31,22 +40,16 @@ export const SlideFullText: React.FC<{ imageUrl: string; text: string; subtitleS
       {/* Subtle pattern overlay */}
       <AbsoluteFill style={{ background: "radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15) 0%, transparent 50%)" }} />
 
-      {/* Big centered text */}
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 80 }}>
-        <div style={{
-          color: "#fff",
-          fontSize: 80,
-          fontWeight: 900,
-          fontFamily: "'Noto Sans KR', 'Inter', sans-serif",
-          textAlign: "center",
-          lineHeight: 1.3,
-          opacity,
-          transform: `scale(${scale})`,
-          textShadow: "0 4px 40px rgba(0,0,0,0.3)",
-          wordBreak: "keep-all",
-        }}>
-          {text}
-        </div>
+      {/* Big centered text handled by SubtitleRenderer */}
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 80, opacity, transform: `scale(${scale})` }}>
+        <SubtitleRenderer
+          text={text}
+          style={subtitleStyle as SubtitleStyle}
+          fontSize={subtitleFontSize || 80}
+          color={subtitleColor || "#fff"}
+          strokeWidth={0}
+          position={subtitlePosition || "center"}
+        />
 
         {/* Decorative line below */}
         <div style={{
@@ -54,7 +57,7 @@ export const SlideFullText: React.FC<{ imageUrl: string; text: string; subtitleS
           height: 4,
           backgroundColor: "rgba(255,255,255,0.6)",
           borderRadius: 2,
-          marginTop: 30,
+          marginTop: 150, // Moved down to avoid overlapping with SubtitleRenderer
         }} />
       </AbsoluteFill>
     </AbsoluteFill>

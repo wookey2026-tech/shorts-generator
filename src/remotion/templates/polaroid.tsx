@@ -1,8 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
-export const SlidePolaroid: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlidePolaroid: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -35,18 +44,20 @@ export const SlidePolaroid: React.FC<{ imageUrl: string; text: string; subtitleS
             )}
           </div>
 
-          {/* Caption area */}
+          {/* Caption area handled by SubtitleRenderer */}
           <div style={{
             marginTop: 25,
-            color: "#333",
-            fontSize: 42,
-            fontWeight: 700,
-            fontFamily: "'Noto Sans KR', 'Inter', sans-serif",
-            textAlign: "center",
-            lineHeight: 1.4,
-            wordBreak: "keep-all",
+            position: "relative",
+            minHeight: 80,
           }}>
-            {text}
+            <SubtitleRenderer
+              text={text}
+              style={subtitleStyle as SubtitleStyle}
+              fontSize={subtitleFontSize || 42}
+              color={subtitleColor || "#333"}
+              position={subtitlePosition || "center"}
+              strokeWidth={0}
+            />
           </div>
         </div>
       </AbsoluteFill>

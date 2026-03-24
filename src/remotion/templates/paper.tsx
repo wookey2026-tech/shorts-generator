@@ -1,9 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlidePaper: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlidePaper: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -70,17 +78,15 @@ export const SlidePaper: React.FC<{ imageUrl: string; text: string; subtitleStyl
         minWidth: 600,
         maxWidth: 780,
       }}>
-        <div style={{
-          fontSize: 52,
-          fontWeight: 700,
-          fontFamily: "'Caveat', 'Noto Sans KR', cursive, sans-serif",
-          color: "#2c2020",
-          textAlign: "center",
-          lineHeight: 1.4,
-          wordBreak: "keep-all",
-          letterSpacing: "0.01em",
-        }}>
-          {text}
+        <div style={{ position: "relative", minHeight: 100 }}>
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={subtitleFontSize || 52}
+            color={subtitleColor || "#2c2020"}
+            position={subtitlePosition || "center"}
+            strokeWidth={0}
+          />
         </div>
         {/* Underline doodle */}
         <div style={{

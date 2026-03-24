@@ -1,9 +1,17 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-export const SlideMinimalWhite: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlideMinimalWhite: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -44,21 +52,22 @@ export const SlideMinimalWhite: React.FC<{ imageUrl: string; text: string; subti
           opacity: lineOpacity,
         }} />
 
-        {/* Main text */}
+        {/* Main text handled by SubtitleRenderer */}
         <div style={{
-          fontSize: 68,
-          fontWeight: 300,
-          fontFamily: "'Noto Sans KR', 'Inter', sans-serif",
-          color: "#111",
-          textAlign: "center",
-          lineHeight: 1.35,
-          letterSpacing: "0.03em",
           opacity: textOpacity,
           transform: `translateY(${textY}px)`,
-          wordBreak: "keep-all",
-          maxWidth: "100%",
+          width: "100%",
+          position: "relative",
+          height: 100, // Fixed height for container
         }}>
-          {text}
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={subtitleFontSize || 68}
+            color={subtitleColor || "#111"}
+            position={subtitlePosition || "center"}
+            strokeWidth={0}
+          />
         </div>
 
         {/* Bottom decorative line */}

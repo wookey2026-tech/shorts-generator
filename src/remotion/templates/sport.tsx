@@ -2,8 +2,15 @@ import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { SubtitleStyle } from "../types";
 
-export const SlideSport: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text,
+export const SlideSport: React.FC<{
+  imageUrl: string;
+  text: string;
+  subtitleStyle: string;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top";
+}> = ({
+  imageUrl, text, subtitleFontSize, subtitleColor, subtitlePosition,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -20,6 +27,8 @@ export const SlideSport: React.FC<{ imageUrl: string; text: string; subtitleStyl
 
   const textOpacity = interpolate(frame, [5, 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const textScale = interpolate(sp, [0, 1], [1.5, 1]);
+
+  const posY = subtitlePosition === "bottom" ? { bottom: 200 } : subtitlePosition === "top" ? { top: 200 } : { top: "50%", transform: "translateY(-50%)" };
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0d0d0d", overflow: "hidden" }}>
@@ -58,15 +67,14 @@ export const SlideSport: React.FC<{ imageUrl: string; text: string; subtitleStyl
       {/* Main text */}
       <div style={{
         position: "absolute",
-        bottom: 180,
         left: 50,
         right: 50,
         textAlign: "center",
-        fontSize: 78,
+        fontSize: subtitleFontSize || 78,
         fontWeight: 900,
         fontFamily: "'Inter', 'Arial Black', Impact, sans-serif",
         fontStyle: "italic",
-        color: "#fff",
+        color: subtitleColor || "#fff",
         textTransform: "uppercase",
         letterSpacing: "0.04em",
         lineHeight: 1.1,
@@ -76,6 +84,7 @@ export const SlideSport: React.FC<{ imageUrl: string; text: string; subtitleStyl
         paintOrder: "stroke",
         wordBreak: "keep-all",
         textShadow: "0 4px 20px rgba(0,0,0,0.8)",
+        ...posY,
       }}>
         {text}
       </div>
