@@ -5,7 +5,7 @@ import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
 
 // 슬라이드별 레터박스 두께 변형
-const LETTERBOX_HEIGHTS = [140, 100, 180, 120, 160];
+const LETTERBOX_HEIGHTS = [100, 80, 120, 90, 110];
 // 슬라이드별 텍스트 정렬 좌/중/우 교대
 const TEXT_ALIGNS: Array<"left" | "center" | "right"> = ["center", "left", "right"];
 
@@ -42,7 +42,7 @@ export const SlideCinematic: React.FC<{
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
         <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
         {/* Vignette */}
-        <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 70%, rgba(0,0,0,0.35) 100%)" }} />
+        <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 75%, rgba(0,0,0,0.2) 100%)" }} />
         <div style={{ position: "absolute", ...alignStyle, bottom: letterboxH + 20, top: letterboxH + 20 }}>
           <SubtitleRenderer
             text={text}

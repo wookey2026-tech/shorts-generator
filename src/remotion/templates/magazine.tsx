@@ -36,8 +36,8 @@ export const SlideMagazine: React.FC<{
 
   // 좌/우에 따른 그라데이션 방향
   const gradientBg = isRight
-    ? "linear-gradient(to left, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)"
-    : "linear-gradient(to right, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)";
+    ? "linear-gradient(to left, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.15) 45%, transparent 100%)"
+    : "linear-gradient(to right, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.15) 45%, transparent 100%)";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#111" }}>

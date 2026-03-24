@@ -30,14 +30,12 @@ export const SlideQuote: React.FC<{
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
+      {/* Full-screen image — no filter */}
       {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.55) saturate(0.6)" }} />
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #0f2027 100%)" }} />
       )}
-
-      {/* Gradient overlay */}
-      <AbsoluteFill style={{ background: "linear-gradient(135deg, rgba(100,0,150,0.25) 0%, rgba(0,20,80,0.25) 100%)" }} />
 
       {/* Centered content */}
       <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 80px" }}>
@@ -45,7 +43,7 @@ export const SlideQuote: React.FC<{
         <div style={{
           fontSize: 180,
           lineHeight: 1,
-          color: "rgba(255,255,255,0.18)",
+          color: "rgba(255,255,255,0.25)",
           fontFamily: "Georgia, 'Times New Roman', serif",
           alignSelf: "flex-start",
           marginLeft: 40,
@@ -53,11 +51,12 @@ export const SlideQuote: React.FC<{
           opacity: markOpacity,
           transform: `scale(${markScale})`,
           transformOrigin: "top left",
+          textShadow: "0 4px 20px rgba(0,0,0,0.8)",
         }}>
           「
         </div>
 
-        {/* Text handled by SubtitleRenderer */}
+        {/* Text */}
         <div style={{
           width: "100%",
           opacity,
@@ -71,7 +70,8 @@ export const SlideQuote: React.FC<{
             fontSize={subtitleFontSize || 62}
             color={subtitleColor || "#fff"}
             position={subtitlePosition || "center"}
-            strokeWidth={0}
+            strokeWidth={14}
+            strokeColor="rgba(0,0,0,0.9)"
             delaySec={subtitleDelay}
             rotation={subtitleRotation}
             pixelY={subtitlePixelY}
@@ -82,7 +82,7 @@ export const SlideQuote: React.FC<{
         <div style={{
           fontSize: 180,
           lineHeight: 1,
-          color: "rgba(255,255,255,0.18)",
+          color: "rgba(255,255,255,0.25)",
           fontFamily: "Georgia, 'Times New Roman', serif",
           alignSelf: "flex-end",
           marginRight: 40,
@@ -90,6 +90,7 @@ export const SlideQuote: React.FC<{
           opacity: markOpacity,
           transform: `scale(${markScale})`,
           transformOrigin: "bottom right",
+          textShadow: "0 4px 20px rgba(0,0,0,0.8)",
         }}>
           」
         </div>

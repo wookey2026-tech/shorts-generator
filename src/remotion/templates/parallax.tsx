@@ -16,26 +16,25 @@ export const SlideParallax: React.FC<{
   subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  // Image drifts up slowly (parallax background layer — moves less than foreground)
-  const imgY = interpolate(frame, [0, durationInFrames], [0, -40], { extrapolateRight: "clamp" });
-  const imgScale = interpolate(frame, [0, durationInFrames], [1.1, 1.18], { extrapolateRight: "clamp" });
+  // Image drifts slowly (parallax background — less movement)
+  // Alternate direction per slide: even→up, odd→down
+  const dir = slideIndex % 2 === 0 ? -1 : 1;
+  const imgY = interpolate(frame, [0, durationInFrames], [0, dir * 40], { extrapolateRight: "clamp" });
+  const imgScale = interpolate(frame, [0, durationInFrames], [1.12, 1.2], { extrapolateRight: "clamp" });
 
-  // Text slides in from bottom (foreground layer — moves more)
+  // Text slides in from bottom (foreground — more movement)
   const sp = spring({ frame: frame - 5, fps, config: { damping: 120, stiffness: 70 } });
   const textY = interpolate(sp, [0, 1], [300, 0]);
   const textOpacity = interpolate(frame, [5, 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  // Depth overlay — slightly shifts opposite direction to enhance parallax feel
-  const overlayY = interpolate(frame, [0, durationInFrames], [0, 20], { extrapolateRight: "clamp" });
-
   return (
     <AbsoluteFill style={{ backgroundColor: "#050510", overflow: "hidden" }}>
-      {/* Background image layer — moves slowly */}
+      {/* Background image — no filter, no overlay */}
       {imageUrl ? (
         <div style={{
           position: "absolute", inset: 0,
@@ -43,25 +42,13 @@ export const SlideParallax: React.FC<{
         }}>
           <Img src={imageUrl} style={{
             width: "100%", height: "100%", objectFit: "cover",
-            filter: "brightness(0.8)",
           }} />
         </div>
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(160deg, #050510 0%, #0a0520 100%)" }} />
       )}
 
-      {/* Mid-layer depth gradient — moves at medium speed */}
-      <AbsoluteFill style={{
-        background: "radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(0,0,0,0.3) 100%)",
-        transform: `translateY(${overlayY * 0.5}px)`,
-      }} />
-
-      {/* Bottom gradient fade — anchored to bottom */}
-      <AbsoluteFill style={{
-        background: "linear-gradient(transparent 55%, rgba(0,0,0,0.4) 100%)",
-      }} />
-
-      {/* Foreground text layer — slides in from bottom (most movement) */}
+      {/* Foreground text — slides in with parallax offset */}
       <div style={{
         position: "absolute",
         bottom: 0,
@@ -74,7 +61,7 @@ export const SlideParallax: React.FC<{
           text={text}
           style={subtitleStyle as SubtitleStyle}
           fontSize={subtitleFontSize || 64}
-          strokeWidth={14}
+          strokeWidth={16}
           color={subtitleColor || "#fff"}
           strokeColor="rgba(0,0,0,0.9)"
           position={subtitlePosition || "bottom"}

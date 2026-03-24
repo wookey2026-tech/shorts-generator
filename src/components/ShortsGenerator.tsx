@@ -423,7 +423,7 @@ export function ShortsGenerator() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-5">
         {/* Left: Input */}
         <div className="space-y-6">
           {/* 1. Templates */}

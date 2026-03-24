@@ -27,7 +27,6 @@ export const SlideCountdown: React.FC<{
 
   const sp = spring({ frame: frame - 2, fps, config: { damping: 60, stiffness: 60, mass: 1.2 } });
   const numScale = interpolate(sp, [0, 1], [2.5, 1]);
-  const numOpacity = interpolate(sp, [0, 0.05], [0, 1]);
 
   const textOpacity = interpolate(frame, [18, 32], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const textY = interpolate(frame, [18, 32], [40, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -36,29 +35,23 @@ export const SlideCountdown: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a", overflow: "hidden" }}>
+      {/* Full-screen image — no filter */}
       {imageUrl ? (
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${bgScale})`,
-          filter: "brightness(0.55) contrast(1.05)",
         }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(180deg, #0a0a0a 0%, #1c0a2e 100%)" }} />
       )}
 
-      {/* Radial burst behind number */}
-      <AbsoluteFill style={{
-        background: `radial-gradient(circle at 50% 45%, rgba(255,60,0,0.22) 0%, transparent 60%)`,
-        opacity: numOpacity,
-      }} />
-
-      {/* Large background number */}
+      {/* Large transparent watermark number */}
       <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{
           fontSize: 520,
           fontWeight: 900,
           fontFamily: "'Inter', 'Arial Black', sans-serif",
-          color: "rgba(255,255,255,0.07)",
+          color: "rgba(255,255,255,0.08)",
           lineHeight: 1,
           transform: `scale(${numScale})`,
           userSelect: "none",
@@ -67,24 +60,7 @@ export const SlideCountdown: React.FC<{
         </div>
       </AbsoluteFill>
 
-      {/* Foreground number */}
-      <AbsoluteFill style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: -100 }}>
-        <div style={{
-          fontSize: 260,
-          fontWeight: 900,
-          fontFamily: "'Inter', 'Arial Black', sans-serif",
-          color: "#ff3c00",
-          lineHeight: 1,
-          transform: `scale(${numScale})`,
-          opacity: numOpacity,
-          textShadow: "0 0 40px rgba(255,60,0,0.6), 0 0 80px rgba(255,60,0,0.3)",
-          WebkitTextStroke: "4px rgba(255,120,0,0.4)",
-        }}>
-          {countNum}
-        </div>
-      </AbsoluteFill>
-
-      {/* Overlaid text handled by SubtitleRenderer */}
+      {/* Subtitle */}
       <div style={{ opacity: textOpacity, transform: `translateY(${textY}px)`, position: "relative", width: "100%", height: "100%" }}>
         <SubtitleRenderer
           text={text}

@@ -101,7 +101,7 @@ export default function VideoPreview({
         loop
         autoPlay={false}
       />
-      {/* Drag overlay for subtitle Y positioning */}
+      {/* Drag overlay for subtitle Y positioning - bottom 40px reserved for Player controls */}
       <div
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
@@ -109,7 +109,10 @@ export default function VideoPreview({
         onMouseLeave={handleMouseUp}
         style={{
           position: "absolute",
-          inset: 0,
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 40,
           cursor: "ns-resize",
           zIndex: 10,
         }}

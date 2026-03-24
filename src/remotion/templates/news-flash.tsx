@@ -34,7 +34,7 @@ export const SlideNewsFlash: React.FC<{
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(180deg, #1a1a3e 0%, #0a0a2e 100%)" }} />
       )}
-      <AbsoluteFill style={{ background: "linear-gradient(transparent 45%, rgba(0,0,0,0.4) 85%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(transparent 55%, rgba(0,0,0,0.3) 90%)" }} />
       <AbsoluteFill style={{ justifyContent: "flex-end", paddingBottom: 350, paddingLeft: 50 }}>
         <div style={{ backgroundColor: "#e74c3c", color: "#fff", fontSize: 28, fontWeight: 900, fontFamily: "'Inter', sans-serif", padding: "8px 24px", display: "inline-block", width: "fit-content", letterSpacing: 4, opacity: frame > 15 ? 1 : flashOpacity }}>BREAKING</div>
       </AbsoluteFill>

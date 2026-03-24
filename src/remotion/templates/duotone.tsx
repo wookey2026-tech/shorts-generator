@@ -16,50 +16,35 @@ export const SlideDuotone: React.FC<{
   subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
   const scale = interpolate(frame, [0, durationInFrames], [1.0, 1.06], { extrapolateRight: "clamp" });
-  const hueShift = interpolate(frame, [0, durationInFrames], [0, 30], { extrapolateRight: "clamp" });
+
+  // Light grayscale levels per slide — keeps image recognizable
+  const grayscaleLevels = [0.6, 0.4, 0.7, 0.5, 0.3];
+  const grayscale = grayscaleLevels[slideIndex % grayscaleLevels.length];
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#1a0040", overflow: "hidden" }}>
+      {/* Image with light grayscale — no mix-blend overlays */}
       {imageUrl ? (
-        <>
-          {/* Desaturated base layer */}
-          <Img src={imageUrl} style={{
-            width: "100%", height: "100%", objectFit: "cover",
-            transform: `scale(${scale})`,
-            filter: "grayscale(1) contrast(1.05) brightness(0.95)",
-          }} />
-          {/* Duotone color overlay using mix-blend-mode */}
-          <AbsoluteFill style={{
-            background: `linear-gradient(135deg, hsl(${260 + hueShift}, 90%, 30%) 0%, hsl(${190 + hueShift}, 100%, 35%) 100%)`,
-            mixBlendMode: "multiply",
-          }} />
-          {/* Lighten the shadows */}
-          <AbsoluteFill style={{
-            background: "linear-gradient(135deg, rgba(80,0,160,0.4) 0%, rgba(0,180,200,0.4) 100%)",
-            mixBlendMode: "screen",
-          }} />
-        </>
+        <Img src={imageUrl} style={{
+          width: "100%", height: "100%", objectFit: "cover",
+          transform: `scale(${scale})`,
+          filter: `grayscale(${grayscale})`,
+        }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a0040 0%, #003355 100%)" }} />
       )}
-
-      {/* Vignette */}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,0.35) 100%)" }} />
-
-      {/* Bottom gradient for legibility */}
-      <AbsoluteFill style={{ background: "linear-gradient(transparent 60%, rgba(0,0,0,0.4) 100%)" }} />
 
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
         fontSize={subtitleFontSize || 62}
-        strokeWidth={12}
+        strokeWidth={14}
         color={subtitleColor || "#fff"}
         strokeColor="rgba(0,0,0,0.9)"
         position={subtitlePosition || "bottom"}
