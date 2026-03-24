@@ -134,6 +134,9 @@ export function ShortsGenerator() {
   const [subtitleFontSize, setSubtitleFontSize] = useState(72);
   const [subtitleColor, setSubtitleColor] = useState("#ffffff");
   const [subtitlePosition, setSubtitlePosition] = useState<"bottom" | "center" | "top">("bottom");
+  const [subtitleDelay, setSubtitleDelay] = useState(0);
+  const [subtitleRotation, setSubtitleRotation] = useState(0);
+  const [subtitlePixelY, setSubtitlePixelY] = useState<number | null>(null);
   const [voiceName, setVoiceName] = useState("ko-KR-Wavenet-A");
   const [error, setError] = useState("");
 
@@ -375,6 +378,9 @@ export function ShortsGenerator() {
       formData.append("subtitleFontSize", String(subtitleFontSize));
       formData.append("subtitleColor", subtitleColor);
       formData.append("subtitlePosition", subtitlePosition);
+      formData.append("subtitleDelay", String(subtitleDelay));
+      formData.append("subtitleRotation", String(subtitleRotation));
+      if (subtitlePixelY != null) formData.append("subtitlePixelY", String(subtitlePixelY));
       formData.append("bgmVolume", String(bgmVolume));
       formData.append("voiceName", voiceName);
       formData.append("slides", JSON.stringify(
@@ -542,9 +548,9 @@ export function ShortsGenerator() {
                 {(["top", "center", "bottom"] as const).map((p) => (
                   <button
                     key={p}
-                    onClick={() => setSubtitlePosition(p)}
+                    onClick={() => { setSubtitlePosition(p); setSubtitlePixelY(null); }}
                     className={`w-8 h-8 rounded-md transition-all flex items-center justify-center ${
-                      subtitlePosition === p ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
+                      subtitlePixelY == null && subtitlePosition === p ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
                     }`}
                     title={p}
                   >
@@ -557,6 +563,46 @@ export function ShortsGenerator() {
                   </button>
                 ))}
               </div>
+              {subtitlePixelY != null && (
+                <button
+                  onClick={() => setSubtitlePixelY(null)}
+                  className="text-[10px] text-indigo-400 hover:text-indigo-300"
+                  title="드래그 위치 초기화"
+                >
+                  리셋
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Delay</span>
+              <div className="flex bg-gray-900 rounded-lg p-1 gap-0.5">
+                {[0, 0.5, 1, 1.5, 2].map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setSubtitleDelay(d)}
+                    className={`px-2 h-7 rounded-md text-[11px] font-medium transition-all ${
+                      subtitleDelay === d ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
+                    }`}
+                  >
+                    {d}s
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Tilt</span>
+              <input
+                type="range"
+                min={-15}
+                max={15}
+                step={1}
+                value={subtitleRotation}
+                onChange={(e) => setSubtitleRotation(Number(e.target.value))}
+                className="w-24 h-1.5 accent-indigo-500 cursor-pointer"
+              />
+              <span className="text-xs font-bold text-indigo-300 w-10 text-center tabular-nums">{subtitleRotation}°</span>
             </div>
           </section>
 
@@ -785,6 +831,10 @@ export function ShortsGenerator() {
               subtitleFontSize={subtitleFontSize}
               subtitleColor={subtitleColor}
               subtitlePosition={subtitlePosition}
+              subtitleDelay={subtitleDelay}
+              subtitleRotation={subtitleRotation}
+              subtitlePixelY={subtitlePixelY}
+              onSubtitlePixelYChange={setSubtitlePixelY}
             />
           </div>
           <p className="text-xs text-gray-600 mt-2 text-center">1080 x 1920 (9:16) &bull; 30fps &bull; {totalDuration}초</p>

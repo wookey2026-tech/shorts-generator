@@ -10,8 +10,13 @@ export const SlideNeonCity: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -34,7 +39,7 @@ export const SlideNeonCity: React.FC<{
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${scale}) translateX(${glitchX}px)`,
-          filter: "brightness(0.28) saturate(0.6) hue-rotate(200deg)",
+          filter: "brightness(0.55) saturate(0.7) hue-rotate(200deg)",
         }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(180deg, #040010 0%, #0a001a 60%, #000510 100%)" }} />
@@ -43,7 +48,7 @@ export const SlideNeonCity: React.FC<{
       {/* Scan lines overlay */}
       <AbsoluteFill style={{
         backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 4px)",
-        opacity: 0.6,
+        opacity: 0.3,
       }} />
 
       {/* Moving scan beam */}
@@ -103,6 +108,9 @@ export const SlideNeonCity: React.FC<{
         strokeWidth={0}
         color={subtitleColor || neonCyan}
         position={subtitlePosition || "bottom"}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
       />
     </AbsoluteFill>
   );

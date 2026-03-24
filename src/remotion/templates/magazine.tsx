@@ -16,9 +16,12 @@ export const SlideMagazine: React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -33,8 +36,8 @@ export const SlideMagazine: React.FC<{
 
   // 좌/우에 따른 그라데이션 방향
   const gradientBg = isRight
-    ? "linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)"
-    : "linear-gradient(to right, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)";
+    ? "linear-gradient(to left, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)"
+    : "linear-gradient(to right, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#111" }}>
@@ -79,6 +82,9 @@ export const SlideMagazine: React.FC<{
               position={subtitlePosition || "center"}
               strokeWidth={0}
               slideIndex={slideIndex}
+              delaySec={subtitleDelay}
+              rotation={subtitleRotation}
+              pixelY={subtitlePixelY}
             />
           </div>
         </AbsoluteFill>

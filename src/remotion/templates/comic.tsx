@@ -10,8 +10,13 @@ export const SlideComic: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -32,7 +37,7 @@ export const SlideComic: React.FC<{
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${bgScale})`,
-          filter: "contrast(1.3) saturate(1.5)",
+          filter: "contrast(1.1) saturate(1.15)",
         }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(135deg, #fffde0 0%, #fff5a0 100%)" }} />
@@ -121,6 +126,9 @@ export const SlideComic: React.FC<{
             color={subtitleColor || "#000"}
             strokeWidth={0}
             position={subtitlePosition || "center"}
+            delaySec={subtitleDelay}
+            rotation={subtitleRotation}
+            pixelY={subtitlePixelY}
           />
         </div>
       </div>

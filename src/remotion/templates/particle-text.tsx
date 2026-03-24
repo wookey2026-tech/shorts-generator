@@ -19,6 +19,10 @@ export const SlideParticleText: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl,
   text,
@@ -26,6 +30,10 @@ export const SlideParticleText: React.FC<{
   subtitleFontSize,
   subtitleColor,
   subtitlePosition,
+  slideIndex,
+  subtitleDelay,
+  subtitleRotation,
+  subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames, fps } = useVideoConfig();
@@ -163,6 +171,9 @@ export const SlideParticleText: React.FC<{
           color={subtitleColor || "#ffffff"}
           position={pos}
           strokeWidth={8}
+          delaySec={subtitleDelay}
+          rotation={subtitleRotation}
+          pixelY={subtitlePixelY}
         />
       </AbsoluteFill>
     </AbsoluteFill>

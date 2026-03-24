@@ -10,8 +10,13 @@ export const SlidePaper: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -86,6 +91,9 @@ export const SlidePaper: React.FC<{
             color={subtitleColor || "#2c2020"}
             position={subtitlePosition || "center"}
             strokeWidth={0}
+            delaySec={subtitleDelay}
+            rotation={subtitleRotation}
+            pixelY={subtitlePixelY}
           />
         </div>
         {/* Underline doodle */}

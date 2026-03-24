@@ -10,8 +10,13 @@ export const SlideCanvaClean: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -36,6 +41,9 @@ export const SlideCanvaClean: React.FC<{
               color={subtitleColor || "#1a1a2e"}
               strokeWidth={0}
               position={subtitlePosition || "center"}
+              delaySec={subtitleDelay}
+              rotation={subtitleRotation}
+              pixelY={subtitlePixelY}
             />
           </div>
         </div>

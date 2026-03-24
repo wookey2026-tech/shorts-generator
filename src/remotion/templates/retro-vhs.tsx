@@ -13,8 +13,12 @@ export const SlideRetroVhs: React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
+  subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
 
@@ -39,7 +43,7 @@ export const SlideRetroVhs: React.FC<{
       <div style={{
         position: "absolute", inset: 0,
         transform: `translateX(${rgbShift}px)`,
-        filter: "saturate(1.3) contrast(1.1)",
+        filter: "saturate(1.05) contrast(1.0)",
       }}>
         <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
@@ -51,10 +55,10 @@ export const SlideRetroVhs: React.FC<{
       <div style={{ position: "absolute", top: scanLineY, left: 0, right: 0, height: 4, backgroundColor: "rgba(255,255,255,0.08)" }} />
 
       {/* Vignette */}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,0.4) 100%)" }} />
 
       {/* Dark overlay */}
-      <AbsoluteFill style={{ background: "linear-gradient(transparent 50%, rgba(0,0,0,0.7) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(transparent 60%, rgba(0,0,0,0.35) 100%)" }} />
 
       {/* REC timestamp */}
       <div style={{ position: "absolute", top: 60, right: 50, color: "#ff3333", fontSize: 28, fontFamily: "monospace", fontWeight: 700, opacity: frame % 40 < 30 ? 1 : 0 }}>
@@ -68,6 +72,9 @@ export const SlideRetroVhs: React.FC<{
         color={subtitleColor}
         position={subtitlePosition}
         strokeWidth={14}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
       />
     </AbsoluteFill>
   );

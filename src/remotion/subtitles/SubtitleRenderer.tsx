@@ -12,6 +12,9 @@ type Props = {
   strokeWidth?: number;
   position?: "bottom" | "center" | "top";
   slideIndex?: number;
+  delaySec?: number;
+  rotation?: number;
+  pixelY?: number | null;
 };
 
 export const SubtitleRenderer: React.FC<Props> = ({
@@ -24,9 +27,16 @@ export const SubtitleRenderer: React.FC<Props> = ({
   strokeWidth = 16,
   position = "bottom",
   slideIndex = 0,
+  delaySec = 0,
+  rotation = 0,
+  pixelY,
 }) => {
-  const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const rawFrame = useCurrentFrame();
+  const { fps, durationInFrames: rawDuration } = useVideoConfig();
+  const delayF = Math.round(delaySec * fps);
+  if (rawFrame < delayF) return null;
+  const frame = rawFrame - delayF;
+  const durationInFrames = rawDuration - delayF;
 
   // slideIndex 기반 홀수/짝수 텍스트 위치 자동 교대 (하단↔중앙)
   const effectivePosition = position === "bottom"
@@ -35,7 +45,13 @@ export const SubtitleRenderer: React.FC<Props> = ({
       ? (slideIndex % 2 === 0 ? "center" : "bottom")
       : position;
 
-  const posY = effectivePosition === "bottom" ? { bottom: 200 } : effectivePosition === "top" ? { top: 200 } : { top: "50%", transform: "translateY(-50%)" };
+  const posY: React.CSSProperties = pixelY != null
+    ? { top: pixelY }
+    : effectivePosition === "bottom"
+      ? { bottom: 200 }
+      : effectivePosition === "top"
+        ? { top: 200 }
+        : { top: "50%", transform: "translateY(-50%)" };
 
   const base: React.CSSProperties = {
     position: "absolute",
@@ -45,6 +61,7 @@ export const SubtitleRenderer: React.FC<Props> = ({
     justifyContent: "center",
     alignItems: "center",
     flexWrap: "wrap",
+    ...(rotation !== 0 ? { transform: `rotate(${rotation}deg)` } : {}),
     ...posY,
   };
 

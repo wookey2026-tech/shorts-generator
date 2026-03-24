@@ -10,8 +10,13 @@ export const SlideQuote: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -26,13 +31,13 @@ export const SlideQuote: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.25) saturate(0.4)" }} />
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.55) saturate(0.6)" }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #0f2027 100%)" }} />
       )}
 
       {/* Gradient overlay */}
-      <AbsoluteFill style={{ background: "linear-gradient(135deg, rgba(100,0,150,0.55) 0%, rgba(0,20,80,0.55) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(135deg, rgba(100,0,150,0.25) 0%, rgba(0,20,80,0.25) 100%)" }} />
 
       {/* Centered content */}
       <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 80px" }}>
@@ -67,6 +72,9 @@ export const SlideQuote: React.FC<{
             color={subtitleColor || "#fff"}
             position={subtitlePosition || "center"}
             strokeWidth={0}
+            delaySec={subtitleDelay}
+            rotation={subtitleRotation}
+            pixelY={subtitlePixelY}
           />
         </div>
 

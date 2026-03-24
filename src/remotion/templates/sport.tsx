@@ -9,8 +9,13 @@ export const SlideSport: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -36,7 +41,7 @@ export const SlideSport: React.FC<{
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${bgScale})`,
-          filter: "contrast(1.25) saturate(1.3) brightness(0.55)",
+          filter: "contrast(1.1) saturate(1.1) brightness(0.75)",
         }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(160deg, #0d0d0d 0%, #1a0000 100%)" }} />
@@ -49,7 +54,7 @@ export const SlideSport: React.FC<{
       }} />
 
       {/* Dark gradient for text area */}
-      <AbsoluteFill style={{ background: "linear-gradient(transparent 35%, rgba(0,0,0,0.85) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(transparent 50%, rgba(0,0,0,0.45) 100%)" }} />
 
       {/* Red accent bar */}
       <div style={{

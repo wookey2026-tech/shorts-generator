@@ -10,8 +10,13 @@ export const SlideCountdown: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -35,7 +40,7 @@ export const SlideCountdown: React.FC<{
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${bgScale})`,
-          filter: "brightness(0.3) contrast(1.2)",
+          filter: "brightness(0.55) contrast(1.05)",
         }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(180deg, #0a0a0a 0%, #1c0a2e 100%)" }} />
@@ -88,6 +93,9 @@ export const SlideCountdown: React.FC<{
           color={subtitleColor || "#fff"}
           strokeWidth={16}
           position={subtitlePosition || "bottom"}
+          delaySec={subtitleDelay}
+          rotation={subtitleRotation}
+          pixelY={subtitlePixelY}
         />
       </div>
     </AbsoluteFill>

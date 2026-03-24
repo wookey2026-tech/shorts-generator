@@ -28,6 +28,10 @@ export const SlideCube3D: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl,
   text,
@@ -35,6 +39,10 @@ export const SlideCube3D: React.FC<{
   subtitleFontSize,
   subtitleColor,
   subtitlePosition,
+  slideIndex,
+  subtitleDelay,
+  subtitleRotation,
+  subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -158,6 +166,9 @@ export const SlideCube3D: React.FC<{
         color={subtitleColor || "#ffffff"}
         position={subtitlePosition || "bottom"}
         strokeWidth={10}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
       />
     </AbsoluteFill>
   );

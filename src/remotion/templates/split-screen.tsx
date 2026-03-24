@@ -11,9 +11,12 @@ export const SlideSplitScreen: React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -62,6 +65,9 @@ export const SlideSplitScreen: React.FC<{
           position={subtitlePosition || "center"}
           strokeWidth={0}
           slideIndex={slideIndex}
+          delaySec={subtitleDelay}
+          rotation={subtitleRotation}
+          pixelY={subtitlePixelY}
         />
       </div>
     </div>

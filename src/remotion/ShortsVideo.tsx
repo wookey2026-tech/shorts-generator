@@ -69,6 +69,9 @@ const templateComponents: Record<TemplateId, React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }>> = {
   "capcut-bold": SlideCapcutBold,
   "canva-clean": SlideCanvaClean,
@@ -106,6 +109,9 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
   subtitleFontSize,
   subtitleColor,
   subtitlePosition,
+  subtitleDelay,
+  subtitleRotation,
+  subtitlePixelY,
 }) => {
   const SlideComponent = templateComponents[template];
   const { fps, durationInFrames } = useVideoConfig();
@@ -156,6 +162,9 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
                   subtitleColor={subtitleColor}
                   subtitlePosition={subtitlePosition}
                   slideIndex={i}
+                  subtitleDelay={subtitleDelay}
+                  subtitleRotation={subtitleRotation}
+                  subtitlePixelY={subtitlePixelY}
                 />
               </TransitionSeries.Sequence>
               {i < slides.length - 1 && (

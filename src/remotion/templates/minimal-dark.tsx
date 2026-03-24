@@ -10,8 +10,13 @@ export const SlideMinimalDark: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -25,7 +30,7 @@ export const SlideMinimalDark: React.FC<{
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${scale})`,
-          filter: "brightness(0.35)",
+          filter: "brightness(0.6)",
           opacity,
         }} />
       ) : (
@@ -33,7 +38,7 @@ export const SlideMinimalDark: React.FC<{
       )}
 
       {/* Subtle top vignette */}
-      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.8) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 40%, transparent 65%, rgba(0,0,0,0.45) 100%)" }} />
 
       {/* Thin horizontal rule above text */}
       <div style={{
@@ -53,6 +58,9 @@ export const SlideMinimalDark: React.FC<{
         strokeWidth={0}
         color={subtitleColor || "rgba(255,255,255,0.92)"}
         position={subtitlePosition || "bottom"}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
       />
     </AbsoluteFill>
   );

@@ -19,8 +19,12 @@ export const SlideFullText: React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex,
+  subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -51,6 +55,9 @@ export const SlideFullText: React.FC<{
           color={subtitleColor || "#fff"}
           strokeWidth={0}
           position={subtitlePosition || "center"}
+          delaySec={subtitleDelay}
+          rotation={subtitleRotation}
+          pixelY={subtitlePixelY}
         />
 
         {/* Decorative line below */}

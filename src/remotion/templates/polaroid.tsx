@@ -14,8 +14,12 @@ export const SlidePolaroid: React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
+  subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -62,6 +66,9 @@ export const SlidePolaroid: React.FC<{
               color={subtitleColor || "#333"}
               position={subtitlePosition || "center"}
               strokeWidth={0}
+              delaySec={subtitleDelay}
+              rotation={subtitleRotation}
+              pixelY={subtitlePixelY}
             />
           </div>
         </div>

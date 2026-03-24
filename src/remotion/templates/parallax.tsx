@@ -10,8 +10,13 @@ export const SlideParallax: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -38,7 +43,7 @@ export const SlideParallax: React.FC<{
         }}>
           <Img src={imageUrl} style={{
             width: "100%", height: "100%", objectFit: "cover",
-            filter: "brightness(0.6)",
+            filter: "brightness(0.8)",
           }} />
         </div>
       ) : (
@@ -47,13 +52,13 @@ export const SlideParallax: React.FC<{
 
       {/* Mid-layer depth gradient — moves at medium speed */}
       <AbsoluteFill style={{
-        background: "radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(0,0,0,0.5) 100%)",
+        background: "radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(0,0,0,0.3) 100%)",
         transform: `translateY(${overlayY * 0.5}px)`,
       }} />
 
       {/* Bottom gradient fade — anchored to bottom */}
       <AbsoluteFill style={{
-        background: "linear-gradient(transparent 40%, rgba(0,0,0,0.75) 100%)",
+        background: "linear-gradient(transparent 55%, rgba(0,0,0,0.4) 100%)",
       }} />
 
       {/* Foreground text layer — slides in from bottom (most movement) */}
@@ -73,6 +78,9 @@ export const SlideParallax: React.FC<{
           color={subtitleColor || "#fff"}
           strokeColor="rgba(0,0,0,0.9)"
           position={subtitlePosition || "bottom"}
+          delaySec={subtitleDelay}
+          rotation={subtitleRotation}
+          pixelY={subtitlePixelY}
         />
       </div>
     </AbsoluteFill>

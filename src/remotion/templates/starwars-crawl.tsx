@@ -9,7 +9,11 @@ export const SlideStarwarsCrawl: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
-}> = ({ imageUrl, text, subtitleFontSize, subtitleColor }) => {
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
+}> = ({ imageUrl, text, subtitleFontSize, subtitleColor, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 

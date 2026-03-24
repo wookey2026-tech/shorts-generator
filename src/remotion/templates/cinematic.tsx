@@ -18,9 +18,12 @@ export const SlideCinematic: React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const letterboxH = LETTERBOX_HEIGHTS[slideIndex % LETTERBOX_HEIGHTS.length];
   const textAlign = TEXT_ALIGNS[slideIndex % TEXT_ALIGNS.length];
@@ -39,7 +42,7 @@ export const SlideCinematic: React.FC<{
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
         <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
         {/* Vignette */}
-        <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%)" }} />
+        <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 70%, rgba(0,0,0,0.35) 100%)" }} />
         <div style={{ position: "absolute", ...alignStyle, bottom: letterboxH + 20, top: letterboxH + 20 }}>
           <SubtitleRenderer
             text={text}
@@ -49,6 +52,9 @@ export const SlideCinematic: React.FC<{
             position={subtitlePosition}
             strokeWidth={12}
             slideIndex={slideIndex}
+            delaySec={subtitleDelay}
+            rotation={subtitleRotation}
+            pixelY={subtitlePixelY}
           />
         </div>
       </CameraMove>

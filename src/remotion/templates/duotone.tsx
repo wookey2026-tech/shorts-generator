@@ -10,8 +10,13 @@ export const SlideDuotone: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -27,7 +32,7 @@ export const SlideDuotone: React.FC<{
           <Img src={imageUrl} style={{
             width: "100%", height: "100%", objectFit: "cover",
             transform: `scale(${scale})`,
-            filter: "grayscale(1) contrast(1.1) brightness(0.85)",
+            filter: "grayscale(1) contrast(1.05) brightness(0.95)",
           }} />
           {/* Duotone color overlay using mix-blend-mode */}
           <AbsoluteFill style={{
@@ -45,10 +50,10 @@ export const SlideDuotone: React.FC<{
       )}
 
       {/* Vignette */}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.65) 100%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,0.35) 100%)" }} />
 
       {/* Bottom gradient for legibility */}
-      <AbsoluteFill style={{ background: "linear-gradient(transparent 55%, rgba(0,0,0,0.7) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(transparent 60%, rgba(0,0,0,0.4) 100%)" }} />
 
       <SubtitleRenderer
         text={text}
@@ -58,6 +63,9 @@ export const SlideDuotone: React.FC<{
         color={subtitleColor || "#fff"}
         strokeColor="rgba(0,0,0,0.9)"
         position={subtitlePosition || "bottom"}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
       />
     </AbsoluteFill>
   );

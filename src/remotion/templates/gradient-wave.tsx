@@ -22,8 +22,12 @@ export const SlideGradientWave: React.FC<{
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
   slideIndex?: number;
+  subtitleDelay?: number;
+  subtitleRotation?: number;
+  subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
+  subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
 
@@ -38,7 +42,7 @@ export const SlideGradientWave: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       {/* Camera move + brightness/saturation filter */}
-      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.5) saturate(1.4)" }}>
+      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.75) saturate(1.1)" }}>
         <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
 
@@ -57,7 +61,7 @@ export const SlideGradientWave: React.FC<{
       }} />
 
       {/* Dark overlay for text readability */}
-      <AbsoluteFill style={{ background: "linear-gradient(transparent 30%, rgba(0,0,0,0.6) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(transparent 50%, rgba(0,0,0,0.35) 100%)" }} />
 
       <SubtitleRenderer
         text={text}
@@ -66,6 +70,9 @@ export const SlideGradientWave: React.FC<{
         color={subtitleColor}
         position={subtitlePosition}
         strokeWidth={14}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
       />
     </AbsoluteFill>
   );
