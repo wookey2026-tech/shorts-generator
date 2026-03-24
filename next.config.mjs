@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ["edge-tts"],
   webpack: (config) => {
     config.externals = [...(config.externals || []), "puppeteer-core", "@remotion/renderer", "@remotion/bundler"];
     return config;

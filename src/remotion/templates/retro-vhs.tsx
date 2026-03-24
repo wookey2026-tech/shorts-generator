@@ -1,14 +1,13 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
 
-export const SlideRetroVhs: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text, subtitleStyle,
+export const SlideRetroVhs: React.FC<{ imageUrl: string; text: string; subtitleStyle: string; prompt?: string }> = ({
+  imageUrl, text, subtitleStyle, prompt,
 }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-  const scale = interpolate(frame, [0, durationInFrames], [1.05, 1.12], { extrapolateRight: "clamp" });
 
   // VHS scan line effect
   const scanLineY = (frame * 8) % 1920;
@@ -23,16 +22,14 @@ export const SlideRetroVhs: React.FC<{ imageUrl: string; text: string; subtitleS
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a", overflow: "hidden" }}>
-      {/* Image with slight color shift */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{
-          width: "100%", height: "100%", objectFit: "cover",
-          transform: `scale(${scale}) translateX(${rgbShift}px)`,
-          filter: "saturate(1.3) contrast(1.1)",
-        }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, #1a0a2e 0%, #0a0a1a 100%)" }} />
-      )}
+      {/* Camera move + VHS color shift */}
+      <div style={{
+        position: "absolute", inset: 0,
+        transform: `translateX(${rgbShift}px)`,
+        filter: "saturate(1.3) contrast(1.1)",
+      }}>
+        <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
+      </div>
 
       {/* VHS overlay effects */}
       <AbsoluteFill style={{ mixBlendMode: "overlay", opacity: noiseOpacity, background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.5) 2px, rgba(255,255,255,0.5) 4px)" }} />

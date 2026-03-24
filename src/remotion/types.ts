@@ -3,6 +3,7 @@ export type Slide = {
   text: string;
   prompt: string;
   durationSec: number;
+  ttsUrl?: string;
 };
 
 export type TemplateId =

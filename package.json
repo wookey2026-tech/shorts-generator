@@ -14,6 +14,7 @@
     "@remotion/player": "^4.0.438",
     "@remotion/renderer": "^4.0.438",
     "@remotion/transitions": "^4.0.438",
+    "edge-tts": "^1.0.1",
     "google-translate-api-x": "^10.7.2",
     "next": "^14.2.0",
     "react": "^18.3.0",

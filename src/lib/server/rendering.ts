@@ -1,0 +1,140 @@
+import path from "path";
+import fs from "fs/promises";
+import { bundle } from "@remotion/bundler";
+import { renderMedia, selectComposition, type RenderMediaProgress } from "@remotion/renderer";
+import { v4 as uuid } from "uuid";
+
+export type RenderRequestPayload = {
+  requestId: string;
+  uploadDir: string;
+  renderDir: string;
+  template: string;
+  subtitleStyle: string;
+  bgmVolume: number;
+  bgmUrl: string;
+  slides: Array<{
+    imageUrl: string;
+    text: string;
+    prompt: string;
+    durationSec: number;
+  }>;
+};
+
+const TMP_RENDER_DIR = path.join("/tmp", "shorts-renders");
+const TMP_UPLOAD_ROOT = path.join("/tmp", "shorts-uploads");
+
+let bundleLocation: string | null = null;
+
+export async function ensureRenderDirectories(requestId: string) {
+  const renderDir = TMP_RENDER_DIR;
+  const uploadDir = path.join(TMP_UPLOAD_ROOT, requestId);
+  await fs.mkdir(renderDir, { recursive: true });
+  await fs.mkdir(uploadDir, { recursive: true });
+  return { renderDir, uploadDir };
+}
+
+export async function ensureBundle() {
+  if (bundleLocation) return bundleLocation;
+  bundleLocation = await bundle({
+    entryPoint: path.resolve(process.cwd(), "src/remotion/index.ts"),
+    webpackOverride: (config) => config,
+  });
+  return bundleLocation;
+}
+
+export async function parseRenderFormData(formData: FormData): Promise<RenderRequestPayload> {
+  const requestId = (formData.get("requestId") as string) || uuid();
+  const { renderDir, uploadDir } = await ensureRenderDirectories(requestId);
+  const template = (formData.get("template") as string) || "capcut-bold";
+  const subtitleStyle = (formData.get("subtitleStyle") as string) || "snap";
+  const bgmVolume = parseFloat((formData.get("bgmVolume") as string) || "0.3");
+
+  let bgmUrl = "";
+  const bgmFile = formData.get("bgmFile") as File | null;
+  if (bgmFile) {
+    const ext = bgmFile.name.split(".").pop() || "mp3";
+    const bgmPath = path.join(uploadDir, `bgm.${ext}`);
+    const buffer = Buffer.from(await bgmFile.arrayBuffer());
+    await fs.writeFile(bgmPath, buffer);
+    bgmUrl = `file://${bgmPath}`;
+  }
+
+  const slidesJson = formData.get("slides") as string;
+  const slidesData = JSON.parse(slidesJson) as Array<{
+    text: string;
+    prompt: string;
+    hasImage: boolean;
+    durationSec: number;
+  }>;
+
+  const slides = await Promise.all(
+    slidesData.map(async (slide, index) => {
+      let imageUrl = "";
+      const imageFile = formData.get(`image_${index}`) as File | null;
+      if (imageFile && slide.hasImage) {
+        const ext = imageFile.name.split(".").pop() || "jpg";
+        const filename = `${uuid()}.${ext}`;
+        const filepath = path.join(uploadDir, filename);
+        const buffer = Buffer.from(await imageFile.arrayBuffer());
+        await fs.writeFile(filepath, buffer);
+        imageUrl = `file://${filepath}`;
+      }
+
+      return {
+        imageUrl,
+        text: slide.text,
+        prompt: slide.prompt || "",
+        durationSec: slide.durationSec || 3,
+      };
+    })
+  );
+
+  return {
+    requestId,
+    uploadDir,
+    renderDir,
+    template,
+    subtitleStyle,
+    bgmVolume,
+    bgmUrl,
+    slides,
+  };
+}
+
+export async function renderShortsVideo(
+  payload: RenderRequestPayload,
+  onProgress?: (progress: RenderMediaProgress) => void
+) {
+  const serveUrl = await ensureBundle();
+  const inputProps = {
+    slides: payload.slides,
+    template: payload.template,
+    subtitleStyle: payload.subtitleStyle,
+    bgColor: "#000000",
+    bgmUrl: payload.bgmUrl,
+    bgmVolume: payload.bgmVolume,
+  };
+
+  const composition = await selectComposition({
+    serveUrl,
+    id: "ShortsVideo",
+    inputProps,
+  });
+
+  const outputPath = path.join(payload.renderDir, `${payload.requestId}.mp4`);
+
+  await renderMedia({
+    composition,
+    serveUrl,
+    codec: "h264",
+    outputLocation: outputPath,
+    inputProps,
+    onProgress,
+  });
+
+  return { outputPath, serveUrl };
+}
+
+export async function cleanupUploadDir(uploadDir: string) {
+  await fs.rm(uploadDir, { recursive: true, force: true }).catch(() => {});
+}

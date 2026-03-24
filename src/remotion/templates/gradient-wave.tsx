@@ -1,17 +1,13 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
 
-export const SlideGradientWave: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
-  imageUrl, text, subtitleStyle,
+export const SlideGradientWave: React.FC<{ imageUrl: string; text: string; subtitleStyle: string; prompt?: string }> = ({
+  imageUrl, text, subtitleStyle, prompt,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-
-  // Animated gradient position
-  const gradientAngle = interpolate(frame, [0, durationInFrames], [135, 225], { extrapolateRight: "clamp" });
-  const scale = interpolate(frame, [0, durationInFrames], [1, 1.1], { extrapolateRight: "clamp" });
 
   // Wave shapes moving
   const wave1Y = Math.sin(frame * 0.05) * 30;
@@ -19,12 +15,10 @@ export const SlideGradientWave: React.FC<{ imageUrl: string; text: string; subti
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* Background image or gradient */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${scale})`, filter: "brightness(0.5) saturate(1.4)" }} />
-      ) : (
-        <AbsoluteFill style={{ background: `linear-gradient(${gradientAngle}deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3)` }} />
-      )}
+      {/* Camera move + brightness/saturation filter */}
+      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.5) saturate(1.4)" }}>
+        <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
+      </div>
 
       {/* Animated wave overlays */}
       <div style={{

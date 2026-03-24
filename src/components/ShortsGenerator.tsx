@@ -13,6 +13,7 @@ type SlideInput = {
   prompt: string;
   subtitle: string;
   durationSec: number;
+  ttsUrl: string;
 };
 
 const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[] = [
@@ -77,6 +78,7 @@ const EMPTY_SLIDES: SlideInput[] = Array.from({ length: 5 }, () => ({
   prompt: "",
   subtitle: "",
   durationSec: 3,
+  ttsUrl: "",
 }));
 
 export function ShortsGenerator() {
@@ -86,7 +88,11 @@ export function ShortsGenerator() {
   const [bgmFile, setBgmFile] = useState<File | null>(null);
   const [bgmPreview, setBgmPreview] = useState("");
   const [bgmVolume, setBgmVolume] = useState(0.2);
+  const [ttsEnabled, setTtsEnabled] = useState(false);
+  const [ttsLoading, setTtsLoading] = useState(false);
   const [rendering, setRendering] = useState(false);
+  const [renderProgress, setRenderProgress] = useState(0);
+  const [renderStatus, setRenderStatus] = useState("idle");
   const [error, setError] = useState("");
 
   const handleImageChange = useCallback((index: number, file: File | null) => {
@@ -173,12 +179,59 @@ export function ShortsGenerator() {
     setBgmPreview(url);
   }, [bgmPreview]);
 
+  const generateTts = useCallback(async () => {
+    setTtsLoading(true);
+    setError("");
+    try {
+      const updated = [...slides];
+      for (let i = 0; i < updated.length; i++) {
+        const text = updated[i].subtitle || updated[i].prompt;
+        if (!text.trim()) continue;
+        // Revoke previous TTS URL
+        if (updated[i].ttsUrl) URL.revokeObjectURL(updated[i].ttsUrl);
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        if (!res.ok) throw new Error(`TTS 생성 실패 (슬라이드 ${i + 1})`);
+        const blob = await res.blob();
+        updated[i] = { ...updated[i], ttsUrl: URL.createObjectURL(blob) };
+      }
+      setSlides(updated);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "TTS 오류");
+    } finally {
+      setTtsLoading(false);
+    }
+  }, [slides]);
+
+  const clearTts = useCallback(() => {
+    setSlides((prev) =>
+      prev.map((s) => {
+        if (s.ttsUrl) URL.revokeObjectURL(s.ttsUrl);
+        return { ...s, ttsUrl: "" };
+      })
+    );
+  }, []);
+
+  const handleTtsToggle = useCallback(() => {
+    if (ttsEnabled) {
+      clearTts();
+      setTtsEnabled(false);
+    } else {
+      setTtsEnabled(true);
+      generateTts();
+    }
+  }, [ttsEnabled, clearTts, generateTts]);
+
   const previewSlides = useMemo(
     () => slides.map((s) => ({
       imageUrl: s.imagePreview,
       text: s.subtitle || s.prompt || "텍스트를 입력하세요",
       prompt: s.prompt,
       durationSec: s.durationSec,
+      ttsUrl: s.ttsUrl || undefined,
     })),
     [slides]
   );
@@ -186,15 +239,76 @@ export function ShortsGenerator() {
   const hasContent = slides.some((s) => s.prompt.trim() || s.subtitle.trim() || s.image);
   const totalDuration = slides.reduce((acc, s) => acc + s.durationSec, 0);
 
+  const getRenderStatusLabel = (status: string) => {
+    switch (status) {
+      case "preparing":
+        return "렌더 준비 중";
+      case "rendering":
+        return "프레임 렌더링 중";
+      case "encoding":
+        return "인코딩 중";
+      case "completed":
+        return "완료";
+      case "error":
+        return "오류";
+      default:
+        return "렌더링 중";
+    }
+  };
+
   const handleRender = async () => {
     setRendering(true);
+    setRenderProgress(0);
+    setRenderStatus("preparing");
     setError("");
+
+    const requestId = crypto.randomUUID();
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    let stopped = false;
+
+    const stopPolling = () => {
+      stopped = true;
+      if (pollTimer) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    const pollRenderStatus = async () => {
+      if (stopped) return;
+      try {
+        const res = await fetch(`/api/render-status?requestId=${requestId}`, {
+          cache: "no-store",
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.progress === "number") {
+            setRenderProgress(Math.max(0, Math.min(1, data.progress)));
+          }
+          if (typeof data.status === "string") {
+            setRenderStatus(data.status);
+          }
+          if (data.status === "completed" || data.status === "error") {
+            return;
+          }
+        }
+      } catch {
+        // Keep polling while the render request is active.
+      }
+
+      if (!stopped) {
+        pollTimer = setTimeout(pollRenderStatus, 1000);
+      }
+    };
+
     try {
       const formData = new FormData();
       slides.forEach((s, i) => {
         if (s.image) formData.append(`image_${i}`, s.image);
       });
       if (bgmFile) formData.append("bgmFile", bgmFile);
+      formData.append("requestId", requestId);
       formData.append("template", template);
       formData.append("subtitleStyle", subtitleStyle);
       formData.append("bgmVolume", String(bgmVolume));
@@ -207,11 +321,18 @@ export function ShortsGenerator() {
         }))
       ));
 
+      void pollRenderStatus();
+
       const res = await fetch("/api/render", { method: "POST", body: formData });
       if (!res.ok) {
         const errData = await res.json();
         throw new Error(errData.error || "렌더링 실패");
       }
+
+      stopPolling();
+      setRenderProgress(1);
+      setRenderStatus("completed");
+
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -220,8 +341,11 @@ export function ShortsGenerator() {
       a.click();
       URL.revokeObjectURL(url);
     } catch (err: unknown) {
+      stopPolling();
+      setRenderStatus("error");
       setError(err instanceof Error ? err.message : "알 수 없는 오류");
     } finally {
+      stopPolling();
       setRendering(false);
     }
   };
@@ -255,7 +379,7 @@ export function ShortsGenerator() {
             </div>
           </section>
 
-          {/* Subtitle style + BGM row */}
+          {/* TTS + Subtitle style + BGM row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Subtitle style */}
             <section>
@@ -279,12 +403,48 @@ export function ShortsGenerator() {
               </div>
             </section>
 
-            {/* BGM */}
+            {/* BGM + TTS */}
             <section>
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                배경음악 (BGM)
+                오디오
               </h2>
               <div className="space-y-2">
+                {/* TTS Toggle */}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleTtsToggle}
+                    disabled={ttsLoading}
+                    className={`px-3 py-1.5 rounded-lg border text-xs transition-all flex items-center gap-1.5 ${
+                      ttsEnabled
+                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
+                        : "border-gray-700 bg-gray-800/30 text-gray-400 hover:border-gray-600"
+                    }`}
+                  >
+                    {ttsLoading ? (
+                      <>
+                        <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        TTS 생성 중...
+                      </>
+                    ) : ttsEnabled ? (
+                      "TTS ON"
+                    ) : (
+                      "TTS OFF"
+                    )}
+                  </button>
+                  {ttsEnabled && !ttsLoading && (
+                    <button
+                      onClick={generateTts}
+                      className="text-xs text-indigo-400 hover:text-indigo-300"
+                    >
+                      재생성
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="space-y-2 mt-2">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => {
@@ -443,12 +603,27 @@ export function ShortsGenerator() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                렌더링 중...
+                {getRenderStatusLabel(renderStatus)}... {Math.round(renderProgress * 100)}%
               </span>
             ) : (
               `MP4 영상 생성 (${totalDuration}초)`
             )}
           </button>
+
+          {rendering && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-gray-400">
+                <span>{getRenderStatusLabel(renderStatus)}</span>
+                <span>{Math.round(renderProgress * 100)}%</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-gray-800">
+                <div
+                  className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+                  style={{ width: `${Math.max(4, Math.round(renderProgress * 100))}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg p-3 text-sm">{error}</div>

@@ -37,7 +37,7 @@ const transitionCycle: any[] = [
   slide({ direction: "from-bottom" }),
 ];
 
-const templateComponents: Record<TemplateId, React.FC<{ imageUrl: string; text: string; subtitleStyle: string }>> = {
+const templateComponents: Record<TemplateId, React.FC<{ imageUrl: string; text: string; subtitleStyle: string; prompt?: string }>> = {
   "capcut-bold": SlideCapcutBold,
   "canva-clean": SlideCanvaClean,
   "news-flash": SlideNewsFlash,
@@ -79,13 +79,30 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
           }}
         />
       )}
+      {/* Per-slide TTS audio */}
+      {slides.map((s, i) => {
+        if (!s.ttsUrl) return null;
+        const startFrame = slides
+          .slice(0, i)
+          .reduce((acc, prev) => acc + Math.round(prev.durationSec * fps), 0) -
+          TRANSITION_FRAMES * Math.min(i, slides.length - 1);
+        return (
+          <Audio
+            key={`tts-${i}`}
+            src={s.ttsUrl}
+            startFrom={0}
+            volume={1}
+            {...(startFrame > 0 ? { from: startFrame } : {})}
+          />
+        );
+      })}
       <TransitionSeries>
         {slides.map((s, i) => {
           const dur = Math.round(s.durationSec * fps);
           return (
             <React.Fragment key={i}>
               <TransitionSeries.Sequence durationInFrames={dur}>
-                <SlideComponent imageUrl={s.imageUrl} text={s.text} subtitleStyle={subtitleStyle} />
+                <SlideComponent imageUrl={s.imageUrl} text={s.text} subtitleStyle={subtitleStyle} prompt={s.prompt} />
               </TransitionSeries.Sequence>
               {i < slides.length - 1 && (
                 <TransitionSeries.Transition
