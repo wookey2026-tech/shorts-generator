@@ -1,6 +1,5 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import type { SubtitleStyle } from "../types";
 
 export const SlideSplitScreen: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
   imageUrl, text,

@@ -26,18 +26,22 @@ async function ensureBundle() {
 }
 
 export async function POST(req: NextRequest) {
+  const requestId = uuid();
   const renderDir = path.join("/tmp", "shorts-renders");
+  const uploadDir = path.join("/tmp", "shorts-uploads", requestId);
   await fs.mkdir(renderDir, { recursive: true });
-
-  const uploadDir = path.join("/tmp", "shorts-uploads");
   await fs.mkdir(uploadDir, { recursive: true });
 
   try {
     const formData = await req.formData();
     const template = (formData.get("template") as string) || "capcut-bold";
+    const subtitleStyle = (formData.get("subtitleStyle") as string) || "snap";
+    const bgmUrl = (formData.get("bgmUrl") as string) || "";
+    const bgmVolume = parseFloat((formData.get("bgmVolume") as string) || "0.3");
     const slidesJson = formData.get("slides") as string;
     const slidesData = JSON.parse(slidesJson) as Array<{
       text: string;
+      prompt: string;
       hasImage: boolean;
       durationSec: number;
     }>;
@@ -58,6 +62,7 @@ export async function POST(req: NextRequest) {
         return {
           imageUrl,
           text: s.text,
+          prompt: s.prompt || "",
           durationSec: s.durationSec || 3,
         };
       })
@@ -70,7 +75,10 @@ export async function POST(req: NextRequest) {
     const inputProps = {
       slides,
       template,
+      subtitleStyle,
       bgColor: "#000000",
+      bgmUrl,
+      bgmVolume,
     };
 
     const composition = await selectComposition({
@@ -79,7 +87,7 @@ export async function POST(req: NextRequest) {
       inputProps,
     });
 
-    const outputPath = path.join(renderDir, `${uuid()}.mp4`);
+    const outputPath = path.join(renderDir, `${requestId}.mp4`);
 
     await renderMedia({
       composition,
@@ -92,8 +100,9 @@ export async function POST(req: NextRequest) {
     // Read and return the file
     const videoBuffer = await fs.readFile(outputPath);
 
-    // Cleanup
+    // Cleanup render output + uploaded images
     fs.unlink(outputPath).catch(() => {});
+    fs.rm(uploadDir, { recursive: true }).catch(() => {});
 
     return new NextResponse(videoBuffer, {
       headers: {
@@ -102,6 +111,8 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err: unknown) {
+    // Cleanup on error
+    fs.rm(uploadDir, { recursive: true }).catch(() => {});
     console.error("Render error:", err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "렌더링 중 오류 발생" },

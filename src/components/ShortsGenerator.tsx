@@ -67,6 +67,7 @@ export function ShortsGenerator() {
     const preview = URL.createObjectURL(file);
     setSlides((prev) => {
       const next = [...prev];
+      if (next[index].imagePreview) URL.revokeObjectURL(next[index].imagePreview);
       next[index] = { ...next[index], image: file, imagePreview: preview };
       return next;
     });
