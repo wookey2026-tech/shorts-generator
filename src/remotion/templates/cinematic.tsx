@@ -1,13 +1,5 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
-import type { SubtitleStyle } from "../types";
-
-// 슬라이드별 레터박스 두께 변형
-const LETTERBOX_HEIGHTS = [100, 80, 120, 90, 110];
-// 슬라이드별 텍스트 정렬 좌/중/우 교대
-const TEXT_ALIGNS: Array<"left" | "center" | "right"> = ["center", "left", "right"];
+import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
 export const SlideCinematic: React.FC<{
   imageUrl: string;
@@ -21,44 +13,47 @@ export const SlideCinematic: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
-}) => {
-  const letterboxH = LETTERBOX_HEIGHTS[slideIndex % LETTERBOX_HEIGHTS.length];
-  const textAlign = TEXT_ALIGNS[slideIndex % TEXT_ALIGNS.length];
+}> = ({ imageUrl, text }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
 
-  // 텍스트 정렬에 따른 좌우 패딩 조정
-  const alignStyle: React.CSSProperties = textAlign === "left"
-    ? { left: 80, right: 200 }
-    : textAlign === "right"
-      ? { left: 200, right: 80 }
-      : { left: 60, right: 60 };
+  const scale = interpolate(frame, [0, durationInFrames], [1, 1.06], { extrapolateRight: "clamp" });
+  const textOpacity = interpolate(frame, [10, 25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")}>
-        {/* Letterbox - 슬라이드별 두께 변형 */}
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
-        {/* Vignette */}
-        <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 75%, rgba(0,0,0,0.2) 100%)" }} />
-        <div style={{ position: "absolute", ...alignStyle, bottom: letterboxH + 20, top: letterboxH + 20 }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={72}
-            color="#fff"
-            position="bottom"
-            fontFamily="'Black Han Sans', sans-serif"
-            strokeWidth={16}
-            slideIndex={slideIndex}
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
+    <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
+      {/* Full image */}
+      {imageUrl ? (
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${scale})` }} />
+      ) : (
+        <AbsoluteFill style={{ background: "linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)" }} />
+      )}
+
+      {/* Letterbox bars - fixed 80px */}
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 80, backgroundColor: "#000" }} />
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 80, backgroundColor: "#000" }} />
+
+      {/* Subtitle - centered at bottom, inside letterbox safe area */}
+      <div style={{
+        position: "absolute",
+        bottom: 100,
+        left: 60,
+        right: 60,
+        opacity: textOpacity,
+      }}>
+        <div style={{
+          fontSize: 56,
+          fontWeight: 900,
+          fontFamily: "'Black Han Sans', sans-serif",
+          color: "#fff",
+          textAlign: "center" as const,
+          lineHeight: 1.3,
+          wordBreak: "keep-all" as const,
+          textShadow: "0 2px 20px rgba(0,0,0,0.8)",
+        }}>
+          {text}
         </div>
-      </CameraMove>
+      </div>
     </AbsoluteFill>
   );
 };

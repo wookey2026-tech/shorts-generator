@@ -54,7 +54,7 @@ export const SlideFullText: React.FC<{
           color="#fff"
           position="center"
           fontFamily="'Black Han Sans', sans-serif"
-          strokeWidth={0}
+          strokeWidth={8}
           slideIndex={slideIndex}
           delaySec={subtitleDelay}
           rotation={subtitleRotation}

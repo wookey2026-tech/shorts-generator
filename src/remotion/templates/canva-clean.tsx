@@ -31,22 +31,21 @@ export const SlideCanvaClean: React.FC<{
         <div style={{ width: "100%", height: "85%", background: "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)" }} />
       )}
       <AbsoluteFill style={{ justifyContent: "flex-end" }}>
-        <div style={{ width: "100%", height: "15%", backgroundColor: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", position: "relative" }}>
+        <div style={{ width: "100%", height: "15%", backgroundColor: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", position: "relative", padding: "0 40px" }}>
           <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: `${barWidth}%`, maxWidth: 120, height: 4, backgroundColor: "#6366f1", borderRadius: 2 }} />
+          <div style={{
+            fontSize: 52,
+            fontWeight: 900,
+            fontFamily: "'Black Han Sans', sans-serif",
+            color: "#1a1a2e",
+            textAlign: "center",
+            lineHeight: 1.3,
+            wordBreak: "keep-all" as const,
+          }}>
+            {text}
+          </div>
         </div>
       </AbsoluteFill>
-      <SubtitleRenderer
-        text={text}
-        style={subtitleStyle as SubtitleStyle}
-        fontSize={72}
-        color="#1a1a2e"
-        position="bottom"
-        fontFamily="'Black Han Sans', sans-serif"
-        strokeWidth={0}
-        delaySec={subtitleDelay}
-        rotation={subtitleRotation}
-        pixelY={subtitlePixelY}
-      />
     </AbsoluteFill>
   );
 };
