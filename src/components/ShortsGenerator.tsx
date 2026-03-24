@@ -495,28 +495,20 @@ export function ShortsGenerator() {
           <section className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-4 flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-3">
               <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Font</span>
-              <div className="flex bg-gray-900 rounded-lg p-1">
-                {[
-                  { label: "S", size: 48 },
-                  { label: "M", size: 72 },
-                  { label: "L", size: 96 },
-                ].map((f) => (
-                  <button
-                    key={f.size}
-                    onClick={() => setSubtitleFontSize(f.size)}
-                    className={`w-8 h-8 rounded-md text-xs font-bold transition-all ${
-                      subtitleFontSize === f.size ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
+              <input
+                type="range"
+                min={40}
+                max={120}
+                value={subtitleFontSize}
+                onChange={(e) => setSubtitleFontSize(Number(e.target.value))}
+                className="w-28 h-1.5 accent-indigo-500 cursor-pointer"
+              />
+              <span className="text-xs font-bold text-indigo-300 w-10 text-center tabular-nums">{subtitleFontSize}px</span>
             </div>
 
             <div className="flex items-center gap-3">
               <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Color</span>
-              <div className="flex gap-2">
+              <div className="flex gap-2 items-center">
                 {[
                   { name: "white", hex: "#ffffff" },
                   { name: "yellow", hex: "#ffff00" },
@@ -534,6 +526,13 @@ export function ShortsGenerator() {
                     style={{ backgroundColor: c.hex }}
                   />
                 ))}
+                <input
+                  type="color"
+                  value={subtitleColor}
+                  onChange={(e) => setSubtitleColor(e.target.value)}
+                  className="w-6 h-6 rounded-full border-2 border-gray-600 cursor-pointer bg-transparent appearance-none [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-none"
+                  title="커스텀 색상"
+                />
               </div>
             </div>
 
@@ -544,103 +543,119 @@ export function ShortsGenerator() {
                   <button
                     key={p}
                     onClick={() => setSubtitlePosition(p)}
-                    className={`px-3 h-8 rounded-md text-[10px] font-bold uppercase transition-all ${
+                    className={`w-8 h-8 rounded-md transition-all flex items-center justify-center ${
                       subtitlePosition === p ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
                     }`}
+                    title={p}
                   >
-                    {p}
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                      <rect x="1" y="1" width="12" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.2" opacity="0.4" />
+                      {p === "top" && <rect x="3" y="2.5" width="8" height="2" rx="0.5" fill="currentColor" />}
+                      {p === "center" && <rect x="3" y="6" width="8" height="2" rx="0.5" fill="currentColor" />}
+                      {p === "bottom" && <rect x="3" y="9.5" width="8" height="2" rx="0.5" fill="currentColor" />}
+                    </svg>
                   </button>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* 4. [BGM upload] | [TTS upload] - side by side */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* BGM */}
-            <section>
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                배경음악
-              </h2>
-              <div className="space-y-2">
+          {/* 4. Audio section - vertical layout */}
+          <section className="space-y-2">
+            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">
+              오디오
+            </h2>
+            {/* BGM row */}
+            <div className="flex items-center gap-3 bg-gray-800/30 border border-gray-700/50 rounded-lg px-3 py-2">
+              <span className="text-xs font-semibold text-gray-400 w-16 flex-shrink-0">배경음악</span>
+              <button
+                onClick={() => {
+                  const input = document.createElement("input");
+                  input.type = "file";
+                  input.accept = "audio/*";
+                  input.onchange = (e) => {
+                    const file = (e.target as HTMLInputElement).files?.[0];
+                    handleBgmChange(file || null);
+                  };
+                  input.click();
+                }}
+                className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900 text-xs text-gray-400 hover:border-gray-600 transition-all"
+              >
+                {bgmFile ? bgmFile.name.slice(0, 25) : "파일 선택"}
+              </button>
+              {bgmFile && (
+                <button
+                  onClick={() => {
+                    if (bgmPreview) URL.revokeObjectURL(bgmPreview);
+                    setBgmFile(null);
+                    setBgmPreview("");
+                  }}
+                  className="text-xs text-red-400 hover:text-red-300"
+                >
+                  제거
+                </button>
+              )}
+            </div>
+            {/* TTS row */}
+            <div className="flex items-center gap-3 bg-gray-800/30 border border-gray-700/50 rounded-lg px-3 py-2">
+              <span className="text-xs font-semibold text-gray-400 w-16 flex-shrink-0">음성자막</span>
               <select
                 value={voiceName}
                 onChange={(e) => setVoiceName(e.target.value)}
-                className="w-full h-8 rounded-lg border border-gray-700 bg-gray-900 text-xs text-white px-2 focus:outline-none focus:border-indigo-500 appearance-none cursor-pointer"
-                style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 8px center", paddingRight: 24 }}
+                className="h-7 rounded border border-gray-700 bg-gray-900 text-xs text-white px-2 focus:outline-none focus:border-indigo-500 appearance-none cursor-pointer"
+                style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 6px center", paddingRight: 20 }}
               >
                 {VOICES.map((v) => (
                   <option key={v.id} value={v.id}>{v.label}</option>
                 ))}
               </select>
-              <div className="flex items-center gap-2">
+              <div className="flex bg-gray-900 rounded-lg p-0.5">
+                <button
+                  onClick={() => setVoiceName("ko-KR-Wavenet-A")}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
+                    voiceName.includes("-A") || voiceName.includes("-B") ? "bg-pink-600 text-white" : "text-gray-500 hover:text-gray-300"
+                  }`}
+                >
+                  여
+                </button>
+                <button
+                  onClick={() => setVoiceName("ko-KR-Wavenet-C")}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
+                    voiceName.includes("-C") || voiceName.includes("-D") ? "bg-blue-600 text-white" : "text-gray-500 hover:text-gray-300"
+                  }`}
+                >
+                  남
+                </button>
+              </div>
+              <button
+                onClick={() => {
+                  const input = document.createElement("input");
+                  input.type = "file";
+                  input.accept = "audio/*";
+                  input.onchange = (e) => {
+                    const file = (e.target as HTMLInputElement).files?.[0];
+                    handleTtsFileChange(file || null);
+                  };
+                  input.click();
+                }}
+                className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900 text-xs text-gray-400 hover:border-gray-600 transition-all"
+              >
+                {ttsFile ? ttsFile.name.slice(0, 20) : "파일 선택"}
+              </button>
+              {ttsFile && (
                 <button
                   onClick={() => {
-                    const input = document.createElement("input");
-                    input.type = "file";
-                    input.accept = "audio/*";
-                    input.onchange = (e) => {
-                      const file = (e.target as HTMLInputElement).files?.[0];
-                      handleBgmChange(file || null);
-                    };
-                    input.click();
+                    if (ttsPreview) URL.revokeObjectURL(ttsPreview);
+                    setTtsFile(null);
+                    setTtsPreview("");
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-800/30 text-xs text-gray-400 hover:border-gray-600 transition-all"
+                  className="text-xs text-red-400 hover:text-red-300"
                 >
-                  {bgmFile ? bgmFile.name.slice(0, 20) : "음악 파일 선택"}
+                  제거
                 </button>
-                {bgmFile && (
-                  <button
-                    onClick={() => {
-                      if (bgmPreview) URL.revokeObjectURL(bgmPreview);
-                      setBgmFile(null);
-                      setBgmPreview("");
-                    }}
-                    className="text-xs text-red-400 hover:text-red-300"
-                  >
-                    제거
-                  </button>
-                )}
-              </div>
-              </div>
-            </section>
-
-            {/* TTS upload */}
-            <section>
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                음성자막 (TTS)
-              </h2>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    const input = document.createElement("input");
-                    input.type = "file";
-                    input.accept = "audio/*";
-                    input.onchange = (e) => {
-                      const file = (e.target as HTMLInputElement).files?.[0];
-                      handleTtsFileChange(file || null);
-                    };
-                    input.click();
-                  }}
-                  className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-800/30 text-xs text-gray-400 hover:border-gray-600 transition-all"
-                >
-                  {ttsFile ? ttsFile.name.slice(0, 20) : "음성 파일 선택"}
-                </button>
-                {ttsFile && (
-                  <button
-                    onClick={() => {
-                      if (ttsPreview) URL.revokeObjectURL(ttsPreview);
-                      setTtsFile(null);
-                      setTtsPreview("");
-                    }}
-                    className="text-xs text-red-400 hover:text-red-300"
-                  >
-                    제거
-                  </button>
-                )}
-              </div>
-            </section>
-          </div>
+              )}
+            </div>
+          </section>
 
           {/* 5. Slides */}
           <section>
@@ -656,11 +671,11 @@ export function ShortsGenerator() {
                   ? (slide.subtitle ? detectCameraPreset(slide.subtitle) : "ken-burns")
                   : slide.cameraPreset;
                 return (
-                  <div key={i} className="bg-gray-800/50 rounded-xl p-4 border border-gray-700 space-y-3">
-                    <div className="flex gap-3">
+                  <div key={i} className="bg-gray-800/50 rounded-xl p-3 border border-gray-700 space-y-2">
+                    <div className="flex gap-3 items-center">
                       {/* Image upload */}
                       <div
-                        className={`drop-zone w-20 h-20 flex-shrink-0 flex items-center justify-center rounded-lg overflow-hidden ${
+                        className={`drop-zone w-14 h-14 flex-shrink-0 flex items-center justify-center rounded-lg overflow-hidden ${
                           slide.imagePreview ? "border-solid border-gray-600" : ""
                         }`}
                         onDrop={(e) => handleDrop(i, e)}
