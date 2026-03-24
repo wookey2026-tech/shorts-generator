@@ -6,6 +6,7 @@ type Props = {
   text: string;
   style: SubtitleStyle;
   fontSize?: number;
+  fontFamily?: string;
   color?: string;
   strokeColor?: string;
   strokeWidth?: number;
@@ -17,6 +18,7 @@ export const SubtitleRenderer: React.FC<Props> = ({
   text,
   style,
   fontSize = 72,
+  fontFamily,
   color = "#fff",
   strokeColor = "black",
   strokeWidth = 16,
@@ -49,7 +51,7 @@ export const SubtitleRenderer: React.FC<Props> = ({
   const txt: React.CSSProperties = {
     fontSize,
     fontWeight: 900,
-    fontFamily: "'Noto Sans KR', 'Inter', sans-serif",
+    fontFamily: fontFamily || "'Noto Sans KR', 'Inter', sans-serif",
     textAlign: "center" as const,
     lineHeight: 1.25,
     color,
