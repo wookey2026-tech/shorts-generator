@@ -87,6 +87,16 @@ const TRANSITIONS: { id: TransitionId; name: string }[] = [
   { id: "zoom-out", name: "줌 아웃" },
 ];
 
+const VOICES: { id: string; label: string }[] = [
+  { id: "ko-KR-Neural2-A", label: "여성 (밝은)" },
+  { id: "ko-KR-Neural2-B", label: "여성 (차분)" },
+  { id: "ko-KR-Neural2-C", label: "남성" },
+  { id: "ko-KR-Wavenet-A", label: "여성 밝은 (W)" },
+  { id: "ko-KR-Wavenet-B", label: "여성 차분 (W)" },
+  { id: "ko-KR-Wavenet-C", label: "남성 깊은 (W)" },
+  { id: "ko-KR-Wavenet-D", label: "남성 젊은 (W)" },
+];
+
 const CAMERA_KEYWORDS = ["줌인", "줌아웃", "클로즈업", "와이드", "팬 왼쪽", "팬 오른쪽", "틸트 업", "틸트 다운", "시네마틱", "패럴랙스", "회전", "정적", "슬로우줌인", "슬로우줌아웃", "드리프트 좌", "드리프트 우", "바운스", "쉐이크", "플래시", "돌리", "브리딩", "스웨이", "close-up", "wide", "pan left", "pan right", "tilt up", "tilt down", "cinematic", "parallax", "rotate", "static", "slow zoom in", "slow zoom out", "drift left", "drift right", "bounce", "shake", "flash", "dolly", "breathe", "sway"];
 
 function extractSubtitleFromPrompt(prompt: string): string {
@@ -124,6 +134,7 @@ export function ShortsGenerator() {
   const [subtitleFontSize, setSubtitleFontSize] = useState(72);
   const [subtitleColor, setSubtitleColor] = useState("#ffffff");
   const [subtitlePosition, setSubtitlePosition] = useState<"bottom" | "center" | "top">("bottom");
+  const [voiceName, setVoiceName] = useState("ko-KR-Wavenet-A");
   const [error, setError] = useState("");
 
   const handleImageChange = useCallback((index: number, file: File | null) => {
@@ -236,7 +247,7 @@ export function ShortsGenerator() {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
+          body: JSON.stringify({ text, voice: voiceName }),
         });
         if (!res.ok) throw new Error(`TTS 생성 실패 (슬라이드 ${i + 1})`);
         const blob = await res.blob();
@@ -248,7 +259,7 @@ export function ShortsGenerator() {
     } finally {
       setTtsLoading(false);
     }
-  }, [slides]);
+  }, [slides, voiceName]);
 
   const autoGenerateTts = useCallback(async () => {
     setTtsLoading(true);
@@ -261,7 +272,7 @@ export function ShortsGenerator() {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
+          body: JSON.stringify({ text, voice: voiceName }),
         });
         if (!res.ok) continue;
         const blob = await res.blob();
@@ -271,7 +282,7 @@ export function ShortsGenerator() {
     } finally {
       setTtsLoading(false);
     }
-  }, [slides]);
+  }, [slides, voiceName]);
 
   const previewSlides = useMemo(
     () => slides.map((s) => ({
@@ -365,6 +376,7 @@ export function ShortsGenerator() {
       formData.append("subtitleColor", subtitleColor);
       formData.append("subtitlePosition", subtitlePosition);
       formData.append("bgmVolume", String(bgmVolume));
+      formData.append("voiceName", voiceName);
       formData.append("slides", JSON.stringify(
         slides.map((s, i) => ({
           text: s.subtitle || `장면 ${i + 1}`,
@@ -550,6 +562,17 @@ export function ShortsGenerator() {
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                 배경음악
               </h2>
+              <div className="space-y-2">
+              <select
+                value={voiceName}
+                onChange={(e) => setVoiceName(e.target.value)}
+                className="w-full h-8 rounded-lg border border-gray-700 bg-gray-900 text-xs text-white px-2 focus:outline-none focus:border-indigo-500 appearance-none cursor-pointer"
+                style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 8px center", paddingRight: 24 }}
+              >
+                {VOICES.map((v) => (
+                  <option key={v.id} value={v.id}>{v.label}</option>
+                ))}
+              </select>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
@@ -578,6 +601,7 @@ export function ShortsGenerator() {
                     제거
                   </button>
                 )}
+              </div>
               </div>
             </section>
 

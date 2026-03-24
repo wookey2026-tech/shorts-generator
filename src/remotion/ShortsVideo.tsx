@@ -26,6 +26,9 @@ import { SlideComic } from "./templates/comic";
 import { SlideMinimalWhite } from "./templates/minimal-white";
 import { SlideSport } from "./templates/sport";
 import { SlideParallax } from "./templates/parallax";
+import { SlideStarwarsCrawl } from "./templates/starwars-crawl";
+import { SlideCube3D } from "./templates/cube-3d";
+import { SlideParticleText } from "./templates/particle-text";
 import type { ShortsProps, TemplateId, TransitionId } from "./types";
 
 const TRANSITION_FRAMES = 15;
@@ -86,6 +89,9 @@ const templateComponents: Record<TemplateId, React.FC<{
   "minimal-white": SlideMinimalWhite,
   "sport": SlideSport,
   "parallax": SlideParallax,
+  "starwars-crawl": SlideStarwarsCrawl,
+  "cube-3d": SlideCube3D,
+  "particle-text": SlideParticleText,
 };
 
 export const ShortsVideo: React.FC<ShortsProps> = ({

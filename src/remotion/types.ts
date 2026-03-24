@@ -11,7 +11,8 @@ export type TemplateId =
   | "full-text" | "split-screen" | "polaroid" | "retro-vhs"
   | "magazine" | "gradient-wave" | "minimal-dark" | "quote"
   | "countdown" | "duotone" | "neon-city" | "paper"
-  | "comic" | "minimal-white" | "sport" | "parallax";
+  | "comic" | "minimal-white" | "sport" | "parallax"
+  | "starwars-crawl" | "cube-3d" | "particle-text";
 
 export type SubtitleStyle =
   | "snap" | "typing" | "bounce" | "highlight" | "fade"
