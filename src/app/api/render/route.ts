@@ -36,8 +36,18 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const template = (formData.get("template") as string) || "capcut-bold";
     const subtitleStyle = (formData.get("subtitleStyle") as string) || "snap";
-    const bgmUrl = (formData.get("bgmUrl") as string) || "";
     const bgmVolume = parseFloat((formData.get("bgmVolume") as string) || "0.3");
+
+    // Handle BGM file upload
+    let bgmUrl = "";
+    const bgmFile = formData.get("bgmFile") as File | null;
+    if (bgmFile) {
+      const ext = bgmFile.name.split(".").pop() || "mp3";
+      const bgmPath = path.join(uploadDir, `bgm.${ext}`);
+      const buffer = Buffer.from(await bgmFile.arrayBuffer());
+      await fs.writeFile(bgmPath, buffer);
+      bgmUrl = `file://${bgmPath}`;
+    }
     const slidesJson = formData.get("slides") as string;
     const slidesData = JSON.parse(slidesJson) as Array<{
       text: string;

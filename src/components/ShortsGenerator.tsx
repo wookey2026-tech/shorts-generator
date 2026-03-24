@@ -20,20 +20,20 @@ const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[]
   { id: "canva-clean", name: "Canva Clean", desc: "미니멀 깔끔", color: "from-indigo-500 to-purple-500" },
   { id: "news-flash", name: "News Flash", desc: "뉴스 속보", color: "from-red-500 to-orange-500" },
   { id: "cinematic", name: "Cinematic", desc: "레터박스 영화풍", color: "from-gray-600 to-gray-800" },
-  { id: "full-text", name: "Full Text", desc: "텍스트 중심 그라데이션", color: "from-violet-500 to-fuchsia-500" },
+  { id: "full-text", name: "Full Text", desc: "텍스트 중심", color: "from-violet-500 to-fuchsia-500" },
   { id: "split-screen", name: "Split Screen", desc: "상하 분할", color: "from-blue-500 to-cyan-500" },
-  { id: "polaroid", name: "Polaroid", desc: "폴라로이드 사진", color: "from-amber-400 to-orange-400" },
-  { id: "retro-vhs", name: "Retro VHS", desc: "레트로 VHS 감성", color: "from-purple-600 to-pink-600" },
-  { id: "magazine", name: "Magazine", desc: "매거진 에디토리얼", color: "from-yellow-500 to-amber-600" },
+  { id: "polaroid", name: "Polaroid", desc: "폴라로이드", color: "from-amber-400 to-orange-400" },
+  { id: "retro-vhs", name: "Retro VHS", desc: "레트로 VHS", color: "from-purple-600 to-pink-600" },
+  { id: "magazine", name: "Magazine", desc: "매거진 풍", color: "from-yellow-500 to-amber-600" },
   { id: "gradient-wave", name: "Gradient Wave", desc: "컬러풀 웨이브", color: "from-green-400 to-cyan-500" },
 ];
 
 const SUBTITLE_STYLES: { id: SubtitleStyle; name: string; desc: string }[] = [
-  { id: "snap", name: "Snap", desc: "즉시 등장 (캡컷 기본)" },
-  { id: "typing", name: "Typing", desc: "타자기 효과" },
-  { id: "bounce", name: "Bounce", desc: "단어별 바운스" },
-  { id: "highlight", name: "Highlight", desc: "단어별 하이라이트" },
-  { id: "fade", name: "Fade", desc: "부드러운 페이드" },
+  { id: "snap", name: "Snap", desc: "즉시 등장" },
+  { id: "typing", name: "Typing", desc: "타자기" },
+  { id: "bounce", name: "Bounce", desc: "바운스" },
+  { id: "highlight", name: "Highlight", desc: "하이라이트" },
+  { id: "fade", name: "Fade", desc: "페이드" },
 ];
 
 const CAMERA_KEYWORDS = ["줌인", "줌아웃", "클로즈업", "와이드", "팬 왼쪽", "팬 오른쪽", "틸트 업", "틸트 다운", "시네마틱", "패럴랙스", "회전", "정적", "close-up", "wide", "pan left", "pan right", "tilt up", "tilt down", "cinematic", "parallax", "rotate", "static"];
@@ -58,8 +58,10 @@ export function ShortsGenerator() {
   const [slides, setSlides] = useState<SlideInput[]>(EMPTY_SLIDES);
   const [template, setTemplate] = useState<TemplateId>("capcut-bold");
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>("snap");
+  const [bgmFile, setBgmFile] = useState<File | null>(null);
+  const [bgmPreview, setBgmPreview] = useState("");
+  const [bgmVolume, setBgmVolume] = useState(0.3);
   const [rendering, setRendering] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
 
   const handleImageChange = useCallback((index: number, file: File | null) => {
@@ -110,6 +112,14 @@ export function ShortsGenerator() {
     if (file?.type.startsWith("image/")) handleImageChange(index, file);
   }, [handleImageChange]);
 
+  const handleBgmChange = useCallback((file: File | null) => {
+    if (!file) return;
+    if (bgmPreview) URL.revokeObjectURL(bgmPreview);
+    const url = URL.createObjectURL(file);
+    setBgmFile(file);
+    setBgmPreview(url);
+  }, [bgmPreview]);
+
   const previewSlides = useMemo(
     () => slides.map((s) => ({
       imageUrl: s.imagePreview,
@@ -125,15 +135,16 @@ export function ShortsGenerator() {
 
   const handleRender = async () => {
     setRendering(true);
-    setProgress(0);
     setError("");
     try {
       const formData = new FormData();
       slides.forEach((s, i) => {
         if (s.image) formData.append(`image_${i}`, s.image);
       });
+      if (bgmFile) formData.append("bgmFile", bgmFile);
       formData.append("template", template);
       formData.append("subtitleStyle", subtitleStyle);
+      formData.append("bgmVolume", String(bgmVolume));
       formData.append("slides", JSON.stringify(
         slides.map((s, i) => ({
           text: s.subtitle || s.prompt || `장면 ${i + 1}`,
@@ -155,7 +166,6 @@ export function ShortsGenerator() {
       a.download = `shorts_${Date.now()}.mp4`;
       a.click();
       URL.revokeObjectURL(url);
-      setProgress(100);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "알 수 없는 오류");
     } finally {
@@ -171,7 +181,7 @@ export function ShortsGenerator() {
           {/* Templates */}
           <section>
             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-              템플릿 ({TEMPLATES.length}개)
+              템플릿
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {TEMPLATES.map((t) => (
@@ -192,28 +202,84 @@ export function ShortsGenerator() {
             </div>
           </section>
 
-          {/* Subtitle style */}
-          <section>
-            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-              자막 효과
-            </h2>
-            <div className="flex gap-2 flex-wrap">
-              {SUBTITLE_STYLES.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => setSubtitleStyle(s.id)}
-                  className={`px-4 py-2 rounded-lg border text-xs font-medium transition-all ${
-                    subtitleStyle === s.id
-                      ? "border-indigo-500 bg-indigo-500/10 text-indigo-300"
-                      : "border-gray-700 bg-gray-800/30 text-gray-400 hover:border-gray-600"
-                  }`}
-                >
-                  <div>{s.name}</div>
-                  <div className="text-[10px] text-gray-500">{s.desc}</div>
-                </button>
-              ))}
-            </div>
-          </section>
+          {/* Subtitle style + BGM row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Subtitle style */}
+            <section>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                자막 효과
+              </h2>
+              <div className="flex gap-1.5 flex-wrap">
+                {SUBTITLE_STYLES.map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => setSubtitleStyle(s.id)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs transition-all ${
+                      subtitleStyle === s.id
+                        ? "border-indigo-500 bg-indigo-500/10 text-indigo-300"
+                        : "border-gray-700 bg-gray-800/30 text-gray-400 hover:border-gray-600"
+                    }`}
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* BGM */}
+            <section>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                배경음악 (BGM)
+              </h2>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => {
+                      const input = document.createElement("input");
+                      input.type = "file";
+                      input.accept = "audio/*";
+                      input.onchange = (e) => {
+                        const file = (e.target as HTMLInputElement).files?.[0];
+                        handleBgmChange(file || null);
+                      };
+                      input.click();
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-800/30 text-xs text-gray-400 hover:border-gray-600 transition-all"
+                  >
+                    {bgmFile ? bgmFile.name.slice(0, 20) : "음악 파일 선택"}
+                  </button>
+                  {bgmFile && (
+                    <button
+                      onClick={() => {
+                        if (bgmPreview) URL.revokeObjectURL(bgmPreview);
+                        setBgmFile(null);
+                        setBgmPreview("");
+                      }}
+                      className="text-xs text-red-400 hover:text-red-300"
+                    >
+                      제거
+                    </button>
+                  )}
+                </div>
+                {/* Volume slider */}
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-gray-500 w-8">볼륨</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={bgmVolume}
+                    onChange={(e) => setBgmVolume(Number(e.target.value))}
+                    className="flex-1 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                  />
+                  <span className="text-[10px] text-gray-500 w-8 text-right">
+                    {Math.round(bgmVolume * 100)}%
+                  </span>
+                </div>
+              </div>
+            </section>
+          </div>
 
           {/* Slides */}
           <section>
@@ -279,7 +345,7 @@ export function ShortsGenerator() {
                       </div>
                     </div>
 
-                    {/* Bottom row: duration + detected camera */}
+                    {/* Bottom row */}
                     <div className="flex items-center gap-3 pl-[92px]">
                       <div className="flex items-center gap-1">
                         <span className="text-[10px] text-gray-500">시간</span>
@@ -321,7 +387,7 @@ export function ShortsGenerator() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                렌더링 중... {progress > 0 ? `${progress}%` : ""}
+                렌더링 중...
               </span>
             ) : (
               `MP4 영상 생성 (${totalDuration}초)`
