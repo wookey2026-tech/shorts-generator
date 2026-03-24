@@ -4,8 +4,7 @@ import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
-// 슬라이드별 악센트 색상 순환
-const ACCENT_COLORS = ["#f5c518", "#ff6b6b", "#48dbfb", "#ff9ff3", "#6366f1"];
+const MAGAZINE_NAMES = ["VOGUE", "DAZED", "NYLON", "BAZAAR", "MONOCLE"];
 
 export const SlideMagazine: React.FC<{
   imageUrl: string;
@@ -26,69 +25,113 @@ export const SlideMagazine: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // FEATURED 라벨 위치 좌/우 교대
-  const isRight = slideIndex % 2 === 1;
-  const accentColor = ACCENT_COLORS[slideIndex % ACCENT_COLORS.length];
+  const magazineName = MAGAZINE_NAMES[slideIndex % MAGAZINE_NAMES.length];
 
-  const enter = spring({ frame: frame - 5, fps, config: { damping: 200 }, durationInFrames: 10 });
-  const textX = interpolate(enter, [0, 1], [isRight ? 500 : -500, 0]);
-  const lineH = interpolate(frame, [3, 20], [0, 250], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Animations
+  const titleFade = interpolate(frame, [3, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const barcodeFade = interpolate(frame, [8, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const subtitleSlide = spring({ frame: frame - 5, fps, config: { damping: 200 }, durationInFrames: 12 });
+  const subtitleY = interpolate(subtitleSlide, [0, 1], [60, 0]);
 
-  // 좌/우에 따른 그라데이션 방향
-  const gradientBg = isRight
-    ? "linear-gradient(to left, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.15) 45%, transparent 100%)"
-    : "linear-gradient(to right, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.15) 45%, transparent 100%)";
+  // Barcode stripes (CSS vertical lines)
+  const barcodeStripes = Array.from({ length: 24 }, (_, i) => {
+    const w = i % 3 === 0 ? 3 : i % 5 === 0 ? 4 : 2;
+    return (
+      <div key={i} style={{
+        width: w,
+        height: 60,
+        backgroundColor: "#fff",
+        marginRight: i % 4 === 0 ? 3 : 1,
+        opacity: 0.85,
+      }} />
+    );
+  });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#111" }}>
+    <AbsoluteFill style={{ backgroundColor: "#000" }}>
+      {/* Full-screen image */}
       <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")}>
-        {/* Dark gradient for text area */}
-        <AbsoluteFill style={{ background: gradientBg }} />
-
-        {/* Magazine layout - 좌/우 교대 */}
+        {/* Subtle left gradient - max 20% opacity for readability */}
         <AbsoluteFill style={{
-          justifyContent: "center",
-          paddingLeft: isRight ? 200 : 60,
-          paddingRight: isRight ? 60 : 200,
-          alignItems: isRight ? "flex-end" : "flex-start",
-        }}>
-          {/* Accent vertical line */}
-          <div style={{
-            width: 5, height: lineH, backgroundColor: accentColor,
-            position: "absolute",
-            ...(isRight ? { right: 40 } : { left: 40 }),
-            top: "50%", transform: "translateY(-50%)",
-          }} />
+          background: "linear-gradient(to right, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.08) 35%, transparent 60%)",
+        }} />
 
-          {/* Text block */}
+        {/* Bottom gradient for text area */}
+        <AbsoluteFill style={{
+          background: "linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 40%)",
+        }} />
+
+        {/* Magazine title - top center */}
+        <div style={{
+          position: "absolute",
+          top: 50,
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          opacity: titleFade,
+        }}>
           <div style={{
-            transform: `translateX(${textX}px)`,
-            paddingLeft: isRight ? 0 : 20,
-            paddingRight: isRight ? 20 : 0,
-            textAlign: isRight ? "right" : "left",
+            fontFamily: "'Inter', 'Helvetica Neue', sans-serif",
+            fontSize: 32,
+            fontWeight: 300,
+            color: "#fff",
+            letterSpacing: 18,
+            textTransform: "uppercase",
           }}>
-            <div style={{
-              color: accentColor, fontSize: 24, fontWeight: 700,
-              fontFamily: "'Inter', sans-serif", letterSpacing: 6,
-              textTransform: "uppercase", marginBottom: 20,
-            }}>
-              FEATURED
-            </div>
-            <SubtitleRenderer
-              text={text}
-              style={subtitleStyle as SubtitleStyle}
-              fontSize={72}
-              color="#fff"
-              position="center"
-              fontFamily="'Black Han Sans', sans-serif"
-              strokeWidth={0}
-              slideIndex={slideIndex}
-              delaySec={subtitleDelay}
-              rotation={subtitleRotation}
-              pixelY={subtitlePixelY}
-            />
+            {magazineName}
           </div>
-        </AbsoluteFill>
+        </div>
+
+        {/* Subtitle - bottom left */}
+        <div style={{
+          position: "absolute",
+          bottom: 120,
+          left: 50,
+          right: 200,
+          transform: `translateY(${subtitleY}px)`,
+          opacity: subtitleSlide,
+        }}>
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={68}
+            color="#fff"
+            position="center"
+            fontFamily="'Black Han Sans', sans-serif"
+            strokeWidth={0}
+            slideIndex={slideIndex}
+            delaySec={subtitleDelay}
+            rotation={subtitleRotation}
+            pixelY={subtitlePixelY}
+          />
+        </div>
+
+        {/* Barcode decoration - bottom right */}
+        <div style={{
+          position: "absolute",
+          bottom: 50,
+          right: 40,
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "flex-end",
+          opacity: barcodeFade,
+        }}>
+          <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-end" }}>
+            {barcodeStripes}
+          </div>
+          <div style={{
+            fontFamily: "'Courier New', monospace",
+            fontSize: 10,
+            color: "#fff",
+            opacity: 0.7,
+            marginLeft: 6,
+            letterSpacing: 2,
+            writingMode: "vertical-rl",
+            textOrientation: "mixed",
+          }}>
+            VOL.{slideIndex + 1}
+          </div>
+        </div>
       </CameraMove>
     </AbsoluteFill>
   );

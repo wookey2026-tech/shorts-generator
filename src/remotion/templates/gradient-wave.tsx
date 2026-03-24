@@ -1,16 +1,8 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
-
-const WAVE_COLORS: [string, string][] = [
-  ["rgba(255,255,255,0.06)", "rgba(0,0,0,0.08)"],
-  ["rgba(100,200,255,0.07)", "rgba(0,50,150,0.08)"],
-  ["rgba(255,180,100,0.07)", "rgba(150,50,0,0.08)"],
-  ["rgba(180,100,255,0.07)", "rgba(80,0,150,0.08)"],
-  ["rgba(100,255,180,0.06)", "rgba(0,150,80,0.08)"],
-];
 
 export const SlideGradientWave: React.FC<{
   imageUrl: string;
@@ -29,47 +21,63 @@ export const SlideGradientWave: React.FC<{
   subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
-  const dir = slideIndex % 2 === 0 ? 1 : -1;
-  const wave1Y = Math.sin(frame * 0.05 * dir) * 20;
-  const wave2Y = Math.cos(frame * 0.04 * dir) * 15;
+  // Glass card animation
+  const cardScale = spring({ frame: frame - 3, fps, config: { damping: 180 }, durationInFrames: 12 });
+  const cardOpacity = interpolate(frame, [2, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const scale = interpolate(cardScale, [0, 1], [0.95, 1]);
 
-  const [color1, color2] = WAVE_COLORS[slideIndex % WAVE_COLORS.length];
+  // Subtle border glow pulse
+  const borderOpacity = interpolate(
+    Math.sin(frame * 0.08),
+    [-1, 1],
+    [0.15, 0.35],
+  );
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* Image - brightness 0.85 (brighter) */}
-      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.85) saturate(1.1)" }}>
+      {/* Full background image - clear and vivid */}
+      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.9) saturate(1.15)" }}>
         <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
 
-      {/* Waves at bottom only - decoration, not covering image */}
-      <div style={{
-        position: "absolute", bottom: wave1Y - 50, left: -100, right: -100, height: 200,
-        background: color1,
-        borderRadius: "50%",
-        transform: `scaleX(${dir === 1 ? 2 : -2})`,
-      }} />
-      <div style={{
-        position: "absolute", bottom: wave2Y - 80, left: -100, right: -100, height: 160,
-        background: color2,
-        borderRadius: "50%",
-        transform: `scaleX(${dir === 1 ? 2.5 : -2.5})`,
-      }} />
-
-      <SubtitleRenderer
-        text={text}
-        style={subtitleStyle as SubtitleStyle}
-        fontSize={72}
-        color="#fff"
-        position="bottom"
-        fontFamily="'Black Han Sans', sans-serif"
-        strokeWidth={16}
-        slideIndex={slideIndex}
-        delaySec={subtitleDelay}
-        rotation={subtitleRotation}
-        pixelY={subtitlePixelY}
-      />
+      {/* Glassmorphism card - centered */}
+      <AbsoluteFill style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}>
+        <div style={{
+          width: "80%",
+          padding: "48px 40px",
+          borderRadius: 24,
+          background: "rgba(255,255,255,0.15)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          border: `1px solid rgba(255,255,255,${borderOpacity})`,
+          boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+          transform: `scale(${scale})`,
+          opacity: cardOpacity,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}>
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={68}
+            color="#fff"
+            position="center"
+            fontFamily="'Black Han Sans', sans-serif"
+            strokeWidth={12}
+            slideIndex={slideIndex}
+            delaySec={subtitleDelay}
+            rotation={subtitleRotation}
+            pixelY={subtitlePixelY}
+          />
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
