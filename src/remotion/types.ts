@@ -1,13 +1,29 @@
 export type Slide = {
   imageUrl: string;
   text: string;
+  prompt: string;
   durationSec: number;
 };
 
-export type TemplateId = "capcut-bold" | "canva-clean" | "news-flash";
+export type TemplateId =
+  | "capcut-bold"
+  | "canva-clean"
+  | "news-flash"
+  | "cinematic"
+  | "full-text"
+  | "split-screen"
+  | "polaroid"
+  | "retro-vhs"
+  | "magazine"
+  | "gradient-wave";
+
+export type SubtitleStyle = "snap" | "typing" | "bounce" | "highlight" | "fade";
 
 export type ShortsProps = {
   slides: Slide[];
   template: TemplateId;
+  subtitleStyle: SubtitleStyle;
   bgColor: string;
+  bgmUrl: string;
+  bgmVolume: number;
 };

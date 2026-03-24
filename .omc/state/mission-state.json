@@ -1,0 +1,53 @@
+{
+  "updatedAt": "2026-03-24T04:28:53.842Z",
+  "missions": [
+    {
+      "id": "session:d3e3e7bb-3559-44a2-99ad-438a0f440ea0:none",
+      "source": "session",
+      "name": "none",
+      "objective": "Session mission",
+      "createdAt": "2026-03-24T04:27:14.661Z",
+      "updatedAt": "2026-03-24T04:28:53.842Z",
+      "status": "done",
+      "workerCount": 1,
+      "taskCounts": {
+        "total": 1,
+        "pending": 0,
+        "blocked": 0,
+        "inProgress": 0,
+        "completed": 1,
+        "failed": 0
+      },
+      "agents": [
+        {
+          "name": "document-specialist:aa73fa7",
+          "role": "document-specialist",
+          "ownership": "aa73fa76871da69ed",
+          "status": "done",
+          "currentStep": null,
+          "latestUpdate": "completed",
+          "completedSummary": null,
+          "updatedAt": "2026-03-24T04:28:53.842Z"
+        }
+      ],
+      "timeline": [
+        {
+          "id": "session-start:aa73fa76871da69ed:2026-03-24T04:27:14.661Z",
+          "at": "2026-03-24T04:27:14.661Z",
+          "kind": "update",
+          "agent": "document-specialist:aa73fa7",
+          "detail": "started document-specialist:aa73fa7",
+          "sourceKey": "session-start:aa73fa76871da69ed"
+        },
+        {
+          "id": "session-stop:aa73fa76871da69ed:2026-03-24T04:28:53.842Z",
+          "at": "2026-03-24T04:28:53.842Z",
+          "kind": "completion",
+          "agent": "document-specialist:aa73fa7",
+          "detail": "completed",
+          "sourceKey": "session-stop:aa73fa76871da69ed"
+        }
+      ]
+    }
+  ]
+}

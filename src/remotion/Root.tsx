@@ -1,15 +1,13 @@
 import React from "react";
 import { Composition } from "remotion";
 import { ShortsVideo } from "./ShortsVideo";
-import type { ShortsProps } from "./types";
 
-const defaultSlides = [
-  { imageUrl: "", text: "첫 번째 장면", durationSec: 3 },
-  { imageUrl: "", text: "두 번째 장면", durationSec: 3 },
-  { imageUrl: "", text: "세 번째 장면", durationSec: 3 },
-  { imageUrl: "", text: "네 번째 장면", durationSec: 3 },
-  { imageUrl: "", text: "다섯 번째 장면", durationSec: 3 },
-];
+const defaultSlides = Array.from({ length: 5 }, (_, i) => ({
+  imageUrl: "",
+  text: `장면 ${i + 1}`,
+  prompt: "",
+  durationSec: 3,
+}));
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -22,8 +20,11 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       defaultProps={{
         slides: defaultSlides,
-        template: "capcut-bold",
+        template: "capcut-bold" as const,
+        subtitleStyle: "snap" as const,
         bgColor: "#000000",
+        bgmUrl: "",
+        bgmVolume: 0.3,
       }}
       calculateMetadata={({ props }) => {
         const fps = 30;
