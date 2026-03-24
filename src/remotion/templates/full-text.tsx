@@ -29,7 +29,6 @@ export const SlideFullText: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Cycle gradient by slideIndex (fallback to text hash for backward compat)
   const gradient = slideIndex != null
     ? GRADIENTS[slideIndex % GRADIENTS.length]
     : GRADIENTS[text.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % GRADIENTS.length];
@@ -38,36 +37,29 @@ export const SlideFullText: React.FC<{
   const scale = interpolate(enter, [0, 1], [0.7, 1]);
   const opacity = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
 
-  // Decorative line
-  const lineWidth = interpolate(frame, [5, 25], [0, 200], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-
   return (
     <AbsoluteFill style={{ background: gradient, overflow: "hidden" }}>
-      {/* Subtle pattern overlay */}
-      <AbsoluteFill style={{ background: "radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15) 0%, transparent 50%)" }} />
+      <AbsoluteFill style={{
+        background: "radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15) 0%, transparent 50%)",
+      }} />
 
-      {/* Big centered text handled by SubtitleRenderer */}
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 80, opacity, transform: `scale(${scale})` }}>
+      <AbsoluteFill style={{
+        justifyContent: "center", alignItems: "center",
+        padding: 80, opacity, transform: `scale(${scale})`,
+      }}>
         <SubtitleRenderer
           text={text}
           style={subtitleStyle as SubtitleStyle}
-          fontSize={subtitleFontSize || 80}
-          color={subtitleColor || "#fff"}
+          fontSize={80}
+          color="#fff"
+          position="center"
+          fontFamily="'Black Han Sans', sans-serif"
           strokeWidth={0}
-          position={subtitlePosition || "center"}
+          slideIndex={slideIndex}
           delaySec={subtitleDelay}
           rotation={subtitleRotation}
           pixelY={subtitlePixelY}
         />
-
-        {/* Decorative line below */}
-        <div style={{
-          width: lineWidth,
-          height: 4,
-          backgroundColor: "rgba(255,255,255,0.6)",
-          borderRadius: 2,
-          marginTop: 150, // Moved down to avoid overlapping with SubtitleRenderer
-        }} />
       </AbsoluteFill>
     </AbsoluteFill>
   );

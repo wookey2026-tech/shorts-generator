@@ -4,13 +4,12 @@ import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
 
-// Per-slide wave color palettes
 const WAVE_COLORS: [string, string][] = [
-  ["rgba(255,255,255,0.06)", "rgba(0,0,0,0.1)"],
-  ["rgba(100,200,255,0.08)", "rgba(0,50,150,0.12)"],
-  ["rgba(255,180,100,0.08)", "rgba(150,50,0,0.1)"],
-  ["rgba(180,100,255,0.08)", "rgba(80,0,150,0.1)"],
-  ["rgba(100,255,180,0.07)", "rgba(0,150,80,0.1)"],
+  ["rgba(255,255,255,0.06)", "rgba(0,0,0,0.08)"],
+  ["rgba(100,200,255,0.07)", "rgba(0,50,150,0.08)"],
+  ["rgba(255,180,100,0.07)", "rgba(150,50,0,0.08)"],
+  ["rgba(180,100,255,0.07)", "rgba(80,0,150,0.08)"],
+  ["rgba(100,255,180,0.06)", "rgba(0,150,80,0.08)"],
 ];
 
 export const SlideGradientWave: React.FC<{
@@ -31,45 +30,42 @@ export const SlideGradientWave: React.FC<{
 }) => {
   const frame = useCurrentFrame();
 
-  // Alternate wave direction per slide: even→normal, odd→reversed
   const dir = slideIndex % 2 === 0 ? 1 : -1;
-  const wave1Y = Math.sin(frame * 0.05 * dir) * 30;
-  const wave2Y = Math.cos(frame * 0.04 * dir) * 25;
+  const wave1Y = Math.sin(frame * 0.05 * dir) * 20;
+  const wave2Y = Math.cos(frame * 0.04 * dir) * 15;
 
-  // Pick color palette by slideIndex
   const [color1, color2] = WAVE_COLORS[slideIndex % WAVE_COLORS.length];
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* Camera move + brightness/saturation filter */}
-      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.75) saturate(1.1)" }}>
+      {/* Image - brightness 0.85 (brighter) */}
+      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.85) saturate(1.1)" }}>
         <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
 
-      {/* Animated wave overlays — direction & color vary per slide */}
+      {/* Waves at bottom only - decoration, not covering image */}
       <div style={{
-        position: "absolute", bottom: wave1Y + 300, left: -100, right: -100, height: 600,
+        position: "absolute", bottom: wave1Y - 50, left: -100, right: -100, height: 200,
         background: color1,
         borderRadius: "50%",
         transform: `scaleX(${dir === 1 ? 2 : -2})`,
       }} />
       <div style={{
-        position: "absolute", bottom: wave2Y + 200, left: -100, right: -100, height: 500,
+        position: "absolute", bottom: wave2Y - 80, left: -100, right: -100, height: 160,
         background: color2,
         borderRadius: "50%",
         transform: `scaleX(${dir === 1 ? 2.5 : -2.5})`,
       }} />
 
-      {/* Dark overlay for text readability */}
-      <AbsoluteFill style={{ background: "linear-gradient(transparent 50%, rgba(0,0,0,0.35) 100%)" }} />
-
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={subtitleFontSize || 68}
-        color={subtitleColor}
-        position={subtitlePosition}
+        fontSize={68}
+        color="#fff"
+        position="bottom"
+        fontFamily="'Jua', sans-serif"
         strokeWidth={14}
+        slideIndex={slideIndex}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
         pixelY={subtitlePixelY}

@@ -37,10 +37,11 @@ export const SlideCanvaClean: React.FC<{
             <SubtitleRenderer
               text={text}
               style={subtitleStyle as SubtitleStyle}
-              fontSize={subtitleFontSize || 56}
-              color={subtitleColor || "#1a1a2e"}
+              fontSize={56}
+              color="#1a1a2e"
+              position="center"
+              fontFamily="'Jua', sans-serif"
               strokeWidth={0}
-              position={subtitlePosition || "center"}
               delaySec={subtitleDelay}
               rotation={subtitleRotation}
               pixelY={subtitlePixelY}

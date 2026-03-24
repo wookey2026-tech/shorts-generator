@@ -11,21 +11,21 @@ import { SlideCanvaClean } from "./templates/canva-clean";
 import { SlideNewsFlash } from "./templates/news-flash";
 import { SlideCinematic } from "./templates/cinematic";
 import { SlideFullText } from "./templates/full-text";
-import { SlideSplitScreen } from "./templates/split-screen";
+import { SlideFilmstrip } from "./templates/filmstrip";
 import { SlidePolaroid } from "./templates/polaroid";
 import { SlideRetroVhs } from "./templates/retro-vhs";
 import { SlideMagazine } from "./templates/magazine";
 import { SlideGradientWave } from "./templates/gradient-wave";
 import { SlideMinimalDark } from "./templates/minimal-dark";
 import { SlideQuote } from "./templates/quote";
-import { SlideCountdown } from "./templates/countdown";
-import { SlideDuotone } from "./templates/duotone";
+import { SlideSpotlight } from "./templates/spotlight";
+import { SlideVintage } from "./templates/vintage";
 import { SlideNeonCity } from "./templates/neon-city";
 import { SlidePaper } from "./templates/paper";
 import { SlideComic } from "./templates/comic";
 import { SlideMinimalWhite } from "./templates/minimal-white";
-import { SlideSport } from "./templates/sport";
-import { SlideParallax } from "./templates/parallax";
+import { SlideTypewriter } from "./templates/typewriter";
+import { SlideBokeh } from "./templates/bokeh";
 import { SlideStarwarsCrawl } from "./templates/starwars-crawl";
 import { SlideCube3D } from "./templates/cube-3d";
 import { SlideParticleText } from "./templates/particle-text";
@@ -78,21 +78,21 @@ const templateComponents: Record<TemplateId, React.FC<{
   "news-flash": SlideNewsFlash,
   "cinematic": SlideCinematic,
   "full-text": SlideFullText,
-  "split-screen": SlideSplitScreen,
+  "filmstrip": SlideFilmstrip,
   "polaroid": SlidePolaroid,
   "retro-vhs": SlideRetroVhs,
   "magazine": SlideMagazine,
   "gradient-wave": SlideGradientWave,
   "minimal-dark": SlideMinimalDark,
   "quote": SlideQuote,
-  "countdown": SlideCountdown,
-  "duotone": SlideDuotone,
+  "spotlight": SlideSpotlight,
+  "vintage": SlideVintage,
   "neon-city": SlideNeonCity,
   "paper": SlidePaper,
   "comic": SlideComic,
   "minimal-white": SlideMinimalWhite,
-  "sport": SlideSport,
-  "parallax": SlideParallax,
+  "typewriter": SlideTypewriter,
+  "bokeh": SlideBokeh,
   "starwars-crawl": SlideStarwarsCrawl,
   "cube-3d": SlideCube3D,
   "particle-text": SlideParticleText,

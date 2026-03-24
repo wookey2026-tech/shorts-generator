@@ -24,21 +24,21 @@ const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[]
   { id: "news-flash", name: "News Flash", desc: "뉴스 속보", color: "from-red-500 to-orange-500" },
   { id: "cinematic", name: "Cinematic", desc: "영화풍 레터박스", color: "from-gray-600 to-gray-800" },
   { id: "full-text", name: "Full Text", desc: "텍스트 중심", color: "from-violet-500 to-fuchsia-500" },
-  { id: "split-screen", name: "Split Screen", desc: "상하 분할", color: "from-blue-500 to-cyan-500" },
+  { id: "filmstrip", name: "Filmstrip", desc: "필름스트립", color: "from-blue-500 to-cyan-500" },
   { id: "polaroid", name: "Polaroid", desc: "폴라로이드", color: "from-amber-400 to-orange-400" },
   { id: "retro-vhs", name: "Retro VHS", desc: "레트로 감성", color: "from-purple-600 to-pink-600" },
   { id: "magazine", name: "Magazine", desc: "매거진 풍", color: "from-yellow-500 to-amber-600" },
   { id: "gradient-wave", name: "Gradient", desc: "컬러풀 웨이브", color: "from-green-400 to-cyan-500" },
   { id: "minimal-dark", name: "Dark Minimal", desc: "다크 미니멀", color: "from-gray-700 to-gray-900" },
   { id: "quote", name: "Quote", desc: "명언/인용구", color: "from-emerald-500 to-teal-500" },
-  { id: "countdown", name: "Countdown", desc: "카운트다운", color: "from-red-600 to-yellow-500" },
-  { id: "duotone", name: "Duotone", desc: "듀오톤 필터", color: "from-cyan-500 to-blue-600" },
+  { id: "spotlight", name: "Spotlight", desc: "스포트라이트", color: "from-red-600 to-yellow-500" },
+  { id: "vintage", name: "Vintage", desc: "빈티지 감성", color: "from-cyan-500 to-blue-600" },
   { id: "neon-city", name: "Neon City", desc: "네온 사이버펑크", color: "from-fuchsia-500 to-cyan-400" },
   { id: "paper", name: "Paper", desc: "종이/노트 감성", color: "from-amber-200 to-yellow-300" },
   { id: "comic", name: "Comic", desc: "만화 스타일", color: "from-yellow-400 to-red-500" },
   { id: "minimal-white", name: "White Minimal", desc: "화이트 미니멀", color: "from-gray-200 to-gray-400" },
-  { id: "sport", name: "Sport", desc: "스포츠/에너지", color: "from-red-500 to-black" },
-  { id: "parallax", name: "Parallax", desc: "패럴랙스 깊이감", color: "from-sky-500 to-indigo-600" },
+  { id: "typewriter", name: "Typewriter", desc: "타자기 감성", color: "from-red-500 to-black" },
+  { id: "bokeh", name: "Bokeh", desc: "보케 블러", color: "from-sky-500 to-indigo-600" },
 ];
 
 const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
@@ -131,12 +131,6 @@ export function ShortsGenerator() {
   const [rendering, setRendering] = useState(false);
   const [renderProgress, setRenderProgress] = useState(0);
   const [renderStatus, setRenderStatus] = useState("idle");
-  const [subtitleFontSize, setSubtitleFontSize] = useState(72);
-  const [subtitleColor, setSubtitleColor] = useState("#ffffff");
-  const [subtitlePosition, setSubtitlePosition] = useState<"bottom" | "center" | "top">("bottom");
-  const [subtitleDelay, setSubtitleDelay] = useState(0);
-  const [subtitleRotation, setSubtitleRotation] = useState(0);
-  const [subtitlePixelY, setSubtitlePixelY] = useState<number | null>(null);
   const [voiceName, setVoiceName] = useState("ko-KR-Wavenet-A");
   const [error, setError] = useState("");
 
@@ -375,12 +369,6 @@ export function ShortsGenerator() {
       formData.append("template", template);
       formData.append("subtitleStyle", subtitleStyle);
       formData.append("transition", transition);
-      formData.append("subtitleFontSize", String(subtitleFontSize));
-      formData.append("subtitleColor", subtitleColor);
-      formData.append("subtitlePosition", subtitlePosition);
-      formData.append("subtitleDelay", String(subtitleDelay));
-      formData.append("subtitleRotation", String(subtitleRotation));
-      if (subtitlePixelY != null) formData.append("subtitlePixelY", String(subtitlePixelY));
       formData.append("bgmVolume", String(bgmVolume));
       formData.append("voiceName", voiceName);
       formData.append("slides", JSON.stringify(
@@ -496,115 +484,6 @@ export function ShortsGenerator() {
               </div>
             </section>
           </div>
-
-          {/* 3. Font Options */}
-          <section className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-4 flex flex-wrap items-center gap-6">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Font</span>
-              <input
-                type="range"
-                min={40}
-                max={120}
-                value={subtitleFontSize}
-                onChange={(e) => setSubtitleFontSize(Number(e.target.value))}
-                className="w-28 h-1.5 accent-indigo-500 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-indigo-300 w-10 text-center tabular-nums">{subtitleFontSize}px</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Color</span>
-              <div className="flex gap-2 items-center">
-                {[
-                  { name: "white", hex: "#ffffff" },
-                  { name: "yellow", hex: "#ffff00" },
-                  { name: "green", hex: "#00ff00" },
-                  { name: "cyan", hex: "#00ffff" },
-                  { name: "pink", hex: "#ff00ff" },
-                  { name: "red", hex: "#ff0000" },
-                ].map((c) => (
-                  <button
-                    key={c.hex}
-                    onClick={() => setSubtitleColor(c.hex)}
-                    className={`w-6 h-6 rounded-full border-2 transition-all ${
-                      subtitleColor === c.hex ? "border-indigo-400 scale-125 shadow-lg shadow-indigo-500/50" : "border-transparent hover:scale-110"
-                    }`}
-                    style={{ backgroundColor: c.hex }}
-                  />
-                ))}
-                <input
-                  type="color"
-                  value={subtitleColor}
-                  onChange={(e) => setSubtitleColor(e.target.value)}
-                  className="w-6 h-6 rounded-full border-2 border-gray-600 cursor-pointer bg-transparent appearance-none [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-none"
-                  title="커스텀 색상"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Pos</span>
-              <div className="flex bg-gray-900 rounded-lg p-1">
-                {(["top", "center", "bottom"] as const).map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => { setSubtitlePosition(p); setSubtitlePixelY(null); }}
-                    className={`w-8 h-8 rounded-md transition-all flex items-center justify-center ${
-                      subtitlePixelY == null && subtitlePosition === p ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
-                    }`}
-                    title={p}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <rect x="1" y="1" width="12" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.2" opacity="0.4" />
-                      {p === "top" && <rect x="3" y="2.5" width="8" height="2" rx="0.5" fill="currentColor" />}
-                      {p === "center" && <rect x="3" y="6" width="8" height="2" rx="0.5" fill="currentColor" />}
-                      {p === "bottom" && <rect x="3" y="9.5" width="8" height="2" rx="0.5" fill="currentColor" />}
-                    </svg>
-                  </button>
-                ))}
-              </div>
-              {subtitlePixelY != null && (
-                <button
-                  onClick={() => setSubtitlePixelY(null)}
-                  className="text-[10px] text-indigo-400 hover:text-indigo-300"
-                  title="드래그 위치 초기화"
-                >
-                  리셋
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Delay</span>
-              <div className="flex bg-gray-900 rounded-lg p-1 gap-0.5">
-                {[0, 0.5, 1, 1.5, 2].map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => setSubtitleDelay(d)}
-                    className={`px-2 h-7 rounded-md text-[11px] font-medium transition-all ${
-                      subtitleDelay === d ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"
-                    }`}
-                  >
-                    {d}s
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Tilt</span>
-              <input
-                type="range"
-                min={-15}
-                max={15}
-                step={1}
-                value={subtitleRotation}
-                onChange={(e) => setSubtitleRotation(Number(e.target.value))}
-                className="w-24 h-1.5 accent-indigo-500 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-indigo-300 w-10 text-center tabular-nums">{subtitleRotation}°</span>
-            </div>
-          </section>
 
           {/* 4. Audio section - vertical layout */}
           <section className="space-y-2">
@@ -828,13 +707,6 @@ export function ShortsGenerator() {
               template={template}
               subtitleStyle={subtitleStyle}
               transition={transition}
-              subtitleFontSize={subtitleFontSize}
-              subtitleColor={subtitleColor}
-              subtitlePosition={subtitlePosition}
-              subtitleDelay={subtitleDelay}
-              subtitleRotation={subtitleRotation}
-              subtitlePixelY={subtitlePixelY}
-              onSubtitlePixelYChange={setSubtitlePixelY}
             />
           </div>
           <p className="text-xs text-gray-600 mt-2 text-center">1080 x 1920 (9:16) &bull; 30fps &bull; {totalDuration}초</p>

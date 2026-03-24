@@ -8,10 +8,10 @@ export type Slide = {
 
 export type TemplateId =
   | "capcut-bold" | "canva-clean" | "news-flash" | "cinematic"
-  | "full-text" | "split-screen" | "polaroid" | "retro-vhs"
+  | "full-text" | "filmstrip" | "polaroid" | "retro-vhs"
   | "magazine" | "gradient-wave" | "minimal-dark" | "quote"
-  | "countdown" | "duotone" | "neon-city" | "paper"
-  | "comic" | "minimal-white" | "sport" | "parallax"
+  | "spotlight" | "vintage" | "neon-city" | "paper"
+  | "comic" | "minimal-white" | "typewriter" | "bokeh"
   | "starwars-crawl" | "cube-3d" | "particle-text";
 
 export type SubtitleStyle =

@@ -16,95 +16,73 @@ export const SlidePaper: React.FC<{
   subtitlePixelY?: number | null;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const sp = spring({ frame: frame - 8, fps, config: { damping: 100, stiffness: 60 } });
-  const cardY = interpolate(sp, [0, 1], [80, 0]);
-  const cardOpacity = interpolate(frame, [8, 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const sp = spring({ frame: frame - 5, fps, config: { damping: 100, stiffness: 60 } });
+  const photoY = interpolate(sp, [0, 1], [60, 0]);
+  const photoOpacity = interpolate(frame, [5, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  const bgOpacity = interpolate(frame, [0, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  // Subtle card tilt
-  const tilt = interpolate(sp, [0, 1], [-2.5, -0.8]);
+  // Alternate tilt direction per slide
+  const tilt = slideIndex % 2 === 0 ? -2 : 2.5;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#f0ead6", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#f5f0e1", overflow: "hidden" }}>
+      {/* Photo with tape - no overlay */}
       {imageUrl ? (
-        <Img src={imageUrl} style={{
-          width: "100%", height: "100%", objectFit: "cover",
-          filter: "sepia(0.35) brightness(1.05) saturate(0.7)",
-          opacity: bgOpacity * 0.55,
-        }} />
+        <div style={{
+          position: "absolute",
+          top: "8%", left: "8%", right: "8%", bottom: "25%",
+          transform: `translateY(${photoY}px) rotate(${tilt}deg)`,
+          opacity: photoOpacity,
+        }}>
+          {/* White photo frame */}
+          <div style={{
+            width: "100%", height: "100%",
+            backgroundColor: "#fff",
+            padding: 16,
+            boxShadow: "3px 5px 20px rgba(0,0,0,0.15)",
+          }}>
+            <Img src={imageUrl} style={{
+              width: "100%", height: "100%", objectFit: "cover",
+            }} />
+          </div>
+
+          {/* Tape strips */}
+          <div style={{
+            position: "absolute", top: -12, left: "20%",
+            width: 80, height: 28,
+            backgroundColor: "rgba(255,235,180,0.7)",
+            transform: "rotate(-8deg)",
+            borderRadius: 2,
+          }} />
+          <div style={{
+            position: "absolute", top: -10, right: "15%",
+            width: 70, height: 28,
+            backgroundColor: "rgba(255,235,180,0.7)",
+            transform: "rotate(5deg)",
+            borderRadius: 2,
+          }} />
+        </div>
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(160deg, #f5edd8 0%, #ede0c4 100%)" }} />
       )}
 
-      {/* Paper texture lines */}
-      <AbsoluteFill style={{
-        backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(0,0,100,0.06) 38px, rgba(0,0,100,0.06) 40px)",
-        opacity: bgOpacity,
-      }} />
-
-      {/* Red margin line */}
-      <div style={{
-        position: "absolute",
-        top: 0, bottom: 0,
-        left: 90,
-        width: 2,
-        backgroundColor: "rgba(200,60,60,0.35)",
-        opacity: bgOpacity,
-      }} />
-
-      {/* Hole punches */}
-      {[200, 540, 880, 1220, 1560].map((y) => (
-        <div key={y} style={{
-          position: "absolute",
-          top: y, left: 30,
-          width: 28, height: 28,
-          borderRadius: "50%",
-          backgroundColor: "rgba(200,185,160,0.9)",
-          border: "2px solid rgba(170,150,120,0.5)",
-          opacity: bgOpacity,
-        }} />
-      ))}
-
-      {/* Polaroid-style card */}
-      <div style={{
-        position: "absolute",
-        bottom: 180,
-        left: "50%",
-        transform: `translateX(-50%) translateY(${cardY}px) rotate(${tilt}deg)`,
-        opacity: cardOpacity,
-        backgroundColor: "#fff",
-        padding: "44px 52px 56px",
-        boxShadow: "4px 6px 24px rgba(0,0,0,0.18), 2px 2px 0 rgba(0,0,0,0.06)",
-        minWidth: 600,
-        maxWidth: 780,
-      }}>
-        <div style={{ position: "relative", minHeight: 100 }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={subtitleFontSize || 52}
-            color={subtitleColor || "#2c2020"}
-            position={subtitlePosition || "center"}
-            strokeWidth={0}
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
-        </div>
-        {/* Underline doodle */}
-        <div style={{
-          marginTop: 18,
-          height: 3,
-          background: "rgba(60,60,180,0.3)",
-          borderRadius: 2,
-          transform: "rotate(-0.5deg)",
-        }} />
-      </div>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={48}
+        color="#2c2020"
+        position="bottom"
+        fontFamily="'Gaegu', cursive"
+        strokeWidth={0}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

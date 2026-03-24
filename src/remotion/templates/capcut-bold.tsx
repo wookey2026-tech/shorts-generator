@@ -39,9 +39,10 @@ export const SlideCapcutBold: React.FC<{
         <SubtitleRenderer
           text={text}
           style={subtitleStyle as SubtitleStyle}
-          fontSize={subtitleFontSize || 72}
-          color={subtitleColor}
-          position={subtitlePosition}
+          fontSize={72}
+          color="#fff"
+          position="bottom"
+          fontFamily="'Black Han Sans', sans-serif"
           strokeWidth={16}
           slideIndex={slideIndex}
           delaySec={subtitleDelay}

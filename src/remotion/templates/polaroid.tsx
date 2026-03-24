@@ -62,9 +62,10 @@ export const SlidePolaroid: React.FC<{
             <SubtitleRenderer
               text={text}
               style={subtitleStyle as SubtitleStyle}
-              fontSize={subtitleFontSize || 42}
-              color={subtitleColor || "#333"}
-              position={subtitlePosition || "center"}
+              fontSize={42}
+              color="#333"
+              position="center"
+              fontFamily="'Gaegu', cursive"
               strokeWidth={0}
               delaySec={subtitleDelay}
               rotation={subtitleRotation}

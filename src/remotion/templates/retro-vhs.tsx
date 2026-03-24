@@ -68,9 +68,10 @@ export const SlideRetroVhs: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={subtitleFontSize || 64}
-        color={subtitleColor}
-        position={subtitlePosition}
+        fontSize={64}
+        color="#fff"
+        position="bottom"
+        fontFamily="monospace"
         strokeWidth={14}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}

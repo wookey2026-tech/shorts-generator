@@ -30,34 +30,29 @@ export const SlideMinimalDark: React.FC<{
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${scale})`,
-          filter: "brightness(0.6)",
           opacity,
         }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(160deg, #0d0d0d 0%, #1a1a2e 100%)" }} />
       )}
 
-      {/* Subtle top vignette */}
-      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 40%, transparent 65%, rgba(0,0,0,0.45) 100%)" }} />
-
-      {/* Thin horizontal rule above text */}
+      {/* Subtle bottom gradient only - 20% opacity */}
       <div style={{
         position: "absolute",
-        bottom: 240,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: interpolate(frame, [10, 35], [0, 180], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-        height: 1,
-        backgroundColor: "rgba(255,255,255,0.35)",
+        bottom: 0, left: 0, right: 0,
+        height: "40%",
+        background: "linear-gradient(to top, rgba(0,0,0,0.20) 0%, transparent 100%)",
       }} />
 
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={subtitleFontSize || 52}
+        fontSize={64}
+        color="#fff"
+        position="bottom"
+        fontFamily="'Noto Sans KR', sans-serif"
         strokeWidth={0}
-        color={subtitleColor || "rgba(255,255,255,0.92)"}
-        position={subtitlePosition || "bottom"}
+        slideIndex={slideIndex}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
         pixelY={subtitlePixelY}
