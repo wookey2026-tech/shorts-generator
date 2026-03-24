@@ -88,7 +88,6 @@ export function ShortsGenerator() {
   const [bgmFile, setBgmFile] = useState<File | null>(null);
   const [bgmPreview, setBgmPreview] = useState("");
   const [bgmVolume, setBgmVolume] = useState(0.2);
-  const [ttsEnabled, setTtsEnabled] = useState(false);
   const [ttsLoading, setTtsLoading] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [renderProgress, setRenderProgress] = useState(0);
@@ -177,7 +176,10 @@ export function ShortsGenerator() {
     const url = URL.createObjectURL(file);
     setBgmFile(file);
     setBgmPreview(url);
-  }, [bgmPreview]);
+    // Auto-set volume: BGM with TTS (narration) = low, BGM only = higher
+    const hasText = slides.some((s) => s.subtitle.trim() || s.prompt.trim());
+    setBgmVolume(hasText ? 0.15 : 0.45);
+  }, [bgmPreview, slides]);
 
   const generateTts = useCallback(async () => {
     setTtsLoading(true);
@@ -206,37 +208,42 @@ export function ShortsGenerator() {
     }
   }, [slides]);
 
-  const clearTts = useCallback(() => {
-    setSlides((prev) =>
-      prev.map((s) => {
-        if (s.ttsUrl) URL.revokeObjectURL(s.ttsUrl);
-        return { ...s, ttsUrl: "" };
-      })
-    );
-  }, []);
-
-  const handleTtsToggle = useCallback(() => {
-    if (ttsEnabled) {
-      clearTts();
-      setTtsEnabled(false);
-    } else {
-      setTtsEnabled(true);
-      generateTts();
+  // Auto-generate TTS for all slides with text (called during render)
+  const autoGenerateTts = useCallback(async () => {
+    setTtsLoading(true);
+    try {
+      const updated = [...slides];
+      for (let i = 0; i < updated.length; i++) {
+        const text = updated[i].subtitle || updated[i].prompt;
+        if (!text.trim()) continue;
+        if (updated[i].ttsUrl) URL.revokeObjectURL(updated[i].ttsUrl);
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        updated[i] = { ...updated[i], ttsUrl: URL.createObjectURL(blob) };
+      }
+      setSlides(updated);
+    } finally {
+      setTtsLoading(false);
     }
-  }, [ttsEnabled, clearTts, generateTts]);
+  }, [slides]);
 
   const previewSlides = useMemo(
     () => slides.map((s) => ({
       imageUrl: s.imagePreview,
-      text: s.subtitle || s.prompt || "텍스트를 입력하세요",
-      prompt: s.prompt,
+      text: s.subtitle || "텍스트를 입력하세요",
+      prompt: s.subtitle,
       durationSec: s.durationSec,
       ttsUrl: s.ttsUrl || undefined,
     })),
     [slides]
   );
 
-  const hasContent = slides.some((s) => s.prompt.trim() || s.subtitle.trim() || s.image);
+  const hasContent = slides.some((s) => s.subtitle.trim() || s.image);
   const totalDuration = slides.reduce((acc, s) => acc + s.durationSec, 0);
 
   const getRenderStatusLabel = (status: string) => {
@@ -314,8 +321,8 @@ export function ShortsGenerator() {
       formData.append("bgmVolume", String(bgmVolume));
       formData.append("slides", JSON.stringify(
         slides.map((s, i) => ({
-          text: s.subtitle || s.prompt || `장면 ${i + 1}`,
-          prompt: s.prompt,
+          text: s.subtitle || `장면 ${i + 1}`,
+          prompt: s.subtitle,
           hasImage: !!s.image,
           durationSec: s.durationSec,
         }))
@@ -403,48 +410,12 @@ export function ShortsGenerator() {
               </div>
             </section>
 
-            {/* BGM + TTS */}
+            {/* BGM */}
             <section>
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                오디오
+                배경음악
               </h2>
               <div className="space-y-2">
-                {/* TTS Toggle */}
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleTtsToggle}
-                    disabled={ttsLoading}
-                    className={`px-3 py-1.5 rounded-lg border text-xs transition-all flex items-center gap-1.5 ${
-                      ttsEnabled
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
-                        : "border-gray-700 bg-gray-800/30 text-gray-400 hover:border-gray-600"
-                    }`}
-                  >
-                    {ttsLoading ? (
-                      <>
-                        <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                        </svg>
-                        TTS 생성 중...
-                      </>
-                    ) : ttsEnabled ? (
-                      "TTS ON"
-                    ) : (
-                      "TTS OFF"
-                    )}
-                  </button>
-                  {ttsEnabled && !ttsLoading && (
-                    <button
-                      onClick={generateTts}
-                      className="text-xs text-indigo-400 hover:text-indigo-300"
-                    >
-                      재생성
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="space-y-2 mt-2">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => {
@@ -498,13 +469,13 @@ export function ShortsGenerator() {
           <section>
             <div className="flex justify-between items-center mb-3">
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">
-                슬라이드 ({slides.filter((s) => s.prompt.trim() || s.subtitle.trim() || s.image).length}/5)
+                슬라이드 ({slides.filter((s) => s.subtitle.trim() || s.image).length}/5)
               </h2>
               <span className="text-xs text-gray-500">총 {totalDuration}초</span>
             </div>
             <div className="space-y-3">
               {slides.map((slide, i) => {
-                const camera = slide.prompt ? detectCameraPreset(slide.prompt) : "ken-burns";
+                const camera = slide.subtitle ? detectCameraPreset(slide.subtitle) : "ken-burns";
                 return (
                   <div key={i} className="bg-gray-800/50 rounded-xl p-4 border border-gray-700 space-y-3">
                     <div className="flex gap-3">
@@ -535,24 +506,15 @@ export function ShortsGenerator() {
                         )}
                       </div>
 
-                      {/* Prompt + subtitle */}
-                      <div className="flex-1 space-y-2">
+                      {/* 자막 입력 (단일 필드) */}
+                      <div className="flex-1 flex flex-col justify-center gap-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-gray-500 w-6">{i + 1}</span>
-                          <input
-                            value={slide.prompt}
-                            onChange={(e) => handlePromptChange(i, e.target.value)}
-                            placeholder="프롬프트 입력 → 자막 자동 생성 (예: 오늘의 커피 한잔, 클로즈업)"
-                            className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs text-indigo-400 w-6">T</span>
+                          <span className="text-xs text-gray-500 w-4">{i + 1}</span>
                           <input
                             value={slide.subtitle}
                             onChange={(e) => handleSubtitleChange(i, e.target.value)}
-                            placeholder="자막 (프롬프트에서 자동 생성)"
-                            className="flex-1 bg-gray-900/50 border border-gray-700/50 rounded-lg px-3 py-1.5 text-sm text-indigo-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors"
+                            placeholder="자막을 입력하세요 (카메라: 줌인, 와이드, 팬 등)"
+                            className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors"
                           />
                         </div>
                       </div>
@@ -575,7 +537,7 @@ export function ShortsGenerator() {
                           </button>
                         ))}
                       </div>
-                      {slide.prompt && (
+                      {slide.subtitle && camera !== "ken-burns" && (
                         <span className="text-[10px] text-gray-500 bg-gray-700/30 px-2 py-0.5 rounded">
                           {camera}
                         </span>
