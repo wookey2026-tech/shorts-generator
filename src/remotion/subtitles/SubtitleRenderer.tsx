@@ -10,6 +10,7 @@ type Props = {
   strokeColor?: string;
   strokeWidth?: number;
   position?: "bottom" | "center" | "top";
+  slideIndex?: number;
 };
 
 export const SubtitleRenderer: React.FC<Props> = ({
@@ -20,11 +21,19 @@ export const SubtitleRenderer: React.FC<Props> = ({
   strokeColor = "black",
   strokeWidth = 16,
   position = "bottom",
+  slideIndex = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  const posY = position === "bottom" ? { bottom: 200 } : position === "top" ? { top: 200 } : { top: "50%", transform: "translateY(-50%)" };
+  // slideIndex 기반 홀수/짝수 텍스트 위치 자동 교대 (하단↔중앙)
+  const effectivePosition = position === "bottom"
+    ? (slideIndex % 2 === 0 ? "bottom" : "center")
+    : position === "center"
+      ? (slideIndex % 2 === 0 ? "center" : "bottom")
+      : position;
+
+  const posY = effectivePosition === "bottom" ? { bottom: 200 } : effectivePosition === "top" ? { top: 200 } : { top: "50%", transform: "translateY(-50%)" };
 
   const base: React.CSSProperties = {
     position: "absolute",

@@ -68,6 +68,7 @@ const templateComponents: Record<TemplateId, React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
 }>> = {
   "capcut-bold": SlideCapcutBold,
   "canva-clean": SlideCanvaClean,
@@ -154,6 +155,7 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
                   subtitleFontSize={subtitleFontSize}
                   subtitleColor={subtitleColor}
                   subtitlePosition={subtitlePosition}
+                  slideIndex={i}
                 />
               </TransitionSeries.Sequence>
               {i < slides.length - 1 && (

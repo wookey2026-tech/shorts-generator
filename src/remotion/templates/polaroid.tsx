@@ -3,6 +3,9 @@ import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
+// Per-slide rotation angles for variety
+const POLAROID_ANGLES = [-8, 3, -5, 6, -2];
+
 export const SlidePolaroid: React.FC<{
   imageUrl: string;
   text: string;
@@ -10,14 +13,16 @@ export const SlidePolaroid: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
 }> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
+  const targetAngle = POLAROID_ANGLES[slideIndex % POLAROID_ANGLES.length];
   const drop = spring({ frame: frame - 3, fps, config: { damping: 30, stiffness: 120 } });
-  const rotate = interpolate(drop, [0, 1], [-8, 2]);
+  const rotate = interpolate(drop, [0, 1], [targetAngle - 10, targetAngle]);
   const scale = interpolate(drop, [0, 1], [0.5, 1]);
   const y = interpolate(drop, [0, 1], [-400, 0]);
 

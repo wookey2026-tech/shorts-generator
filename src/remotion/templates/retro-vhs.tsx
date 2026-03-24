@@ -12,17 +12,22 @@ export const SlideRetroVhs: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
 }> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
 }) => {
   const frame = useCurrentFrame();
 
-  // VHS scan line effect
-  const scanLineY = (frame * 8) % 1920;
-  // Slight RGB shift
-  const rgbShift = Math.sin(frame * 0.3) * 3;
-  // Static noise flicker
-  const noiseOpacity = frame % 3 === 0 ? 0.04 : 0.02;
+  // VHS intensity fades: first slide strongest → progressively weaker
+  const intensity = Math.max(0.2, 1 - slideIndex * 0.2);
+
+  // VHS scan line effect — speed scales with intensity
+  const scanLineY = (frame * 8 * intensity) % 1920;
+  // Slight RGB shift — amplitude scales with intensity
+  const rgbShift = Math.sin(frame * 0.3) * 3 * intensity;
+  // Static noise flicker — opacity scales with intensity
+  const baseNoise = frame % 3 === 0 ? 0.04 : 0.02;
+  const noiseOpacity = baseNoise * intensity;
   // Timestamp
   const sec = Math.floor(frame / 30);
   const min = Math.floor(sec / 60);

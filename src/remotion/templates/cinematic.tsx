@@ -4,6 +4,11 @@ import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
 
+// 슬라이드별 레터박스 두께 변형
+const LETTERBOX_HEIGHTS = [140, 100, 180, 120, 160];
+// 슬라이드별 텍스트 정렬 좌/중/우 교대
+const TEXT_ALIGNS: Array<"left" | "center" | "right"> = ["center", "left", "right"];
+
 export const SlideCinematic: React.FC<{
   imageUrl: string;
   text: string;
@@ -12,25 +17,40 @@ export const SlideCinematic: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex = 0,
 }) => {
+  const letterboxH = LETTERBOX_HEIGHTS[slideIndex % LETTERBOX_HEIGHTS.length];
+  const textAlign = TEXT_ALIGNS[slideIndex % TEXT_ALIGNS.length];
+
+  // 텍스트 정렬에 따른 좌우 패딩 조정
+  const alignStyle: React.CSSProperties = textAlign === "left"
+    ? { left: 80, right: 200 }
+    : textAlign === "right"
+      ? { left: 200, right: 80 }
+      : { left: 60, right: 60 };
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")}>
-        {/* Letterbox */}
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 140, backgroundColor: "#000" }} />
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 140, backgroundColor: "#000" }} />
+        {/* Letterbox - 슬라이드별 두께 변형 */}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
+        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
         {/* Vignette */}
         <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%)" }} />
-        <SubtitleRenderer
-          text={text}
-          style={subtitleStyle as SubtitleStyle}
-          fontSize={subtitleFontSize || 58}
-          color={subtitleColor}
-          position={subtitlePosition}
-          strokeWidth={12}
-        />
+        <div style={{ position: "absolute", ...alignStyle, bottom: letterboxH + 20, top: letterboxH + 20 }}>
+          <SubtitleRenderer
+            text={text}
+            style={subtitleStyle as SubtitleStyle}
+            fontSize={subtitleFontSize || 58}
+            color={subtitleColor}
+            position={subtitlePosition}
+            strokeWidth={12}
+            slideIndex={slideIndex}
+          />
+        </div>
       </CameraMove>
     </AbsoluteFill>
   );

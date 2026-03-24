@@ -10,14 +10,17 @@ export const SlideNewsFlash: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
 }> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const panX = interpolate(frame, [0, durationInFrames], [0, -30], { extrapolateRight: "clamp" });
   const bannerSpring = spring({ frame: frame - 5, fps, config: { damping: 100, stiffness: 150 } });
-  const bannerX = interpolate(bannerSpring, [0, 1], [-1100, 0]);
+  // Alternate banner slide-in direction: even→from left, odd→from right
+  const fromLeft = slideIndex % 2 === 0;
+  const bannerX = interpolate(bannerSpring, [0, 1], [fromLeft ? -1100 : 1100, 0]);
   const flashOpacity = interpolate(frame, [0, 5, 10, 15], [1, 0, 1, 0], { extrapolateRight: "clamp" });
 
   return (

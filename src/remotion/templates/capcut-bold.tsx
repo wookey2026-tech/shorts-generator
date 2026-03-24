@@ -4,6 +4,15 @@ import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import type { SubtitleStyle } from "../types";
 
+// 슬라이드별 그라데이션 오버레이 색상 순환
+const OVERLAY_GRADIENTS = [
+  "linear-gradient(transparent 40%, rgba(180,0,0,0.7) 100%)",    // 빨강계
+  "linear-gradient(transparent 40%, rgba(0,50,180,0.7) 100%)",   // 파랑계
+  "linear-gradient(transparent 40%, rgba(120,0,180,0.7) 100%)",  // 보라계
+  "linear-gradient(transparent 40%, rgba(180,120,0,0.7) 100%)",  // 골드계
+  "linear-gradient(transparent 40%, rgba(0,150,100,0.7) 100%)",  // 청록계
+];
+
 export const SlideCapcutBold: React.FC<{
   imageUrl: string;
   text: string;
@@ -12,15 +21,18 @@ export const SlideCapcutBold: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
+  slideIndex = 0,
 }) => {
   const frame = useCurrentFrame();
+  const overlayGradient = OVERLAY_GRADIENTS[slideIndex % OVERLAY_GRADIENTS.length];
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")}>
-        <AbsoluteFill style={{ background: "linear-gradient(transparent 40%, rgba(0,0,0,0.85) 100%)" }} />
+        <AbsoluteFill style={{ background: overlayGradient }} />
         <SubtitleRenderer
           text={text}
           style={subtitleStyle as SubtitleStyle}
@@ -28,6 +40,7 @@ export const SlideCapcutBold: React.FC<{
           color={subtitleColor}
           position={subtitlePosition}
           strokeWidth={16}
+          slideIndex={slideIndex}
         />
         <AbsoluteFill style={{ justifyContent: "flex-end" }}>
           <div style={{ height: 6, background: "linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3)", opacity: interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" }) }} />

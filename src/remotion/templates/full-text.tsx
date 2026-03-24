@@ -18,15 +18,17 @@ export const SlideFullText: React.FC<{
   subtitleFontSize?: number;
   subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top";
+  slideIndex?: number;
 }> = ({
-  text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Random gradient based on text hash
-  const hash = text.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-  const gradient = GRADIENTS[hash % GRADIENTS.length];
+  // Cycle gradient by slideIndex (fallback to text hash for backward compat)
+  const gradient = slideIndex != null
+    ? GRADIENTS[slideIndex % GRADIENTS.length]
+    : GRADIENTS[text.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % GRADIENTS.length];
 
   const enter = spring({ frame: frame - 3, fps, config: { damping: 200 }, durationInFrames: 8 });
   const scale = interpolate(enter, [0, 1], [0.7, 1]);
