@@ -48,21 +48,20 @@ export const SlideMinimalWhite: React.FC<{
         bottom: 0, left: 0, right: 0,
         height: "30%",
         backgroundColor: "#ffffff",
-      }}>
-        <SubtitleRenderer
-          text={text}
-          style={subtitleStyle as SubtitleStyle}
-          fontSize={56}
-          color="#1a1a2e"
-          position="center"
-          fontFamily="'Noto Sans KR', sans-serif"
-          strokeWidth={0}
-          slideIndex={slideIndex}
-          delaySec={subtitleDelay}
-          rotation={subtitleRotation}
-          pixelY={subtitlePixelY}
-        />
-      </div>
+      }} />
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={56}
+        color="#1a1a2e"
+        position="center"
+        fontFamily="'Noto Sans KR', sans-serif"
+        strokeWidth={0}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

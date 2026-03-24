@@ -33,22 +33,20 @@ export const SlideCanvaClean: React.FC<{
       <AbsoluteFill style={{ justifyContent: "flex-end" }}>
         <div style={{ width: "100%", height: "40%", backgroundColor: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", position: "relative" }}>
           <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: `${barWidth}%`, maxWidth: 120, height: 4, backgroundColor: "#6366f1", borderRadius: 2 }} />
-          <div style={{ padding: "0 50px", width: "100%" }}>
-            <SubtitleRenderer
-              text={text}
-              style={subtitleStyle as SubtitleStyle}
-              fontSize={56}
-              color="#1a1a2e"
-              position="center"
-              fontFamily="'Jua', sans-serif"
-              strokeWidth={0}
-              delaySec={subtitleDelay}
-              rotation={subtitleRotation}
-              pixelY={subtitlePixelY}
-            />
-          </div>
         </div>
       </AbsoluteFill>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={56}
+        color="#1a1a2e"
+        position="center"
+        fontFamily="'Jua', sans-serif"
+        strokeWidth={0}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

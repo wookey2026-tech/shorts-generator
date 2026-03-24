@@ -50,30 +50,6 @@ export const SlideTypewriter: React.FC<{
         {/* Red margin line */}
         <div style={{ position: "absolute", top: 0, bottom: 0, left: 80, width: 2, backgroundColor: "rgba(200,60,60,0.25)" }} />
 
-        {/* Text area */}
-        <div style={{
-          position: "absolute",
-          top: 60,
-          left: 110,
-          right: 60,
-          bottom: 60,
-          opacity: textOpacity,
-        }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={48}
-            color="#333"
-            position="center"
-            fontFamily="'Courier New', 'Noto Sans Mono', monospace"
-            strokeWidth={0}
-            slideIndex={slideIndex}
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
-        </div>
-
         {/* Blinking cursor */}
         <div style={{
           position: "absolute",
@@ -85,6 +61,19 @@ export const SlideTypewriter: React.FC<{
           opacity: cursorOpacity,
         }} />
       </div>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={48}
+        color="#333"
+        position="center"
+        fontFamily="'Courier New', 'Noto Sans Mono', monospace"
+        strokeWidth={0}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

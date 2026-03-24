@@ -47,21 +47,20 @@ export const SlideNewsFlash: React.FC<{
           marginRight: 30,
           position: "relative",
           minHeight: 120,
-        }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={56}
-            color="#fff"
-            position="center"
-            fontFamily="'Noto Sans KR', sans-serif"
-            strokeWidth={0}
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
-        </div>
+        }} />
       </AbsoluteFill>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={56}
+        color="#fff"
+        position="center"
+        fontFamily="'Noto Sans KR', sans-serif"
+        strokeWidth={0}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
       <AbsoluteFill style={{ justifyContent: "flex-end" }}>
         <div style={{ height: 60, backgroundColor: "#e74c3c", display: "flex", alignItems: "center", paddingLeft: 30 }}>
           <div style={{ color: "#fff", fontSize: 24, fontWeight: 700, letterSpacing: 2, transform: `translateX(${interpolate(frame, [0, durationInFrames], [1100, -600], { extrapolateRight: "clamp" })}px)`, whiteSpace: "nowrap" }}>

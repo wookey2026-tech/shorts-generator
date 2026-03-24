@@ -89,20 +89,21 @@ export const SlideComic: React.FC<{
         }} />
 
         <div style={{ position: "relative", width: "100%", minHeight: 120, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={58}
-            color="#000"
-            position="center"
-            fontFamily="'Do Hyeon', sans-serif"
-            strokeWidth={0}
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
+          <div style={{ fontSize: 58, fontFamily: "'Do Hyeon', sans-serif", color: "#000", textAlign: "center" }}>{text}</div>
         </div>
       </div>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={58}
+        color="#000"
+        position="center"
+        fontFamily="'Do Hyeon', sans-serif"
+        strokeWidth={0}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };
