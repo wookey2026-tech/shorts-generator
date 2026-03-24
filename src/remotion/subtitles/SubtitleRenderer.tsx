@@ -38,18 +38,12 @@ export const SubtitleRenderer: React.FC<Props> = ({
   const frame = rawFrame - delayF;
   const durationInFrames = rawDuration - delayF;
 
-  // slideIndex 기반 홀수/짝수 텍스트 위치 자동 교대 (하단↔중앙)
-  const effectivePosition = position === "bottom"
-    ? (slideIndex % 2 === 0 ? "bottom" : "center")
-    : position === "center"
-      ? (slideIndex % 2 === 0 ? "center" : "bottom")
-      : position;
-
+  // 템플릿이 지정한 position 그대로 사용 (교대 로직 제거)
   const posY: React.CSSProperties = pixelY != null
     ? { top: pixelY }
-    : effectivePosition === "bottom"
+    : position === "bottom"
       ? { bottom: 200 }
-      : effectivePosition === "top"
+      : position === "top"
         ? { top: 200 }
         : { top: "50%", transform: "translateY(-50%)" };
 
