@@ -71,7 +71,7 @@ export const SlideQuote: React.FC<{
             color="#fff"
             position="center"
             fontFamily="'Black Han Sans', sans-serif"
-            strokeWidth={10}
+            strokeWidth={16}
             strokeColor="rgba(0,0,0,0.9)"
             delaySec={subtitleDelay}
             rotation={subtitleRotation}

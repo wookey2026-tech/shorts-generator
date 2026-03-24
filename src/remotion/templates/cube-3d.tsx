@@ -165,7 +165,7 @@ export const SlideCube3D: React.FC<{
         fontSize={subtitleFontSize || 60}
         color={subtitleColor || "#ffffff"}
         position={subtitlePosition || "bottom"}
-        strokeWidth={10}
+        strokeWidth={16}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
         pixelY={subtitlePixelY}

@@ -51,7 +51,7 @@ export const SlideCinematic: React.FC<{
             color="#fff"
             position="bottom"
             fontFamily="'Black Han Sans', sans-serif"
-            strokeWidth={12}
+            strokeWidth={16}
             slideIndex={slideIndex}
             delaySec={subtitleDelay}
             rotation={subtitleRotation}

@@ -68,7 +68,7 @@ export const SlideVintage: React.FC<{
         color="#f5e6d0"
         position="bottom"
         fontFamily="'Black Han Sans', sans-serif"
-        strokeWidth={8}
+        strokeWidth={16}
         strokeColor="rgba(30,20,5,0.8)"
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

@@ -170,7 +170,7 @@ export const SlideParticleText: React.FC<{
           fontSize={subtitleFontSize || 64}
           color={subtitleColor || "#ffffff"}
           position={pos}
-          strokeWidth={8}
+          strokeWidth={16}
           delaySec={subtitleDelay}
           rotation={subtitleRotation}
           pixelY={subtitlePixelY}

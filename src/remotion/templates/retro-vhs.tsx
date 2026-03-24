@@ -72,7 +72,7 @@ export const SlideRetroVhs: React.FC<{
         color="#fff"
         position="bottom"
         fontFamily="'Black Han Sans', sans-serif"
-        strokeWidth={14}
+        strokeWidth={16}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
         pixelY={subtitlePixelY}

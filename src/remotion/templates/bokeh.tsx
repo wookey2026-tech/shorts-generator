@@ -69,7 +69,7 @@ export const SlideBokeh: React.FC<{
         color="#fff"
         position="bottom"
         fontFamily="'Black Han Sans', sans-serif"
-        strokeWidth={14}
+        strokeWidth={16}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
