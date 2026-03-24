@@ -1,2 +1,6 @@
 {"t":0,"agent":"aa73fa7","agent_type":"document-specialist","event":"agent_start","parent_mode":"none"}
 {"t":0,"agent":"aa73fa7","agent_type":"document-specialist","event":"agent_stop","success":true,"duration_ms":99181}
+{"t":0,"agent":"ad26fb0","agent_type":"code-reviewer","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"ad26fb0","agent_type":"code-reviewer","event":"agent_stop","success":true,"duration_ms":140616}
+{"t":0,"agent":"a1cdb21","agent_type":"executor","event":"agent_start","parent_mode":"none"}
+{"t":0,"agent":"a1cdb21","agent_type":"executor","event":"agent_stop","success":true,"duration_ms":178088}

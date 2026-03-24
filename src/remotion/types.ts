@@ -6,16 +6,11 @@ export type Slide = {
 };
 
 export type TemplateId =
-  | "capcut-bold"
-  | "canva-clean"
-  | "news-flash"
-  | "cinematic"
-  | "full-text"
-  | "split-screen"
-  | "polaroid"
-  | "retro-vhs"
-  | "magazine"
-  | "gradient-wave";
+  | "capcut-bold" | "canva-clean" | "news-flash" | "cinematic"
+  | "full-text" | "split-screen" | "polaroid" | "retro-vhs"
+  | "magazine" | "gradient-wave" | "minimal-dark" | "quote"
+  | "countdown" | "duotone" | "neon-city" | "paper"
+  | "comic" | "minimal-white" | "sport" | "parallax";
 
 export type SubtitleStyle =
   | "snap" | "typing" | "bounce" | "highlight" | "fade"

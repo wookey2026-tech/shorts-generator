@@ -1,0 +1,57 @@
+import React from "react";
+import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
+
+export const SlideDuotone: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
+  imageUrl, text, subtitleStyle,
+}) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+
+  const scale = interpolate(frame, [0, durationInFrames], [1.0, 1.06], { extrapolateRight: "clamp" });
+  const hueShift = interpolate(frame, [0, durationInFrames], [0, 30], { extrapolateRight: "clamp" });
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#1a0040", overflow: "hidden" }}>
+      {imageUrl ? (
+        <>
+          {/* Desaturated base layer */}
+          <Img src={imageUrl} style={{
+            width: "100%", height: "100%", objectFit: "cover",
+            transform: `scale(${scale})`,
+            filter: "grayscale(1) contrast(1.1) brightness(0.85)",
+          }} />
+          {/* Duotone color overlay using mix-blend-mode */}
+          <AbsoluteFill style={{
+            background: `linear-gradient(135deg, hsl(${260 + hueShift}, 90%, 30%) 0%, hsl(${190 + hueShift}, 100%, 35%) 100%)`,
+            mixBlendMode: "multiply",
+          }} />
+          {/* Lighten the shadows */}
+          <AbsoluteFill style={{
+            background: "linear-gradient(135deg, rgba(80,0,160,0.4) 0%, rgba(0,180,200,0.4) 100%)",
+            mixBlendMode: "screen",
+          }} />
+        </>
+      ) : (
+        <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a0040 0%, #003355 100%)" }} />
+      )}
+
+      {/* Vignette */}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.65) 100%)" }} />
+
+      {/* Bottom gradient for legibility */}
+      <AbsoluteFill style={{ background: "linear-gradient(transparent 55%, rgba(0,0,0,0.7) 100%)" }} />
+
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={62}
+        strokeWidth={12}
+        color="#fff"
+        strokeColor="rgba(0,0,0,0.9)"
+        position="bottom"
+      />
+    </AbsoluteFill>
+  );
+};

@@ -5,7 +5,7 @@ const nextConfig = {
     return config;
   },
   experimental: {
-    serverComponentsExternalPackages: ["@remotion/renderer", "@remotion/bundler", "remotion"],
+    serverComponentsExternalPackages: ["@remotion/renderer", "@remotion/bundler", "remotion", "google-translate-api-x"],
   },
 };
 

@@ -1,0 +1,73 @@
+import React from "react";
+import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
+
+export const SlideParallax: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
+  imageUrl, text, subtitleStyle,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+
+  // Image drifts up slowly (parallax background layer — moves less than foreground)
+  const imgY = interpolate(frame, [0, durationInFrames], [0, -40], { extrapolateRight: "clamp" });
+  const imgScale = interpolate(frame, [0, durationInFrames], [1.1, 1.18], { extrapolateRight: "clamp" });
+
+  // Text slides in from bottom (foreground layer — moves more)
+  const sp = spring({ frame: frame - 5, fps, config: { damping: 120, stiffness: 70 } });
+  const textY = interpolate(sp, [0, 1], [300, 0]);
+  const textOpacity = interpolate(frame, [5, 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  // Depth overlay — slightly shifts opposite direction to enhance parallax feel
+  const overlayY = interpolate(frame, [0, durationInFrames], [0, 20], { extrapolateRight: "clamp" });
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#050510", overflow: "hidden" }}>
+      {/* Background image layer — moves slowly */}
+      {imageUrl ? (
+        <div style={{
+          position: "absolute", inset: 0,
+          transform: `translateY(${imgY}px) scale(${imgScale})`,
+        }}>
+          <Img src={imageUrl} style={{
+            width: "100%", height: "100%", objectFit: "cover",
+            filter: "brightness(0.6)",
+          }} />
+        </div>
+      ) : (
+        <AbsoluteFill style={{ background: "linear-gradient(160deg, #050510 0%, #0a0520 100%)" }} />
+      )}
+
+      {/* Mid-layer depth gradient — moves at medium speed */}
+      <AbsoluteFill style={{
+        background: "radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(0,0,0,0.5) 100%)",
+        transform: `translateY(${overlayY * 0.5}px)`,
+      }} />
+
+      {/* Bottom gradient fade — anchored to bottom */}
+      <AbsoluteFill style={{
+        background: "linear-gradient(transparent 40%, rgba(0,0,0,0.75) 100%)",
+      }} />
+
+      {/* Foreground text layer — slides in from bottom (most movement) */}
+      <div style={{
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        right: 0,
+        transform: `translateY(${textY}px)`,
+        opacity: textOpacity,
+      }}>
+        <SubtitleRenderer
+          text={text}
+          style={subtitleStyle as SubtitleStyle}
+          fontSize={64}
+          strokeWidth={14}
+          color="#fff"
+          strokeColor="rgba(0,0,0,0.9)"
+          position="bottom"
+        />
+      </div>
+    </AbsoluteFill>
+  );
+};

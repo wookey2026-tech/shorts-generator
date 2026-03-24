@@ -14,6 +14,16 @@ import { SlidePolaroid } from "./templates/polaroid";
 import { SlideRetroVhs } from "./templates/retro-vhs";
 import { SlideMagazine } from "./templates/magazine";
 import { SlideGradientWave } from "./templates/gradient-wave";
+import { SlideMinimalDark } from "./templates/minimal-dark";
+import { SlideQuote } from "./templates/quote";
+import { SlideCountdown } from "./templates/countdown";
+import { SlideDuotone } from "./templates/duotone";
+import { SlideNeonCity } from "./templates/neon-city";
+import { SlidePaper } from "./templates/paper";
+import { SlideComic } from "./templates/comic";
+import { SlideMinimalWhite } from "./templates/minimal-white";
+import { SlideSport } from "./templates/sport";
+import { SlideParallax } from "./templates/parallax";
 import type { ShortsProps, TemplateId } from "./types";
 
 const TRANSITION_FRAMES = 15;
@@ -38,6 +48,16 @@ const templateComponents: Record<TemplateId, React.FC<{ imageUrl: string; text: 
   "retro-vhs": SlideRetroVhs,
   "magazine": SlideMagazine,
   "gradient-wave": SlideGradientWave,
+  "minimal-dark": SlideMinimalDark,
+  "quote": SlideQuote,
+  "countdown": SlideCountdown,
+  "duotone": SlideDuotone,
+  "neon-city": SlideNeonCity,
+  "paper": SlidePaper,
+  "comic": SlideComic,
+  "minimal-white": SlideMinimalWhite,
+  "sport": SlideSport,
+  "parallax": SlideParallax,
 };
 
 export const ShortsVideo: React.FC<ShortsProps> = ({

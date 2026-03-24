@@ -1,0 +1,82 @@
+import React from "react";
+import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import type { SubtitleStyle } from "../types";
+
+export const SlideQuote: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
+  imageUrl, text,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const sp = spring({ frame: frame - 5, fps, config: { damping: 120, stiffness: 80 } });
+  const scale = interpolate(sp, [0, 1], [0.75, 1]);
+  const opacity = interpolate(frame, [5, 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  const markOpacity = interpolate(frame, [0, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const markScale = interpolate(frame, [0, 18], [1.4, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  return (
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      {imageUrl ? (
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.25) saturate(0.4)" }} />
+      ) : (
+        <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #0f2027 100%)" }} />
+      )}
+
+      {/* Gradient overlay */}
+      <AbsoluteFill style={{ background: "linear-gradient(135deg, rgba(100,0,150,0.55) 0%, rgba(0,20,80,0.55) 100%)" }} />
+
+      {/* Centered content */}
+      <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 80px" }}>
+        {/* Opening quotation mark */}
+        <div style={{
+          fontSize: 180,
+          lineHeight: 1,
+          color: "rgba(255,255,255,0.18)",
+          fontFamily: "Georgia, 'Times New Roman', serif",
+          alignSelf: "flex-start",
+          marginLeft: 40,
+          marginBottom: -60,
+          opacity: markOpacity,
+          transform: `scale(${markScale})`,
+          transformOrigin: "top left",
+        }}>
+          「
+        </div>
+
+        {/* Text */}
+        <div style={{
+          fontSize: 62,
+          fontWeight: 700,
+          fontFamily: "Georgia, 'Noto Serif KR', serif",
+          color: "#fff",
+          textAlign: "center",
+          lineHeight: 1.4,
+          letterSpacing: "0.02em",
+          opacity,
+          transform: `scale(${scale})`,
+          wordBreak: "keep-all",
+          maxWidth: "100%",
+        }}>
+          {text}
+        </div>
+
+        {/* Closing quotation mark */}
+        <div style={{
+          fontSize: 180,
+          lineHeight: 1,
+          color: "rgba(255,255,255,0.18)",
+          fontFamily: "Georgia, 'Times New Roman', serif",
+          alignSelf: "flex-end",
+          marginRight: 40,
+          marginTop: -60,
+          opacity: markOpacity,
+          transform: `scale(${markScale})`,
+          transformOrigin: "bottom right",
+        }}>
+          」
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};

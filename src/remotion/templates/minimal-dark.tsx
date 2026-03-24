@@ -1,0 +1,52 @@
+import React from "react";
+import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
+
+export const SlideMinimalDark: React.FC<{ imageUrl: string; text: string; subtitleStyle: string }> = ({
+  imageUrl, text, subtitleStyle,
+}) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+
+  const opacity = interpolate(frame, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const scale = interpolate(frame, [0, durationInFrames], [1.0, 1.04], { extrapolateRight: "clamp" });
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#0d0d0d", overflow: "hidden" }}>
+      {imageUrl ? (
+        <Img src={imageUrl} style={{
+          width: "100%", height: "100%", objectFit: "cover",
+          transform: `scale(${scale})`,
+          filter: "brightness(0.35)",
+          opacity,
+        }} />
+      ) : (
+        <AbsoluteFill style={{ background: "linear-gradient(160deg, #0d0d0d 0%, #1a1a2e 100%)" }} />
+      )}
+
+      {/* Subtle top vignette */}
+      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.8) 100%)" }} />
+
+      {/* Thin horizontal rule above text */}
+      <div style={{
+        position: "absolute",
+        bottom: 240,
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: interpolate(frame, [10, 35], [0, 180], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+        height: 1,
+        backgroundColor: "rgba(255,255,255,0.35)",
+      }} />
+
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={52}
+        strokeWidth={0}
+        color="rgba(255,255,255,0.92)"
+        position="bottom"
+      />
+    </AbsoluteFill>
+  );
+};

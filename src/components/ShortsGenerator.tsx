@@ -19,13 +19,23 @@ const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[]
   { id: "capcut-bold", name: "CapCut Bold", desc: "굵은 자막 + 줌", color: "from-pink-500 to-rose-500" },
   { id: "canva-clean", name: "Canva Clean", desc: "미니멀 깔끔", color: "from-indigo-500 to-purple-500" },
   { id: "news-flash", name: "News Flash", desc: "뉴스 속보", color: "from-red-500 to-orange-500" },
-  { id: "cinematic", name: "Cinematic", desc: "레터박스 영화풍", color: "from-gray-600 to-gray-800" },
+  { id: "cinematic", name: "Cinematic", desc: "영화풍 레터박스", color: "from-gray-600 to-gray-800" },
   { id: "full-text", name: "Full Text", desc: "텍스트 중심", color: "from-violet-500 to-fuchsia-500" },
   { id: "split-screen", name: "Split Screen", desc: "상하 분할", color: "from-blue-500 to-cyan-500" },
   { id: "polaroid", name: "Polaroid", desc: "폴라로이드", color: "from-amber-400 to-orange-400" },
-  { id: "retro-vhs", name: "Retro VHS", desc: "레트로 VHS", color: "from-purple-600 to-pink-600" },
+  { id: "retro-vhs", name: "Retro VHS", desc: "레트로 감성", color: "from-purple-600 to-pink-600" },
   { id: "magazine", name: "Magazine", desc: "매거진 풍", color: "from-yellow-500 to-amber-600" },
-  { id: "gradient-wave", name: "Gradient Wave", desc: "컬러풀 웨이브", color: "from-green-400 to-cyan-500" },
+  { id: "gradient-wave", name: "Gradient", desc: "컬러풀 웨이브", color: "from-green-400 to-cyan-500" },
+  { id: "minimal-dark", name: "Dark Minimal", desc: "다크 미니멀", color: "from-gray-700 to-gray-900" },
+  { id: "quote", name: "Quote", desc: "명언/인용구", color: "from-emerald-500 to-teal-500" },
+  { id: "countdown", name: "Countdown", desc: "카운트다운", color: "from-red-600 to-yellow-500" },
+  { id: "duotone", name: "Duotone", desc: "듀오톤 필터", color: "from-cyan-500 to-blue-600" },
+  { id: "neon-city", name: "Neon City", desc: "네온 사이버펑크", color: "from-fuchsia-500 to-cyan-400" },
+  { id: "paper", name: "Paper", desc: "종이/노트 감성", color: "from-amber-200 to-yellow-300" },
+  { id: "comic", name: "Comic", desc: "만화 스타일", color: "from-yellow-400 to-red-500" },
+  { id: "minimal-white", name: "White Minimal", desc: "화이트 미니멀", color: "from-gray-200 to-gray-400" },
+  { id: "sport", name: "Sport", desc: "스포츠/에너지", color: "from-red-500 to-black" },
+  { id: "parallax", name: "Parallax", desc: "패럴랙스 깊이감", color: "from-sky-500 to-indigo-600" },
 ];
 
 const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
@@ -90,20 +100,48 @@ export function ShortsGenerator() {
     });
   }, []);
 
+  // Auto-translate to Korean if non-Korean text detected
+  const translateToKorean = useCallback(async (text: string): Promise<string> => {
+    if (!text || /[가-힣]/.test(text)) return text; // already Korean
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, to: "ko" }),
+      });
+      if (!res.ok) return text;
+      const data = await res.json();
+      return data.translated || text;
+    } catch {
+      return text;
+    }
+  }, []);
+
   const handlePromptChange = useCallback((index: number, prompt: string) => {
     setSlides((prev) => {
       const next = [...prev];
       const autoSubtitle = extractSubtitleFromPrompt(prompt);
-      next[index] = {
-        ...next[index],
-        prompt,
-        subtitle: next[index].subtitle === "" || next[index].subtitle === extractSubtitleFromPrompt(next[index].prompt)
-          ? autoSubtitle
-          : next[index].subtitle,
-      };
+      const wasAutoFilled = next[index].subtitle === "" || next[index].subtitle === extractSubtitleFromPrompt(next[index].prompt);
+      next[index] = { ...next[index], prompt, subtitle: wasAutoFilled ? autoSubtitle : next[index].subtitle };
       return next;
     });
-  }, []);
+
+    // Auto-translate after typing stops (debounce via timeout)
+    const cleaned = extractSubtitleFromPrompt(prompt);
+    if (cleaned && !/[가-힣]/.test(cleaned)) {
+      const timer = setTimeout(async () => {
+        const translated = await translateToKorean(cleaned);
+        setSlides((prev) => {
+          const next = [...prev];
+          if (next[index].subtitle === cleaned || next[index].subtitle === extractSubtitleFromPrompt(next[index].prompt)) {
+            next[index] = { ...next[index], subtitle: translated };
+          }
+          return next;
+        });
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [translateToKorean]);
 
   const handleSubtitleChange = useCallback((index: number, subtitle: string) => {
     setSlides((prev) => {
