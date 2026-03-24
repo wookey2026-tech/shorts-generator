@@ -88,13 +88,13 @@ const TRANSITIONS: { id: TransitionId; name: string }[] = [
 ];
 
 const VOICES: { id: string; label: string }[] = [
-  { id: "ko-KR-Neural2-A", label: "여성 (밝은)" },
-  { id: "ko-KR-Neural2-B", label: "여성 (차분)" },
-  { id: "ko-KR-Neural2-C", label: "남성" },
-  { id: "ko-KR-Wavenet-A", label: "여성 밝은 (W)" },
-  { id: "ko-KR-Wavenet-B", label: "여성 차분 (W)" },
-  { id: "ko-KR-Wavenet-C", label: "남성 깊은 (W)" },
-  { id: "ko-KR-Wavenet-D", label: "남성 젊은 (W)" },
+  { id: "ko-KR-Neural2-A", label: "여성1 (밝은)" },
+  { id: "ko-KR-Neural2-B", label: "여성2 (차분)" },
+  { id: "ko-KR-Neural2-C", label: "남성1" },
+  { id: "ko-KR-Wavenet-A", label: "여성3 (밝은 HQ)" },
+  { id: "ko-KR-Wavenet-B", label: "여성4 (차분 HQ)" },
+  { id: "ko-KR-Wavenet-C", label: "남성2 (깊은 HQ)" },
+  { id: "ko-KR-Wavenet-D", label: "남성3 (젊은 HQ)" },
 ];
 
 const CAMERA_KEYWORDS = ["줌인", "줌아웃", "클로즈업", "와이드", "팬 왼쪽", "팬 오른쪽", "틸트 업", "틸트 다운", "시네마틱", "패럴랙스", "회전", "정적", "슬로우줌인", "슬로우줌아웃", "드리프트 좌", "드리프트 우", "바운스", "쉐이크", "플래시", "돌리", "브리딩", "스웨이", "close-up", "wide", "pan left", "pan right", "tilt up", "tilt down", "cinematic", "parallax", "rotate", "static", "slow zoom in", "slow zoom out", "drift left", "drift right", "bounce", "shake", "flash", "dolly", "breathe", "sway"];
@@ -609,24 +609,6 @@ export function ShortsGenerator() {
                   <option key={v.id} value={v.id}>{v.label}</option>
                 ))}
               </select>
-              <div className="flex bg-gray-900 rounded-lg p-0.5">
-                <button
-                  onClick={() => setVoiceName("ko-KR-Wavenet-A")}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
-                    voiceName.includes("-A") || voiceName.includes("-B") ? "bg-pink-600 text-white" : "text-gray-500 hover:text-gray-300"
-                  }`}
-                >
-                  여
-                </button>
-                <button
-                  onClick={() => setVoiceName("ko-KR-Wavenet-C")}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
-                    voiceName.includes("-C") || voiceName.includes("-D") ? "bg-blue-600 text-white" : "text-gray-500 hover:text-gray-300"
-                  }`}
-                >
-                  남
-                </button>
-              </div>
               <button
                 onClick={() => {
                   const input = document.createElement("input");
