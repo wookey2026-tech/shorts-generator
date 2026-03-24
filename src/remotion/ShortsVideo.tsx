@@ -50,9 +50,9 @@ function getTransitionPresentation(id: TransitionId): any {
     case "flip-up": return flip({ direction: "from-top" });
     case "flip-down": return flip({ direction: "from-bottom" });
     case "clock-wipe": return clockWipe({ width: 1080, height: 1920 });
-    case "iris": return fade();
-    case "cube-right": return slide({ direction: "from-right" });
-    case "cube-left": return slide({ direction: "from-left" });
+    case "iris": return clockWipe({ width: 1080, height: 1920 });
+    case "cube-right": return flip({ direction: "from-right" });
+    case "cube-left": return flip({ direction: "from-left" });
     case "dissolve": return fade();
     case "zoom-in": return fade();
     case "zoom-out": return fade();

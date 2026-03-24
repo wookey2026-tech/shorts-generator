@@ -160,7 +160,7 @@ export const SubtitleRenderer: React.FC<Props> = ({
     }
     // 18. Glitch - 글리치
     case "glitch": {
-      const gx = frame % 5 === 0 ? (Math.random() - 0.5) * 10 : 0;
+      const gx = frame % 5 === 0 ? ((frame * 7 + 13) % 10 - 5) : 0;
       const isGlitch = frame % 8 < 2;
       return <div style={base}>
         <div style={{ ...txt, opacity: op(2, 8), transform: `translateX(${gx}px)` }}>{text}</div>
