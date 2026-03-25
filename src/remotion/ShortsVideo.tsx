@@ -26,9 +26,10 @@ import { SlideComic } from "./templates/comic";
 import { SlideMinimalWhite } from "./templates/minimal-white";
 import { SlideTypewriter } from "./templates/typewriter";
 import { SlideBokeh } from "./templates/bokeh";
-import { SlideStarwarsCrawl } from "./templates/starwars-crawl";
-import { SlideCube3D } from "./templates/cube-3d";
-import { SlideParticleText } from "./templates/particle-text";
+// Three.js templates - lazy loaded to avoid @react-three/fiber crash
+const SlideStarwarsCrawl = React.lazy(() => import("./templates/starwars-crawl").then(m => ({ default: m.SlideStarwarsCrawl })));
+const SlideCube3D = React.lazy(() => import("./templates/cube-3d").then(m => ({ default: m.SlideCube3D })));
+const SlideParticleText = React.lazy(() => import("./templates/particle-text").then(m => ({ default: m.SlideParticleText })));
 import type { ShortsProps, TemplateId, TransitionId } from "./types";
 
 const TRANSITION_FRAMES = 15;
