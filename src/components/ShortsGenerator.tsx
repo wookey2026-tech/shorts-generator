@@ -39,6 +39,9 @@ const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[]
   { id: "minimal-white", name: "White Minimal", desc: "화이트 미니멀", color: "from-gray-200 to-gray-400" },
   { id: "typewriter", name: "iOS Notify", desc: "알림 스타일", color: "from-red-500 to-black" },
   { id: "bokeh", name: "Bokeh", desc: "보케 블러", color: "from-sky-500 to-indigo-600" },
+  { id: "starwars-crawl", name: "Star Wars", desc: "스타워즈 크롤", color: "from-yellow-400 to-yellow-600" },
+  { id: "cube-3d", name: "3D Cube", desc: "3D 큐브 회전", color: "from-blue-400 to-purple-600" },
+  { id: "particle-text", name: "Particle", desc: "파티클 텍스트", color: "from-pink-400 to-red-600" },
 ];
 
 const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
