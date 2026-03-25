@@ -9,21 +9,21 @@
     "remotion:preview": "remotion preview src/remotion/index.ts"
   },
   "dependencies": {
-    "@react-three/fiber": "^9.5.0",
+    "@react-three/fiber": "^8.18.0",
     "@remotion/bundler": "^4.0.438",
     "@remotion/cli": "^4.0.438",
     "@remotion/player": "^4.0.438",
     "@remotion/renderer": "^4.0.438",
     "@remotion/three": "^4.0.438",
     "@remotion/transitions": "^4.0.438",
-    "@types/three": "^0.183.1",
+    "@types/three": "^0.160.0",
     "edge-tts": "^1.0.1",
     "google-translate-api-x": "^10.7.2",
     "next": "^14.2.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "remotion": "^4.0.438",
-    "three": "^0.183.2",
+    "three": "^0.160.1",
     "uuid": "^10.0.0"
   },
   "devDependencies": {
