@@ -1,175 +1,67 @@
-import React, { useMemo } from "react";
-import {
-  AbsoluteFill,
-  Img,
-  interpolate,
-  useCurrentFrame,
-  useVideoConfig,
-} from "remotion";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import type { SubtitleStyle } from "../types";
+import React from "react";
+import { ThreeCanvas } from "@remotion/three";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-const CUBE_SIZE = 280;
-
-const FACES: { transform: string }[] = [
-  { transform: `rotateY(0deg) translateZ(${CUBE_SIZE}px)` },
-  { transform: `rotateY(180deg) translateZ(${CUBE_SIZE}px)` },
-  { transform: `rotateY(90deg) translateZ(${CUBE_SIZE}px)` },
-  { transform: `rotateY(-90deg) translateZ(${CUBE_SIZE}px)` },
-  { transform: `rotateX(90deg) translateZ(${CUBE_SIZE}px)` },
-  { transform: `rotateX(-90deg) translateZ(${CUBE_SIZE}px)` },
-];
-
-export const SlideCube3D: React.FC<{
-  imageUrl: string;
-  text: string;
-  subtitleStyle: string;
-  prompt?: string;
-  subtitleFontSize?: number;
-  subtitleColor?: string;
-  subtitlePosition?: "bottom" | "center" | "top";
-  slideIndex?: number;
-  subtitleDelay?: number;
-  subtitleRotation?: number;
-  subtitlePixelY?: number | null;
-}> = ({
-  imageUrl,
-  text,
-  subtitleStyle,
-  subtitleFontSize,
-  subtitleColor,
-  subtitlePosition,
-  slideIndex,
-  subtitleDelay,
-  subtitleRotation,
-  subtitlePixelY,
-}) => {
+const Cube: React.FC = () => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
-  const rotY = interpolate(frame, [0, durationInFrames], [0, 360], {
-    extrapolateRight: "clamp",
-  });
-  const rotX = interpolate(frame, [0, durationInFrames], [-15, 25], {
-    extrapolateRight: "clamp",
-  });
-
-  const faceBase: React.CSSProperties = useMemo(
-    () => ({
-      position: "absolute" as const,
-      width: CUBE_SIZE * 2,
-      height: CUBE_SIZE * 2,
-      overflow: "hidden",
-      backfaceVisibility: "visible" as const,
-      border: "2px solid rgba(255,255,255,0.12)",
-    }),
-    [],
-  );
-
-  const glowIntensity = 10 + Math.sin(frame * 0.08) * 8;
+  const rotY = interpolate(frame, [0, durationInFrames], [0, Math.PI * 2]);
+  const rotX = interpolate(frame, [0, durationInFrames], [0.3, 0.8]);
+  const s = spring({ frame, fps, config: { damping: 200, mass: 3 } });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0a0a1a", overflow: "hidden" }}>
-      {/* Ambient background */}
-      <AbsoluteFill
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 40%, rgba(60,20,120,0.3) 0%, transparent 70%)",
-        }}
-      />
+    <mesh rotation={[rotX, rotY, 0]} scale={s}>
+      <boxGeometry args={[3, 3, 3]} />
+      <meshStandardMaterial color="#6366f1" metalness={0.3} roughness={0.4} />
+    </mesh>
+  );
+};
 
-      {/* Grid lines for depth */}
-      <AbsoluteFill
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(100,50,200,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(100,50,200,0.05) 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
-        }}
-      />
+const FloatingRing: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const rot = interpolate(frame, [0, durationInFrames], [0, -Math.PI * 2]);
 
-      {/* 3D Cube */}
-      <div
-        style={{
-          position: "absolute",
-          top: "35%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          perspective: 1200,
-        }}
-      >
-        <div
-          style={{
-            width: CUBE_SIZE * 2,
-            height: CUBE_SIZE * 2,
-            transformStyle: "preserve-3d",
-            transform: `rotateX(${rotX}deg) rotateY(${rotY}deg)`,
-          }}
-        >
-          {FACES.map((face, i) => (
-            <div key={i} style={{ ...faceBase, transform: face.transform }}>
-              {imageUrl ? (
-                <Img
-                  src={imageUrl}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    filter: "brightness(0.85) saturate(1.1)",
-                  }}
-                />
-              ) : (
-                <div
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    background: `linear-gradient(135deg, hsl(${i * 60}, 70%, 20%), hsl(${i * 60 + 30}, 70%, 10%))`,
-                  }}
-                />
-              )}
-            </div>
-          ))}
+  return (
+    <mesh rotation={[Math.PI / 2, rot, 0]}>
+      <torusGeometry args={[3.5, 0.08, 8, 64]} />
+      <meshStandardMaterial color="#feca57" emissive="#feca57" emissiveIntensity={0.3} />
+    </mesh>
+  );
+};
+
+export const SlideCube3D: React.FC<{
+  imageUrl: string; text: string; subtitleStyle: string;
+  prompt?: string; subtitleFontSize?: number; subtitleColor?: string;
+  subtitlePosition?: "bottom" | "center" | "top"; slideIndex?: number;
+  subtitleDelay?: number; subtitleRotation?: number; subtitlePixelY?: number | null;
+}> = ({ text }) => {
+  const { width, height } = useVideoConfig();
+  const frame = useCurrentFrame();
+  const textOpacity = interpolate(frame, [10, 25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#0a0a1a" }}>
+      <ThreeCanvas width={width} height={height} camera={{ fov: 50, position: [0, 0, 8] }} style={{ backgroundColor: "#0a0a1a" }}>
+        <ambientLight intensity={0.4} />
+        <directionalLight position={[5, 5, 5]} intensity={1.2} />
+        <pointLight position={[-5, -5, 5]} intensity={0.5} color="#6366f1" />
+        <Cube />
+        <FloatingRing />
+      </ThreeCanvas>
+      <div style={{
+        position: "absolute", bottom: 120, left: 50, right: 50,
+        textAlign: "center" as const, opacity: textOpacity,
+      }}>
+        <div style={{
+          fontSize: 56, fontWeight: 900, fontFamily: "'Black Han Sans', sans-serif",
+          color: "#fff", lineHeight: 1.3, wordBreak: "keep-all" as const,
+          textShadow: "0 2px 20px rgba(99,102,241,0.6), 0 4px 40px rgba(0,0,0,0.8)",
+        }}>
+          {text}
         </div>
       </div>
-
-      {/* Cube glow */}
-      <div
-        style={{
-          position: "absolute",
-          top: "35%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: CUBE_SIZE * 3,
-          height: CUBE_SIZE * 3,
-          borderRadius: "50%",
-          background: `radial-gradient(circle, rgba(100,50,200,${glowIntensity / 100}) 0%, transparent 70%)`,
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Reflection line */}
-      <div
-        style={{
-          position: "absolute",
-          top: "62%",
-          left: "15%",
-          right: "15%",
-          height: 1,
-          background:
-            "linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)",
-        }}
-      />
-
-      <SubtitleRenderer
-        text={text}
-        style={subtitleStyle as SubtitleStyle}
-        fontSize={subtitleFontSize || 60}
-        color={subtitleColor || "#ffffff"}
-        position={subtitlePosition || "bottom"}
-        strokeWidth={16}
-        delaySec={subtitleDelay}
-        rotation={subtitleRotation}
-        pixelY={subtitlePixelY}
-      />
     </AbsoluteFill>
   );
 };
