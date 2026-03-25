@@ -1,7 +1,5 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import type { SubtitleStyle } from "../types";
 
 export const SlideTypewriter: React.FC<{
   imageUrl: string;
@@ -14,301 +12,119 @@ export const SlideTypewriter: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
-}) => {
+}> = ({ imageUrl, text, slideIndex = 0 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  // Image: slow Ken Burns zoom
   const imgScale = interpolate(frame, [0, durationInFrames], [1.0, 1.06], { extrapolateRight: "clamp" });
+  const sfFont = "-apple-system, 'Helvetica Neue', sans-serif";
 
-  // Clock time - shifts every ~2 seconds based on frame
-  const baseHour = 9;
-  const baseMinute = 41;
-  const minuteOffset = Math.floor(frame / (fps * 2));
-  const displayMinute = (baseMinute + minuteOffset) % 60;
-  const displayHour = (baseHour + Math.floor((baseMinute + minuteOffset) / 60)) % 24;
-  const timeStr = `${String(displayHour).padStart(2, "0")}:${String(displayMinute).padStart(2, "0")}`;
-
-  // Date display
-  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const timeStr = "9:41";
+  const days = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
   const now = new Date();
-  const dayName = days[now.getDay()];
-  const monthDay = now.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  const dateStr = `${dayName}, ${monthDay}`;
+  const dateStr = `${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}`;
 
-  // Notification card 1 (main subtitle): spring slide-in from top
-  const notifSpring = spring({ frame, fps, config: { damping: 22, stiffness: 100, mass: 0.9 }, delay: 5 });
-  const notifY = interpolate(notifSpring, [0, 1], [-300, 0]);
-  const notifOpacity = interpolate(frame, [5, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const notif1 = spring({ frame: Math.max(0, frame - 5), fps, config: { damping: 20, stiffness: 80 } });
+  const nY = interpolate(notif1, [0, 1], [-300, 0]);
+  const nO = interpolate(notif1, [0, 0.4], [0, 1], { extrapolateRight: "clamp" });
 
-  // Notification card 2 (secondary): delayed spring
-  const notif2Spring = spring({ frame, fps, config: { damping: 22, stiffness: 100, mass: 0.9 }, delay: 18 });
-  const notif2Y = interpolate(notif2Spring, [0, 1], [-300, 0]);
-  const notif2Opacity = interpolate(frame, [18, 28], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const notif2 = spring({ frame: Math.max(0, frame - 18), fps, config: { damping: 20, stiffness: 80 } });
+  const n2O = interpolate(notif2, [0, 0.4], [0, 1], { extrapolateRight: "clamp" });
 
-  const sfFont = "'SF Pro Display', 'Helvetica Neue', -apple-system, sans-serif";
+  const iconColors = [
+    "linear-gradient(135deg, #8B5CF6, #3B82F6)",
+    "linear-gradient(135deg, #F472B6, #EC4899)",
+    "linear-gradient(135deg, #34D399, #059669)",
+    "linear-gradient(135deg, #F59E0B, #EF4444)",
+    "linear-gradient(135deg, #6366F1, #8B5CF6)",
+  ];
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
-      {/* Fullscreen wallpaper image */}
+      {/* Image fullscreen */}
       {imageUrl ? (
-        <Img src={imageUrl} style={{
-          position: "absolute",
-          top: 0, left: 0, width: "100%", height: "100%",
-          objectFit: "cover",
-          transform: `scale(${imgScale})`,
-        }} />
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${imgScale})` }} />
       ) : (
-        <div style={{
-          position: "absolute", top: 0, left: 0, width: "100%", height: "100%",
-          background: "linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
-        }} />
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, #1a1a2e 0%, #0f3460 100%)" }} />
       )}
 
-      {/* Dynamic Island (pill notch) */}
+      {/* Apple logo - top center above time */}
       <div style={{
-        position: "absolute",
-        top: 15,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: 180,
-        height: 36,
-        borderRadius: 18,
-        backgroundColor: "#000",
-        zIndex: 50,
-      }} />
-
-      {/* Status bar: signal left, battery+wifi right */}
-      <div style={{
-        position: "absolute",
-        top: 18,
-        left: 40,
-        right: 40,
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        zIndex: 40,
+        position: "absolute", top: 65, left: "50%", transform: "translateX(-50%)",
+        fontSize: 36, color: "rgba(255,255,255,0.7)", zIndex: 10,
+        textShadow: "0 2px 8px rgba(0,0,0,0.4)",
       }}>
-        {/* Signal dots (left) */}
-        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-          <div style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.9)" }} />
-          <div style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.9)" }} />
-          <div style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.9)" }} />
-        </div>
-        {/* Battery + WiFi (right) */}
-        <div style={{
-          display: "flex",
-          gap: 8,
-          alignItems: "center",
-          fontFamily: sfFont,
-          fontSize: 16,
-          fontWeight: 500,
-          color: "rgba(255,255,255,0.9)",
-          textShadow: "0 1px 4px rgba(0,0,0,0.3)",
-        }}>
-          {/* WiFi icon (simplified SVG-like) */}
-          <svg width="18" height="14" viewBox="0 0 18 14" fill="none">
-            <path d="M9 12.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3z" fill="rgba(255,255,255,0.9)" />
-            <path d="M5.5 10.5a5 5 0 017 0" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-            <path d="M2.5 7.5a9 9 0 0113 0" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-            <path d="M0 4.5a13 13 0 0118 0" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-          </svg>
-          {/* Battery */}
-          <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <div style={{
-              width: 28,
-              height: 13,
-              borderRadius: 4,
-              border: "1.5px solid rgba(255,255,255,0.9)",
-              padding: 1.5,
-              display: "flex",
-              alignItems: "stretch",
-            }}>
-              <div style={{
-                flex: 1,
-                borderRadius: 2,
-                backgroundColor: "rgba(255,255,255,0.9)",
-              }} />
-            </div>
-            <div style={{
-              width: 3,
-              height: 6,
-              borderRadius: "0 2px 2px 0",
-              backgroundColor: "rgba(255,255,255,0.9)",
-            }} />
-          </div>
-        </div>
+
       </div>
 
-      {/* Top: Clock */}
+      {/* Dynamic Island */}
       <div style={{
-        position: "absolute",
-        top: 120,
-        left: 0,
-        right: 0,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        zIndex: 10,
-      }}>
-        <div style={{
-          fontFamily: sfFont,
-          fontSize: 100,
-          fontWeight: 300,
-          color: "#fff",
-          letterSpacing: 2,
-          lineHeight: 1,
-          textShadow: "0 2px 16px rgba(0,0,0,0.4)",
-        }}>
+        position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)",
+        width: 160, height: 34, borderRadius: 17, backgroundColor: "#000", zIndex: 50,
+      }} />
+
+      {/* Time on image */}
+      <div style={{ position: "absolute", top: 100, left: 0, right: 0, textAlign: "center" as const, zIndex: 10 }}>
+        <div style={{ fontFamily: sfFont, fontSize: 90, fontWeight: 200, color: "#fff", letterSpacing: 4, lineHeight: 1, textShadow: "0 4px 20px rgba(0,0,0,0.5)" }}>
           {timeStr}
         </div>
-        <div style={{
-          fontFamily: sfFont,
-          fontSize: 24,
-          fontWeight: 400,
-          color: "#fff",
-          marginTop: 8,
-          letterSpacing: 0.5,
-          textShadow: "0 1px 6px rgba(0,0,0,0.4)",
-        }}>
+        <div style={{ fontFamily: sfFont, fontSize: 24, fontWeight: 400, color: "#fff", marginTop: 8, textShadow: "0 2px 8px rgba(0,0,0,0.5)" }}>
           {dateStr}
         </div>
       </div>
 
-      {/* Notification cards area */}
+      {/* Notifications - bottom, gradient overlay */}
       <div style={{
-        position: "absolute",
-        bottom: 100,
-        left: 24,
-        right: 24,
-        zIndex: 20,
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
+        position: "absolute", bottom: 0, left: 0, right: 0,
+        background: "linear-gradient(transparent 0%, rgba(0,0,0,0.6) 30%)",
+        padding: "100px 24px 60px",
+        display: "flex", flexDirection: "column",
+        justifyContent: "flex-end",
+        gap: 16,
       }}>
-        {/* Card 1: Main subtitle notification */}
-        <div style={{
-          opacity: notifOpacity,
-          transform: `translateY(${notifY}px)`,
-        }}>
+        {/* Main notification - BIG */}
+        <div style={{ opacity: nO, transform: `translateY(${nY}px)` }}>
           <div style={{
-            borderRadius: 20,
-            backgroundColor: "rgba(255,255,255,0.82)",
-            backdropFilter: "blur(40px)",
-            WebkitBackdropFilter: "blur(40px)",
-            padding: "18px 20px",
-            display: "flex",
-            flexDirection: "row",
-            alignItems: "flex-start",
-            gap: 14,
-            boxShadow: "0 2px 20px rgba(0,0,0,0.12)",
+            borderRadius: 24, backgroundColor: "rgba(255,255,255,0.9)",
+            backdropFilter: "blur(30px)",
+            padding: "26px 26px", display: "flex", gap: 18, alignItems: "flex-start",
+            boxShadow: "0 4px 30px rgba(0,0,0,0.2)",
           }}>
-            {/* App icon - gradient circle (purple→blue) */}
             <div style={{
-              width: 42,
-              height: 42,
-              minWidth: 42,
-              borderRadius: 12,
-              background: "linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              marginTop: 2,
-              boxShadow: "0 2px 8px rgba(99,102,241,0.3)",
-            }}>
-              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-                <circle cx="11" cy="11" r="8" stroke="rgba(255,255,255,0.95)" strokeWidth="1.8" fill="none" />
-                <circle cx="11" cy="11" r="3" fill="rgba(255,255,255,0.95)" />
-              </svg>
-            </div>
-
-            {/* Subtitle text */}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <SubtitleRenderer
-                text={text}
-                style={subtitleStyle as SubtitleStyle}
-                fontSize={subtitleFontSize ?? 42}
-                color="#000"
-                position="center"
-                fontFamily={sfFont}
-                strokeWidth={0}
-                slideIndex={slideIndex}
-                delaySec={subtitleDelay}
-                rotation={subtitleRotation}
-                pixelY={null}
-              />
+              width: 56, height: 56, minWidth: 56, borderRadius: 16,
+              background: iconColors[slideIndex % iconColors.length],
+            }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 20, fontWeight: 600, color: "#888", fontFamily: sfFont, marginBottom: 6 }}>Shorts</div>
+              <div style={{
+                fontSize: 48, fontWeight: 900, color: "#000",
+                fontFamily: "'Black Han Sans', sans-serif",
+                lineHeight: 1.3, wordBreak: "keep-all" as const,
+              }}>
+                {text}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Card 2: Secondary notification */}
-        <div style={{
-          opacity: notif2Opacity,
-          transform: `translateY(${notif2Y}px)`,
-        }}>
+        {/* Secondary notification */}
+        <div style={{ opacity: n2O * 0.5 }}>
           <div style={{
-            borderRadius: 20,
-            backgroundColor: "rgba(255,255,255,0.72)",
-            backdropFilter: "blur(40px)",
-            WebkitBackdropFilter: "blur(40px)",
-            padding: "16px 20px",
-            display: "flex",
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 14,
-            boxShadow: "0 2px 16px rgba(0,0,0,0.08)",
+            borderRadius: 20, backgroundColor: "rgba(255,255,255,0.55)",
+            backdropFilter: "blur(30px)",
+            padding: "18px 24px", display: "flex", gap: 14, alignItems: "center",
           }}>
-            {/* App icon - lighter gradient */}
-            <div style={{
-              width: 38,
-              height: 38,
-              minWidth: 38,
-              borderRadius: 10,
-              background: "linear-gradient(135deg, #A78BFA 0%, #60A5FA 100%)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              opacity: 0.8,
-            }}>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <rect x="4" y="4" width="10" height="10" rx="2" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" fill="none" />
-              </svg>
-            </div>
-
-            {/* Fixed secondary text */}
-            <div style={{
-              flex: 1,
-              fontFamily: sfFont,
-              fontSize: 28,
-              fontWeight: 400,
-              color: "rgba(0,0,0,0.5)",
-              letterSpacing: -0.3,
-            }}>
+            <div style={{ width: 44, height: 44, minWidth: 44, borderRadius: 12, background: "linear-gradient(135deg, #A78BFA, #60A5FA)" }} />
+            <div style={{ fontSize: 26, fontWeight: 400, color: "rgba(0,0,0,0.5)", fontFamily: sfFont }}>
               새로운 알림이 있습니다
             </div>
           </div>
         </div>
       </div>
 
-      {/* iOS home bar */}
-      <div style={{
-        position: "absolute",
-        bottom: 16,
-        left: 0,
-        right: 0,
-        display: "flex",
-        justifyContent: "center",
-        zIndex: 30,
-      }}>
-        <div style={{
-          width: 134,
-          height: 5,
-          borderRadius: 3,
-          backgroundColor: "rgba(255,255,255,0.7)",
-        }} />
+      {/* Home bar */}
+      <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 30 }}>
+        <div style={{ width: 140, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.5)" }} />
       </div>
     </AbsoluteFill>
   );
