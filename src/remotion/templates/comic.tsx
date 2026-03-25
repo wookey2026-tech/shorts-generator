@@ -54,7 +54,7 @@ export const SlideComic: React.FC<{
       {/* Speech bubble with subtitle */}
       <div style={{
         position: "absolute",
-        bottom: 160,
+        top: 200,
         left: "50%",
         transform: `translateX(-50%) scale(${bubbleScale}) rotate(${rotation}deg)`,
         opacity: textOpacity,
@@ -62,8 +62,8 @@ export const SlideComic: React.FC<{
         border: "7px solid #000",
         borderRadius: 24,
         padding: "36px 52px",
-        minWidth: 560,
-        maxWidth: 820,
+        minWidth: 700,
+        maxWidth: 960,
         boxShadow: "8px 8px 0 #000",
       }}>
         {/* Speech bubble tail */}
@@ -89,21 +89,9 @@ export const SlideComic: React.FC<{
         }} />
 
         <div style={{ position: "relative", width: "100%", minHeight: 120, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ fontSize: 58, fontFamily: "'Do Hyeon', sans-serif", color: "#000", textAlign: "center" }}>{text}</div>
+          <div style={{ fontSize: 46, fontFamily: "'Do Hyeon', sans-serif", color: "#000", textAlign: "center" }}>{text}</div>
         </div>
       </div>
-      <SubtitleRenderer
-        text={text}
-        style={subtitleStyle as SubtitleStyle}
-        fontSize={72}
-        color="#000"
-        position="center"
-        fontFamily="'Black Han Sans', sans-serif"
-        strokeWidth={0}
-        delaySec={subtitleDelay}
-        rotation={subtitleRotation}
-        pixelY={subtitlePixelY}
-      />
     </AbsoluteFill>
   );
 };

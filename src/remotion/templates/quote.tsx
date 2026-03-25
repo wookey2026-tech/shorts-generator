@@ -1,7 +1,5 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import type { SubtitleStyle } from "../types";
 
 export const SlideQuote: React.FC<{
   imageUrl: string;
@@ -14,86 +12,54 @@ export const SlideQuote: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
-}) => {
+}> = ({ imageUrl, text }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
-  const sp = spring({ frame: frame - 5, fps, config: { damping: 120, stiffness: 80 } });
-  const scale = interpolate(sp, [0, 1], [0.75, 1]);
-  const opacity = interpolate(frame, [5, 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-
-  const markOpacity = interpolate(frame, [0, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const markScale = interpolate(frame, [0, 18], [1.4, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.05], { extrapolateRight: "clamp" });
+  const sp = spring({ frame: frame - 5, fps, config: { damping: 200 }, durationInFrames: 12 });
+  const textOpacity = interpolate(sp, [0, 1], [0, 1]);
+  const lineWidth = interpolate(sp, [0, 1], [0, 200]);
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* Full-screen image — no filter */}
+      {/* Fullscreen image */}
       {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${imgScale})` }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #0f2027 100%)" }} />
       )}
 
-      {/* Centered content */}
-      <AbsoluteFill style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 80px" }}>
-        {/* Opening quotation mark */}
+      {/* Center card - semi-transparent dark plate */}
+      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
         <div style={{
-          fontSize: 180,
-          lineHeight: 1,
-          color: "rgba(255,255,255,0.25)",
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          alignSelf: "flex-start",
-          marginLeft: 40,
-          marginBottom: -60,
-          opacity: markOpacity,
-          transform: `scale(${markScale})`,
-          transformOrigin: "top left",
-          textShadow: "0 4px 20px rgba(0,0,0,0.8)",
+          width: "85%",
+          backgroundColor: "rgba(0,0,0,0.55)",
+          backdropFilter: "blur(4px)",
+          padding: "60px 50px",
+          opacity: textOpacity,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
         }}>
-          「
-        </div>
+          {/* Top line */}
+          <div style={{ width: lineWidth, height: 2, backgroundColor: "rgba(255,255,255,0.5)", marginBottom: 40 }} />
 
-        {/* Text */}
-        <div style={{
-          width: "100%",
-          opacity,
-          transform: `scale(${scale})`,
-          position: "relative",
-          minHeight: 150,
-        }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={72}
-            color="#fff"
-            position="center"
-            fontFamily="'Black Han Sans', sans-serif"
-            strokeWidth={16}
-            strokeColor="rgba(0,0,0,0.9)"
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
-        </div>
+          {/* Quote text */}
+          <div style={{
+            fontSize: 58,
+            fontWeight: 900,
+            fontFamily: "'Black Han Sans', sans-serif",
+            color: "#fff",
+            textAlign: "center" as const,
+            lineHeight: 1.4,
+            wordBreak: "keep-all" as const,
+          }}>
+            {text}
+          </div>
 
-        {/* Closing quotation mark */}
-        <div style={{
-          fontSize: 180,
-          lineHeight: 1,
-          color: "rgba(255,255,255,0.25)",
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          alignSelf: "flex-end",
-          marginRight: 40,
-          marginTop: -60,
-          opacity: markOpacity,
-          transform: `scale(${markScale})`,
-          transformOrigin: "bottom right",
-          textShadow: "0 4px 20px rgba(0,0,0,0.8)",
-        }}>
-          」
+          {/* Bottom line */}
+          <div style={{ width: lineWidth, height: 2, backgroundColor: "rgba(255,255,255,0.5)", marginTop: 40 }} />
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

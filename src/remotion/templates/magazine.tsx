@@ -1,10 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import type { SubtitleStyle } from "../types";
-
-const MAGAZINE_NAMES = ["VOGUE", "DAZED", "NYLON", "BAZAAR", "MONOCLE"];
+import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 export const SlideMagazine: React.FC<{
   imageUrl: string;
@@ -18,121 +13,114 @@ export const SlideMagazine: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
-}) => {
+}> = ({ imageUrl, text }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
-  const magazineName = MAGAZINE_NAMES[slideIndex % MAGAZINE_NAMES.length];
+  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.04], { extrapolateRight: "clamp" });
+  const enterSpring = spring({ frame: frame - 3, fps, config: { damping: 200 }, durationInFrames: 12 });
+  const contentOpacity = interpolate(enterSpring, [0, 1], [0, 1]);
+  const titleY = interpolate(enterSpring, [0, 1], [40, 0]);
 
-  // Animations
-  const titleFade = interpolate(frame, [3, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const barcodeFade = interpolate(frame, [8, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const subtitleSlide = spring({ frame: frame - 5, fps, config: { damping: 200 }, durationInFrames: 12 });
-  const subtitleY = interpolate(subtitleSlide, [0, 1], [60, 0]);
-
-  // Barcode stripes (CSS vertical lines)
-  const barcodeStripes = Array.from({ length: 24 }, (_, i) => {
-    const w = i % 3 === 0 ? 3 : i % 5 === 0 ? 4 : 2;
-    return (
-      <div key={i} style={{
-        width: w,
-        height: 60,
-        backgroundColor: "#fff",
-        marginRight: i % 4 === 0 ? 3 : 1,
-        opacity: 0.85,
-      }} />
-    );
-  });
+  // Barcode stripes (decorative CSS)
+  const barcodeStripes = Array.from({ length: 20 }).map((_, i) => ({
+    width: i % 3 === 0 ? 4 : i % 2 === 0 ? 2 : 3,
+    marginRight: i % 4 === 0 ? 3 : 1,
+  }));
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      {/* Full-screen image */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")}>
-        {/* Subtle left gradient - max 20% opacity for readability */}
-        <AbsoluteFill style={{
-          background: "linear-gradient(to right, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.08) 35%, transparent 60%)",
-        }} />
+    <AbsoluteFill style={{ backgroundColor: "#111", overflow: "hidden" }}>
+      {/* Fullscreen image */}
+      {imageUrl ? (
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${imgScale})` }} />
+      ) : (
+        <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }} />
+      )}
 
-        {/* Bottom gradient for text area */}
-        <AbsoluteFill style={{
-          background: "linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 40%)",
-        }} />
-
-        {/* Magazine title - top center */}
-        <div style={{
-          position: "absolute",
-          top: 50,
-          left: 0,
-          right: 0,
-          textAlign: "center",
-          opacity: titleFade,
-        }}>
+      {/* Top masthead area */}
+      <div style={{
+        position: "absolute", top: 0, left: 0, right: 0, zIndex: 2,
+        padding: "40px 40px 20px",
+        background: "linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%)",
+        opacity: contentOpacity,
+      }}>
+        {/* Thin top rule */}
+        <div style={{ height: 2, backgroundColor: "#fff", marginBottom: 12, opacity: 0.6 }} />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <div style={{
-            fontFamily: "'Inter', 'Helvetica Neue', sans-serif",
-            fontSize: 32,
-            fontWeight: 300,
-            color: "#fff",
-            letterSpacing: 18,
-            textTransform: "uppercase",
+            fontSize: 36, fontWeight: 900, fontFamily: "'Inter', sans-serif",
+            color: "#fff", letterSpacing: 8, textTransform: "uppercase" as const,
           }}>
-            {magazineName}
-          </div>
-        </div>
-
-        {/* Subtitle - bottom left */}
-        <div style={{
-          position: "absolute",
-          bottom: 120,
-          left: 50,
-          right: 200,
-          transform: `translateY(${subtitleY}px)`,
-          opacity: subtitleSlide,
-        }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={68}
-            color="#fff"
-            position="center"
-            fontFamily="'Black Han Sans', sans-serif"
-            strokeWidth={0}
-            slideIndex={slideIndex}
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
-        </div>
-
-        {/* Barcode decoration - bottom right */}
-        <div style={{
-          position: "absolute",
-          bottom: 50,
-          right: 40,
-          display: "flex",
-          flexDirection: "row",
-          alignItems: "flex-end",
-          opacity: barcodeFade,
-        }}>
-          <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-end" }}>
-            {barcodeStripes}
+            SHORTS
           </div>
           <div style={{
-            fontFamily: "'Courier New', monospace",
-            fontSize: 10,
-            color: "#fff",
-            opacity: 0.7,
-            marginLeft: 6,
-            letterSpacing: 2,
-            writingMode: "vertical-rl",
-            textOrientation: "mixed",
+            fontSize: 14, fontFamily: "'Inter', sans-serif",
+            color: "rgba(255,255,255,0.6)", letterSpacing: 3,
           }}>
-            VOL.{slideIndex + 1}
+            ISSUE 01 &bull; 2026
           </div>
         </div>
-      </CameraMove>
+        {/* Thin bottom rule */}
+        <div style={{ height: 1, backgroundColor: "rgba(255,255,255,0.3)", marginTop: 12 }} />
+      </div>
+
+      {/* Bottom content area */}
+      <div style={{
+        position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 2,
+        padding: "0 40px 50px",
+        background: "linear-gradient(transparent 0%, rgba(0,0,0,0.6) 100%)",
+      }}>
+        {/* Cover line - small text above headline */}
+        <div style={{
+          fontSize: 16, fontFamily: "'Inter', sans-serif",
+          color: "#e74c3c", fontWeight: 700, letterSpacing: 4,
+          textTransform: "uppercase" as const,
+          marginBottom: 12, opacity: contentOpacity,
+        }}>
+          EXCLUSIVE
+        </div>
+
+        {/* Main headline */}
+        <div style={{
+          fontSize: 66, fontWeight: 900, fontFamily: "'Black Han Sans', sans-serif",
+          color: "#fff", lineHeight: 1.15,
+          wordBreak: "keep-all" as const,
+          textShadow: "0 2px 20px rgba(0,0,0,0.8)",
+          opacity: contentOpacity,
+          transform: `translateY(${titleY}px)`,
+        }}>
+          {text}
+        </div>
+
+        {/* Sub-line */}
+        <div style={{
+          fontSize: 18, fontFamily: "'Inter', sans-serif",
+          color: "rgba(255,255,255,0.7)", marginTop: 16,
+          letterSpacing: 1, opacity: contentOpacity,
+        }}>
+          The story behind the scene
+        </div>
+
+        {/* Bottom bar with barcode */}
+        <div style={{
+          display: "flex", justifyContent: "space-between", alignItems: "flex-end",
+          marginTop: 30, opacity: contentOpacity,
+        }}>
+          <div style={{ fontSize: 12, fontFamily: "monospace", color: "rgba(255,255,255,0.4)" }}>
+            KRW 9,900
+          </div>
+          {/* Barcode */}
+          <div style={{ display: "flex", alignItems: "flex-end", height: 30 }}>
+            {barcodeStripes.map((s, i) => (
+              <div key={i} style={{
+                width: s.width, height: 20 + (i % 5) * 2,
+                backgroundColor: "rgba(255,255,255,0.5)",
+                marginRight: s.marginRight,
+              }} />
+            ))}
+          </div>
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };

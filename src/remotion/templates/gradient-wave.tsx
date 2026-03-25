@@ -1,8 +1,7 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
-import type { SubtitleStyle } from "../types";
+import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const NEON_COLORS = ["#00f5ff", "#ff00ff", "#39ff14", "#ff8c00", "#b829dd"];
 
 export const SlideGradientWave: React.FC<{
   imageUrl: string;
@@ -16,68 +15,114 @@ export const SlideGradientWave: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
-  subtitleDelay, subtitleRotation, subtitlePixelY,
-}) => {
+}> = ({ imageUrl, text, slideIndex = 0 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
 
-  // Glass card animation
-  const cardScale = spring({ frame: frame - 3, fps, config: { damping: 180 }, durationInFrames: 12 });
-  const cardOpacity = interpolate(frame, [2, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const scale = interpolate(cardScale, [0, 1], [0.95, 1]);
+  const neonColor = NEON_COLORS[slideIndex % NEON_COLORS.length];
 
-  // Subtle border glow pulse
-  const borderOpacity = interpolate(
-    Math.sin(frame * 0.08),
-    [-1, 1],
-    [0.15, 0.35],
+  // Image: slow ken-burns zoom
+  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.06], {
+    extrapolateRight: "clamp",
+  });
+
+  // Frame spring entrance
+  const frameProgress = spring({ frame, fps, config: { damping: 14, stiffness: 80, mass: 0.8 } });
+  const frameScale = interpolate(frameProgress, [0, 1], [1.15, 1]);
+  const frameOpacity = interpolate(frameProgress, [0, 1], [0, 1]);
+
+  // Subtle glow pulse
+  const pulse = interpolate(
+    frame % 60,
+    [0, 30, 60],
+    [0.6, 1, 0.6],
+    { extrapolateRight: "clamp" },
   );
 
-  return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* Full background image - clear and vivid */}
-      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.9) saturate(1.15)" }}>
-        <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
-      </div>
+  // Text fade-in (after frame settles)
+  const textOpacity = interpolate(frame, [12, 24], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
-      {/* Glassmorphism card - centered */}
-      <AbsoluteFill style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}>
-        <div style={{
-          width: "80%",
-          padding: "48px 40px",
-          borderRadius: 24,
-          background: "rgba(255,255,255,0.15)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          border: `1px solid rgba(255,255,255,${borderOpacity})`,
-          boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
-          transform: `scale(${scale})`,
-          opacity: cardOpacity,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}>
-          <SubtitleRenderer
-            text={text}
-            style={subtitleStyle as SubtitleStyle}
-            fontSize={68}
-            color="#fff"
-            position="center"
-            fontFamily="'Black Han Sans', sans-serif"
-            strokeWidth={12}
-            slideIndex={slideIndex}
-            delaySec={subtitleDelay}
-            rotation={subtitleRotation}
-            pixelY={subtitlePixelY}
-          />
+  const inset = 32;
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#0a0a14", overflow: "hidden" }}>
+      {/* Fullscreen image */}
+      {imageUrl ? (
+        <Img
+          src={imageUrl}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: `scale(${imgScale})`,
+          }}
+        />
+      ) : (
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(ellipse at center, ${neonColor}22, #0a0a14)`,
+          }}
+        />
+      )}
+
+      {/* Neon rectangle frame */}
+      <div
+        style={{
+          position: "absolute",
+          top: inset,
+          left: inset,
+          right: inset,
+          bottom: inset,
+          border: `3px solid ${neonColor}`,
+          borderRadius: 12,
+          opacity: frameOpacity,
+          transform: `scale(${frameScale})`,
+          boxShadow: [
+            `0 0 8px ${neonColor}`,
+            `0 0 20px ${neonColor}${Math.round(pulse * 153).toString(16).padStart(2, "0")}`,
+            `0 0 40px ${neonColor}${Math.round(pulse * 77).toString(16).padStart(2, "0")}`,
+            `inset 0 0 12px ${neonColor}${Math.round(pulse * 102).toString(16).padStart(2, "0")}`,
+            `inset 0 0 30px ${neonColor}${Math.round(pulse * 38).toString(16).padStart(2, "0")}`,
+          ].join(", "),
+          pointerEvents: "none" as const,
+          zIndex: 2,
+        }}
+      />
+
+      {/* Subtitle at bottom with neon glow */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 140,
+          left: 48,
+          right: 48,
+          opacity: textOpacity,
+          zIndex: 3,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 64,
+            fontWeight: 900,
+            fontFamily: "'Black Han Sans', sans-serif",
+            color: "#fff",
+            textAlign: "center" as const,
+            lineHeight: 1.3,
+            wordBreak: "keep-all" as const,
+            textShadow: [
+              `0 0 8px ${neonColor}`,
+              `0 0 20px ${neonColor}aa`,
+              `0 0 40px ${neonColor}55`,
+              `0 2px 6px rgba(0,0,0,0.7)`,
+            ].join(", "),
+          }}
+        >
+          {text}
         </div>
-      </AbsoluteFill>
+      </div>
     </AbsoluteFill>
   );
 };

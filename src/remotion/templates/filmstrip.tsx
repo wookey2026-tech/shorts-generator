@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
 export const SlideFilmstrip: React.FC<{
   imageUrl: string;
@@ -13,168 +13,216 @@ export const SlideFilmstrip: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
-}) => {
+}> = ({ imageUrl, text, slideIndex = 0 }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { durationInFrames } = useVideoConfig();
 
-  // Film strip dimensions (1080x1920 assumed)
-  const stripWidth = 90; // width of each sprocket strip on left/right
-  const sprocketHoleSize = 40;
-  const sprocketSpacing = 80;
-  const sprocketCount = 20;
+  const stripWidth = 110;
+  const sprocketW = 26;
+  const sprocketH = 18;
+  const sprocketSpacing = 48;
+  const sprocketCount = 45;
 
-  // Subtle vertical film scroll for sprocket holes
-  const scrollOffset = (frame * 0.8) % sprocketSpacing;
+  // Sprockets scroll top→bottom, 3x faster than before
+  const scrollOffset = (frame * 3.5) % sprocketSpacing;
 
-  // Image area
-  const imageTop = 120;
-  const imageBottom = 500; // space for text below
-  const borderWidth = 16;
+  // Subtle zoom on fullscreen image
+  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.06], {
+    extrapolateRight: "clamp",
+  });
 
-  // Slow zoom on image
-  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.05], { extrapolateRight: "clamp" });
+  // Text fade-in
+  const textOpacity = interpolate(frame, [8, 22], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
-  // Text fade in
-  const textSpring = spring({ frame: frame - 8, fps, config: { damping: 100, stiffness: 80 }, durationInFrames: 15 });
-  const textOpacity = interpolate(textSpring, [0, 1], [0, 1]);
-  const textY = interpolate(textSpring, [0, 1], [20, 0]);
+  // Film grain - finer
+  const grainOpacity = 0.01 + (frame % 3 === 0 ? 0.006 : 0);
 
-  // Date stamp flicker (film-like)
-  const dateOpacity = frame < 6 ? 0 : interpolate(frame, [6, 15], [0, 0.85], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Countdown leader
+  const countdownNum = Math.max(2, 8 - (slideIndex % 7));
+  const countdownFade = interpolate(frame, [0, 15], [0, 0.7], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const sweepAngle = interpolate(frame, [0, durationInFrames], [0, -360], {
+    extrapolateRight: "clamp",
+  });
 
-  // Film grain flicker
-  const grainOpacity = 0.03 + (frame % 3 === 0 ? 0.015 : 0);
+  // Sprocket positions - scrolling downward
+  const sprockets = Array.from({ length: sprocketCount }).map((_, i) => ({
+    top: i * sprocketSpacing + scrollOffset - sprocketSpacing,
+  }));
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#2F2520", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#0a0a0a", overflow: "hidden" }}>
+      {/* Fullscreen image */}
+      {imageUrl ? (
+        <Img
+          src={imageUrl}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: `scale(${imgScale})`,
+          }}
+        />
+      ) : (
+        <AbsoluteFill
+          style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%)" }}
+        />
+      )}
+
+      {/* White frame lines — top & bottom */}
+      <div
+        style={{
+          display: "none",
+        }}
+      />
+
       {/* Left sprocket strip */}
-      <div style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: stripWidth, backgroundColor: "#1a1510", zIndex: 2 }}>
-        {Array.from({ length: sprocketCount }).map((_, i) => (
-          <div key={`l-${i}`} style={{
-            position: "absolute",
-            top: i * sprocketSpacing + 20 - scrollOffset,
-            left: (stripWidth - sprocketHoleSize) / 2,
-            width: sprocketHoleSize,
-            height: sprocketHoleSize,
-            borderRadius: "50%",
-            backgroundColor: "#2F2520",
-            boxShadow: "inset 0 2px 4px rgba(0,0,0,0.8)",
-          }} />
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: stripWidth,
+          backgroundColor: "rgba(0,0,0,0.85)",
+          zIndex: 2,
+        }}
+      >
+        {sprockets.map((s, i) => (
+          <div
+            key={`l-${i}`}
+            style={{
+              position: "absolute",
+              top: s.top,
+              left: (stripWidth - sprocketW) / 2,
+              width: sprocketW,
+              height: sprocketH,
+              borderRadius: 3,
+              backgroundColor: "rgba(15,15,15,0.9)",
+              border: "1.5px solid rgba(70,65,50,0.5)",
+            }}
+          />
         ))}
       </div>
 
       {/* Right sprocket strip */}
-      <div style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: stripWidth, backgroundColor: "#1a1510", zIndex: 2 }}>
-        {Array.from({ length: sprocketCount }).map((_, i) => (
-          <div key={`r-${i}`} style={{
-            position: "absolute",
-            top: i * sprocketSpacing + 20 - scrollOffset,
-            right: (stripWidth - sprocketHoleSize) / 2,
-            width: sprocketHoleSize,
-            height: sprocketHoleSize,
-            borderRadius: "50%",
-            backgroundColor: "#2F2520",
-            boxShadow: "inset 0 2px 4px rgba(0,0,0,0.8)",
-          }} />
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          right: 0,
+          width: stripWidth,
+          backgroundColor: "rgba(0,0,0,0.85)",
+          zIndex: 2,
+        }}
+      >
+        {sprockets.map((s, i) => (
+          <div
+            key={`r-${i}`}
+            style={{
+              position: "absolute",
+              top: s.top,
+              right: (stripWidth - sprocketW) / 2,
+              width: sprocketW,
+              height: sprocketH,
+              borderRadius: 3,
+              backgroundColor: "rgba(15,15,15,0.9)",
+              border: "1.5px solid rgba(70,65,50,0.5)",
+            }}
+          />
         ))}
       </div>
 
-      {/* Main frame area between sprocket strips */}
-      <div style={{
-        position: "absolute",
-        top: imageTop,
-        left: stripWidth,
-        right: stripWidth,
-        bottom: imageBottom,
-        backgroundColor: "#FDF3D0",
-        padding: borderWidth,
-        zIndex: 1,
-      }}>
-        {/* Image inside creamy border */}
-        <div style={{
-          width: "100%",
-          height: "100%",
-          overflow: "hidden",
-          backgroundColor: "#1a1510",
-        }}>
-          {imageUrl ? (
-            <Img src={imageUrl} style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              transform: `scale(${imgScale})`,
-            }} />
-          ) : (
-            <div style={{
-              width: "100%",
-              height: "100%",
-              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-            }} />
-          )}
-        </div>
+      {/* Film countdown — circle + crosshair + sweep + number */}
+      <div
+        style={{
+          position: "absolute",
+          top: 28,
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: 5,
+          opacity: countdownFade,
+        }}
+      >
+        <svg width="76" height="76" viewBox="0 0 76 76">
+          <circle
+            cx="38"
+            cy="38"
+            r="35"
+            fill="none"
+            stroke="rgba(255,255,255,0.65)"
+            strokeWidth="2"
+          />
+          <line x1="38" y1="3" x2="38" y2="73" stroke="rgba(255,255,255,0.4)" strokeWidth="1" />
+          <line x1="3" y1="38" x2="73" y2="38" stroke="rgba(255,255,255,0.4)" strokeWidth="1" />
+          <line
+            x1="38"
+            y1="38"
+            x2="38"
+            y2="5"
+            stroke="rgba(255,255,255,0.5)"
+            strokeWidth="1.5"
+            transform={`rotate(${sweepAngle} 38 38)`}
+          />
+          <text
+            x="38"
+            y="38"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="rgba(255,255,255,0.8)"
+            fontSize="28"
+            fontWeight="700"
+            fontFamily="monospace"
+          >
+            {countdownNum}
+          </text>
+        </svg>
       </div>
 
-      {/* Text area below the image frame - NOT overlaying image */}
-      <div style={{
-        position: "absolute",
-        bottom: 160,
-        left: stripWidth + 40,
-        right: stripWidth + 40,
-        zIndex: 3,
-        opacity: textOpacity,
-        transform: `translateY(${textY}px)`,
-      }}>
-        <div style={{
-          fontSize: 56,
-          fontWeight: 900,
-          fontFamily: "'Black Han Sans', sans-serif",
-          color: "#FDF3D0",
-          textAlign: "center" as const,
-          lineHeight: 1.3,
-          wordBreak: "keep-all" as const,
-          textShadow: "0 2px 12px rgba(0,0,0,0.8)",
-        }}>
+      {/* Subtitle — bottom, strong textShadow */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 100,
+          left: stripWidth + 20,
+          right: stripWidth + 20,
+          zIndex: 5,
+          opacity: textOpacity,
+        }}
+      >
+        <div
+          style={{
+            fontSize: 60,
+            fontWeight: 900,
+            fontFamily: "'Black Han Sans', sans-serif",
+            color: "#fff",
+            textAlign: "center" as const,
+            lineHeight: 1.3,
+            wordBreak: "keep-all" as const,
+            textShadow:
+              "0 2px 8px rgba(0,0,0,0.95), 0 4px 20px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
+          }}
+        >
           {text}
         </div>
       </div>
 
-      {/* Orange date stamp - bottom right, monospace */}
-      <div style={{
-        position: "absolute",
-        bottom: 80,
-        right: stripWidth + 40,
-        zIndex: 3,
-        opacity: dateOpacity,
-      }}>
-        <div style={{
-          fontSize: 28,
-          fontFamily: "'Courier New', 'Courier', monospace",
-          fontWeight: 700,
-          color: "#FF8C00",
-          textShadow: "0 1px 6px rgba(0,0,0,0.6)",
-          letterSpacing: 2,
-        }}>
-          {`'${String(new Date().getFullYear()).slice(-2)}.${String(new Date().getMonth() + 1).padStart(2, "0")}.${String(new Date().getDate()).padStart(2, "0")}`}
-        </div>
-      </div>
-
-      {/* Film grain overlay */}
-      <AbsoluteFill style={{
-        background: "repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(255,255,255,0.02) 1px, rgba(255,255,255,0.02) 2px)",
-        opacity: grainOpacity,
-        zIndex: 4,
-        pointerEvents: "none",
-      }} />
-
-      {/* Subtle vignette */}
-      <AbsoluteFill style={{
-        background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%)",
-        zIndex: 4,
-        pointerEvents: "none",
-      }} />
+      {/* Film grain — finer cross-hatch */}
+      <AbsoluteFill
+        style={{
+          background:
+            "repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(255,255,255,0.012) 1px, rgba(255,255,255,0.012) 2px), repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255,255,255,0.008) 2px, rgba(255,255,255,0.008) 3px)",
+          opacity: grainOpacity,
+          zIndex: 6,
+          pointerEvents: "none",
+        }}
+      />
     </AbsoluteFill>
   );
 };

@@ -66,13 +66,14 @@ export const SlideCinematic: React.FC<{
       {/* Subtitle - just above bottom letterbox, textShadow for readability */}
       <div style={{
         position: "absolute",
-        bottom: letterboxH + 20,
-        left: 60,
-        right: 60,
+        top: "50%",
+        transform: "translateY(-50%)",
+        left: 80,
+        right: 80,
         opacity: textOpacity,
       }}>
         <div style={{
-          fontSize: 56,
+          fontSize: 72,
           fontWeight: 900,
           fontFamily: "'Black Han Sans', sans-serif",
           color: "#fff",
