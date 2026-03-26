@@ -39,9 +39,6 @@ const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[]
   { id: "minimal-white", name: "White Minimal", desc: "화이트 미니멀", color: "from-gray-200 to-gray-400" },
   { id: "typewriter", name: "iOS Notify", desc: "알림 스타일", color: "from-red-500 to-black" },
   { id: "bokeh", name: "Bokeh", desc: "보케 블러", color: "from-sky-500 to-indigo-600" },
-  { id: "starwars-crawl", name: "Star Wars", desc: "스타워즈 크롤", color: "from-yellow-400 to-yellow-600" },
-  { id: "cube-3d", name: "3D Cube", desc: "3D 큐브 회전", color: "from-blue-400 to-purple-600" },
-  { id: "particle-text", name: "Particle", desc: "파티클 텍스트", color: "from-pink-400 to-red-600" },
 ];
 
 const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
@@ -460,7 +457,7 @@ export function ShortsGenerator() {
                 >
                   <div className={`w-full h-1.5 rounded bg-gradient-to-r ${t.color} mb-2`} />
                   <div className="text-xs font-bold text-white truncate">{t.name}</div>
-                  <div className="text-[12px] text-gray-500 truncate">{t.desc}</div>
+                  <div className="text-[10px] text-gray-500 truncate">{t.desc}</div>
                 </button>
               ))}
             </div>
@@ -478,7 +475,7 @@ export function ShortsGenerator() {
                   <button
                     key={s.id}
                     onClick={() => setSubtitleStyle(s.id)}
-                    className={`py-1.5 rounded-lg border text-[13px] transition-all ${
+                    className={`py-1 rounded-lg border text-[10px] h-8 flex items-center justify-center overflow-hidden transition-all ${
                       subtitleStyle === s.id
                         ? "border-indigo-500 bg-indigo-500/10 text-indigo-300 font-bold"
                         : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
@@ -500,7 +497,7 @@ export function ShortsGenerator() {
                   <button
                     key={t.id}
                     onClick={() => setTransition(t.id)}
-                    className={`py-1.5 rounded-lg border text-[13px] transition-all ${
+                    className={`py-1 rounded-lg border text-[10px] h-8 flex items-center justify-center overflow-hidden transition-all ${
                       transition === t.id
                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-300 font-bold"
                         : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
@@ -522,7 +519,7 @@ export function ShortsGenerator() {
                   <button
                     key={e.id}
                     onClick={() => setEffect(e.id)}
-                    className={`py-1.5 rounded-lg border text-[13px] transition-all ${
+                    className={`py-1 rounded-lg border text-[10px] h-8 flex items-center justify-center overflow-hidden transition-all ${
                       effect === e.id
                         ? "border-amber-500 bg-amber-500/10 text-amber-300 font-bold"
                         : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
