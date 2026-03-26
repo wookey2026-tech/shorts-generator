@@ -2,6 +2,26 @@ import React, { useMemo } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
+const EnergyRings: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const time = frame / fps;
+  const scale = interpolate(frame, [0, 20], [0, 1], { extrapolateRight: "clamp" });
+
+  return (
+    <group scale={scale}>
+      {[0, 1, 2].map((i) => (
+        <group key={i} rotation={[Math.PI / 4 * i, time * (i + 1) * 0.3, 0]}>
+          <mesh>
+            <torusGeometry args={[3.5 + i * 0.4, 0.02, 16, 100]} />
+            <meshBasicMaterial color="#00D4FF" transparent opacity={0.4 - i * 0.1} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+};
+
 const Particles: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -9,8 +29,8 @@ const Particles: React.FC = () => {
   const colors = ["#ff6b6b", "#feca57", "#48dbfb", "#ff9ff3", "#6366f1", "#10b981"];
 
   const pts = useMemo(() => Array.from({ length: 150 }).map((_, i) => ({
-    tx: ((i % 12) - 6) * 0.5,
-    ty: (Math.floor(i / 12) - 6) * -0.5,
+    tx: ((i % 12) - 6) * 0.4,
+    ty: (Math.floor(i / 12) - 6) * -0.4,
     sx: ((i * 73 + 17) % 200 - 100) / 8,
     sy: ((i * 47 + 31) % 200 - 100) / 8,
     sz: ((i * 91 + 53) % 100 - 50) / 8,
@@ -33,7 +53,7 @@ const Particles: React.FC = () => {
 
         return (
           <mesh key={i} position={[x, y + float, z]}>
-            <sphereGeometry args={[0.12, 8, 8]} />
+            <sphereGeometry args={[0.1, 8, 8]} />
             <meshStandardMaterial color={p.color} emissive={p.color} emissiveIntensity={0.4} />
           </mesh>
         );
@@ -54,10 +74,11 @@ export const SlideParticleText: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a14" }}>
-      <ThreeCanvas width={width} height={height} camera={{ fov: 45, position: [0, 0, 12] }}>
+      <ThreeCanvas width={width} height={height} camera={{ fov: 30, position: [0, 0, 18] }}>
         <ambientLight intensity={0.3} />
         <pointLight position={[5, 5, 5]} intensity={1} color="#ff6b6b" />
         <pointLight position={[-5, -5, 5]} intensity={0.8} color="#48dbfb" />
+        <EnergyRings />
         <Particles />
       </ThreeCanvas>
       <div style={{

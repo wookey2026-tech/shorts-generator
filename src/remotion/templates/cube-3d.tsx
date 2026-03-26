@@ -1,6 +1,38 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+
+const StarField: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const time = frame / fps;
+
+  const stars = useMemo(() =>
+    Array.from({ length: 200 }, (_, i) => ({
+      x: (((i * 73 + 17) % 1000) / 1000 - 0.5) * 60,
+      y: (((i * 47 + 31) % 1000) / 1000 - 0.5) * 40,
+      z: ((i * 91 + 53) % 1000) / 1000 * 30,
+      size: 0.015 + ((i * 37) % 100) / 100 * 0.05,
+      twinkleSpeed: 1 + ((i * 61) % 100) / 100 * 3,
+      twinkleOffset: ((i * 29) % 100) / 100 * Math.PI * 2,
+    })), []);
+
+  return (
+    <group>
+      {stars.map((star, i) => {
+        const z = ((star.z - time * 2) % 30 + 30) % 30;
+        const scale = 1 - z / 30;
+        const twinkle = 0.5 + Math.sin(time * star.twinkleSpeed + star.twinkleOffset) * 0.5;
+        return (
+          <mesh key={i} position={[star.x * scale, star.y * scale, -z]}>
+            <sphereGeometry args={[star.size * scale, 6, 6]} />
+            <meshBasicMaterial color="#FFFFFF" transparent opacity={scale * twinkle * 0.7} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
 
 const Cube: React.FC = () => {
   const frame = useCurrentFrame();
@@ -13,7 +45,7 @@ const Cube: React.FC = () => {
   return (
     <group rotation={[rotX, rotY, 0]} scale={s}>
       <mesh>
-        <boxGeometry args={[3, 3, 3]} />
+        <boxGeometry args={[1.5, 1.5, 1.5]} />
         <meshStandardMaterial color={colors[0]} metalness={0.3} roughness={0.4} />
       </mesh>
     </group>
@@ -26,7 +58,7 @@ const Ring: React.FC = () => {
   const rot = interpolate(frame, [0, durationInFrames], [0, -Math.PI * 2]);
   return (
     <mesh rotation={[Math.PI / 2, rot, 0]}>
-      <torusGeometry args={[2.5, 0.06, 8, 64]} />
+      <torusGeometry args={[2, 0.05, 8, 64]} />
       <meshStandardMaterial color="#feca57" emissive="#feca57" emissiveIntensity={0.3} />
     </mesh>
   );
@@ -44,10 +76,11 @@ export const SlideCube3D: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a1a" }}>
-      <ThreeCanvas width={width} height={height} camera={{ fov: 45, position: [0, 0, 6] }}>
+      <ThreeCanvas width={width} height={height} camera={{ fov: 30, position: [0, 0, 12] }}>
         <ambientLight intensity={0.4} />
         <directionalLight position={[5, 5, 5]} intensity={1.2} />
         <pointLight position={[-5, -5, 5]} intensity={0.5} color="#6366f1" />
+        <StarField />
         <Cube />
         <Ring />
       </ThreeCanvas>
