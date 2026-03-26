@@ -29,7 +29,8 @@ import { SlideBokeh } from "./templates/bokeh";
 import { SlideStarwarsCrawl } from "./templates/starwars-crawl";
 import { SlideCube3D } from "./templates/cube-3d";
 import { SlideParticleText } from "./templates/particle-text";
-import type { ShortsProps, TemplateId, TransitionId } from "./types";
+import type { ShortsProps, TemplateId, TransitionId, EffectId } from "./types";
+import { EffectRenderer } from "./effects/EffectRenderer";
 
 const TRANSITION_FRAMES = 15;
 
@@ -103,6 +104,7 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
   template,
   subtitleStyle,
   transition,
+  effect,
   bgColor,
   bgmUrl,
   bgmVolume,
@@ -153,19 +155,21 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
           return (
             <React.Fragment key={i}>
               <TransitionSeries.Sequence durationInFrames={dur}>
-                <SlideComponent
-                  imageUrl={s.imageUrl}
-                  text={s.text}
-                  subtitleStyle={subtitleStyle}
-                  prompt={s.prompt}
-                  subtitleFontSize={subtitleFontSize}
-                  subtitleColor={subtitleColor}
-                  subtitlePosition={subtitlePosition}
-                  slideIndex={i}
-                  subtitleDelay={subtitleDelay}
-                  subtitleRotation={subtitleRotation}
-                  subtitlePixelY={subtitlePixelY}
-                />
+                <EffectRenderer effectId={effect || "none"}>
+                  <SlideComponent
+                    imageUrl={s.imageUrl}
+                    text={s.text}
+                    subtitleStyle={subtitleStyle}
+                    prompt={s.prompt}
+                    subtitleFontSize={subtitleFontSize}
+                    subtitleColor={subtitleColor}
+                    subtitlePosition={subtitlePosition}
+                    slideIndex={i}
+                    subtitleDelay={subtitleDelay}
+                    subtitleRotation={subtitleRotation}
+                    subtitlePixelY={subtitlePixelY}
+                  />
+                </EffectRenderer>
               </TransitionSeries.Sequence>
               {i < slides.length - 1 && (
                 <TransitionSeries.Transition

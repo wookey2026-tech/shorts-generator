@@ -3,13 +3,14 @@
 import React, { useMemo } from "react";
 import { Player } from "@remotion/player";
 import { ShortsVideo } from "@/remotion/ShortsVideo";
-import type { Slide, TemplateId, SubtitleStyle, TransitionId } from "@/remotion/types";
+import type { Slide, TemplateId, SubtitleStyle, TransitionId, EffectId } from "@/remotion/types";
 
 type Props = {
   slides: Slide[];
   template: TemplateId;
   subtitleStyle: SubtitleStyle;
   transition: TransitionId;
+  effect?: EffectId;
 };
 
 const TRANSITION_FRAMES = 15;
@@ -19,6 +20,7 @@ export default function VideoPreview({
   template,
   subtitleStyle,
   transition,
+  effect,
 }: Props) {
   const inputProps = useMemo(
     () => ({
@@ -26,11 +28,12 @@ export default function VideoPreview({
       template,
       subtitleStyle,
       transition,
+      effect,
       bgColor: "#000000",
       bgmUrl: "",
       bgmVolume: 0.15,
     }),
-    [slides, template, subtitleStyle, transition]
+    [slides, template, subtitleStyle, transition, effect]
   );
 
   const durationInFrames = useMemo(() => {

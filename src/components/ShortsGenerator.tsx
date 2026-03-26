@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
-import type { TemplateId, SubtitleStyle, TransitionId } from "@/remotion/types";
+import type { TemplateId, SubtitleStyle, TransitionId, EffectId } from "@/remotion/types";
 import { detectCameraPreset, CAMERA_PRESETS } from "@/lib/camera-detect";
 import type { CameraPreset } from "@/lib/camera-detect";
 
@@ -90,6 +90,30 @@ const TRANSITIONS: { id: TransitionId; name: string }[] = [
   { id: "zoom-out", name: "줌 아웃" },
 ];
 
+const EFFECTS: { id: EffectId; name: string }[] = [
+  { id: "none", name: "없음" },
+  { id: "blur", name: "블러" },
+  { id: "dreamy", name: "몽환" },
+  { id: "grayscale", name: "흑백" },
+  { id: "sepia", name: "세피아" },
+  { id: "flash-key", name: "플래시키" },
+  { id: "zoom-blur", name: "줌블러" },
+  { id: "y2k", name: "Y2K" },
+  { id: "pink-alert", name: "핑크알림" },
+  { id: "rgb-glitch", name: "RGB글리치" },
+  { id: "chromatic-aberration", name: "색수차" },
+  { id: "vignette", name: "비네팅" },
+  { id: "scanlines", name: "스캔라인" },
+  { id: "film-grain", name: "필름그레인" },
+  { id: "cross-split", name: "크로스분할" },
+  { id: "nine-split", name: "9분할" },
+  { id: "mirror", name: "미러" },
+  { id: "shake", name: "쉐이크" },
+  { id: "invert-flash", name: "반전플래시" },
+  { id: "pulse-glitch", name: "펄스글리치" },
+  { id: "light-leak", name: "라이트릭" },
+];
+
 const VOICES: { id: string; label: string }[] = [
   { id: "ko-KR-Neural2-A", label: "여성1 (밝은)" },
   { id: "ko-KR-Neural2-B", label: "여성2 (차분)" },
@@ -125,6 +149,7 @@ export function ShortsGenerator() {
   const [template, setTemplate] = useState<TemplateId>("capcut-bold");
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>("snap");
   const [transition, setTransition] = useState<TransitionId>("fade");
+  const [effect, setEffect] = useState<EffectId>("none");
   const [bgmFile, setBgmFile] = useState<File | null>(null);
   const [bgmPreview, setBgmPreview] = useState("");
   const bgmVolume = 0.15;
@@ -435,14 +460,14 @@ export function ShortsGenerator() {
                 >
                   <div className={`w-full h-1.5 rounded bg-gradient-to-r ${t.color} mb-2`} />
                   <div className="text-xs font-bold text-white truncate">{t.name}</div>
-                  <div className="text-[10px] text-gray-500 truncate">{t.desc}</div>
+                  <div className="text-[12px] text-gray-500 truncate">{t.desc}</div>
                 </button>
               ))}
             </div>
           </section>
 
-          {/* 2. [Subtitle effects] | [Transition effects] - side by side */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* 2. [Subtitle effects] | [Transition effects] | [Effects] */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Subtitle effects */}
             <section>
               <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
@@ -453,7 +478,7 @@ export function ShortsGenerator() {
                   <button
                     key={s.id}
                     onClick={() => setSubtitleStyle(s.id)}
-                    className={`py-1.5 rounded-lg border text-[11px] transition-all ${
+                    className={`py-1.5 rounded-lg border text-[13px] transition-all ${
                       subtitleStyle === s.id
                         ? "border-indigo-500 bg-indigo-500/10 text-indigo-300 font-bold"
                         : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
@@ -475,13 +500,35 @@ export function ShortsGenerator() {
                   <button
                     key={t.id}
                     onClick={() => setTransition(t.id)}
-                    className={`py-1.5 rounded-lg border text-[11px] transition-all ${
+                    className={`py-1.5 rounded-lg border text-[13px] transition-all ${
                       transition === t.id
                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-300 font-bold"
                         : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
                     }`}
                   >
                     {t.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Visual effects */}
+            <section>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                영상 효과 ({EFFECTS.length}개)
+              </h2>
+              <div className="grid grid-cols-5 gap-1.5">
+                {EFFECTS.map((e) => (
+                  <button
+                    key={e.id}
+                    onClick={() => setEffect(e.id)}
+                    className={`py-1.5 rounded-lg border text-[13px] transition-all ${
+                      effect === e.id
+                        ? "border-amber-500 bg-amber-500/10 text-amber-300 font-bold"
+                        : "border-gray-700/50 bg-gray-800/30 text-gray-500 hover:border-gray-600"
+                    }`}
+                  >
+                    {e.name}
                   </button>
                 ))}
               </div>
@@ -710,6 +757,7 @@ export function ShortsGenerator() {
               template={template}
               subtitleStyle={subtitleStyle}
               transition={transition}
+              effect={effect}
             />
           </div>
           <p className="text-xs text-gray-600 mt-2 text-center">1080 x 1920 (9:16) &bull; 30fps &bull; {totalDuration}초</p>

@@ -28,11 +28,19 @@ export type TransitionId =
   | "clock-wipe" | "iris" | "cube-right" | "cube-left"
   | "dissolve" | "zoom-in" | "zoom-out";
 
+export type EffectId =
+  | "none" | "blur" | "dreamy" | "grayscale" | "sepia"
+  | "flash-key" | "zoom-blur" | "y2k" | "pink-alert" | "rgb-glitch"
+  | "chromatic-aberration" | "vignette" | "scanlines" | "film-grain"
+  | "cross-split" | "nine-split" | "mirror" | "shake" | "invert-flash"
+  | "pulse-glitch" | "light-leak";
+
 export type ShortsProps = {
   slides: Slide[];
   template: TemplateId;
   subtitleStyle: SubtitleStyle;
   transition?: TransitionId;
+  effect?: EffectId;
   bgColor: string;
   bgmUrl: string;
   bgmVolume: number;
