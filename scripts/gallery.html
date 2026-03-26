@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shorts Generator - Effect Gallery</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 2rem;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 2.5rem;
+    font-size: 0.95rem;
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #333;
+  }
+  h2 .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    background: #333;
+    color: #aaa;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+    font-weight: normal;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: #161616;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #222;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+  }
+  .card img {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    display: block;
+    background: #111;
+  }
+  .card .label {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: center;
+    color: #ccc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 600px) {
+    body { padding: 1rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Shorts Generator Effect Gallery</h1>
+<p class="subtitle">Each screenshot captured at frame 15 (0.5s) with Remotion renderStill</p>
+
+<h2>Templates <span class="badge">23</span></h2>
+<div class="grid" id="templates"></div>
+
+<h2>Video Effects <span class="badge">20</span></h2>
+<div class="grid" id="effects"></div>
+
+<h2>Subtitle Effects <span class="badge">20</span></h2>
+<div class="grid" id="subtitles"></div>
+
+<script>
+const TEMPLATES = [
+  "capcut-bold","canva-clean","news-flash","cinematic",
+  "full-text","filmstrip","polaroid","retro-vhs",
+  "magazine","gradient-wave","minimal-dark","quote",
+  "spotlight","vintage","neon-city","paper",
+  "comic","minimal-white","typewriter","bokeh",
+  "starwars-crawl","cube-3d","particle-text"
+];
+const EFFECTS = [
+  "blur","dreamy","grayscale","sepia",
+  "flash-key","zoom-blur","y2k","pink-alert","rgb-glitch",
+  "chromatic-aberration","vignette","scanlines","film-grain",
+  "cross-split","nine-split","mirror","shake","invert-flash",
+  "pulse-glitch","light-leak"
+];
+const SUBTITLES = [
+  "snap","typing","bounce","highlight","fade",
+  "glow","neon","shake","pop","slide-left",
+  "slide-right","slide-up","wave","blur-in",
+  "color-shift","outline-pulse","rotate-in",
+  "glitch","karaoke","split"
+];
+
+function renderCards(containerId, prefix, items) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(name =>
+    `<div class="card">
+      <img src="../out/gallery/${prefix}-${name}.png" alt="${name}" loading="lazy" />
+      <div class="label">${name}</div>
+    </div>`
+  ).join("");
+}
+
+renderCards("templates", "template", TEMPLATES);
+renderCards("effects", "effect", EFFECTS);
+renderCards("subtitles", "subtitle", SUBTITLES);
+</script>
+</body>
+</html>
