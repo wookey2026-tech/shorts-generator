@@ -1,5 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
 export const SlideMagazine: React.FC<{
   imageUrl: string;
@@ -13,14 +15,13 @@ export const SlideMagazine: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text }) => {
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
   const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.04], { extrapolateRight: "clamp" });
   const enterSpring = spring({ frame: frame - 3, fps, config: { damping: 200 }, durationInFrames: 12 });
   const contentOpacity = interpolate(enterSpring, [0, 1], [0, 1]);
-  const titleY = interpolate(enterSpring, [0, 1], [40, 0]);
 
   // Barcode stripes (decorative CSS)
   const barcodeStripes = Array.from({ length: 20 }).map((_, i) => ({
@@ -80,17 +81,7 @@ export const SlideMagazine: React.FC<{
           EXCLUSIVE
         </div>
 
-        {/* Main headline */}
-        <div style={{
-          fontSize: 66, fontWeight: 900, fontFamily: "'Black Han Sans', sans-serif",
-          color: "#fff", lineHeight: 1.15,
-          wordBreak: "keep-all" as const,
-          textShadow: "0 2px 20px rgba(0,0,0,0.8)",
-          opacity: contentOpacity,
-          transform: `translateY(${titleY}px)`,
-        }}>
-          {text}
-        </div>
+        {/* Main headline - now handled by SubtitleRenderer */}
 
         {/* Sub-line */}
         <div style={{
@@ -121,6 +112,20 @@ export const SlideMagazine: React.FC<{
           </div>
         </div>
       </div>
+
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={subtitleFontSize ?? 66}
+        color={subtitleColor ?? "#fff"}
+        position={subtitlePosition ?? "bottom"}
+        fontFamily="'Black Han Sans', sans-serif"
+        strokeWidth={16}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

@@ -1,5 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
 export const SlideNewsFlash: React.FC<{
   imageUrl: string;
@@ -12,7 +14,7 @@ export const SlideNewsFlash: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, slideIndex = 0 }) => {
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 

@@ -1,5 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
 export const SlideFilmstrip: React.FC<{
   imageUrl: string;
@@ -13,7 +15,7 @@ export const SlideFilmstrip: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, slideIndex = 0 }) => {
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
@@ -28,12 +30,6 @@ export const SlideFilmstrip: React.FC<{
 
   // Subtle zoom on fullscreen image
   const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.06], {
-    extrapolateRight: "clamp",
-  });
-
-  // Text fade-in
-  const textOpacity = interpolate(frame, [8, 22], [0, 1], {
-    extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
@@ -185,33 +181,19 @@ export const SlideFilmstrip: React.FC<{
         </svg>
       </div>
 
-      {/* Subtitle — bottom, strong textShadow */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 100,
-          left: stripWidth + 20,
-          right: stripWidth + 20,
-          zIndex: 5,
-          opacity: textOpacity,
-        }}
-      >
-        <div
-          style={{
-            fontSize: 60,
-            fontWeight: 900,
-            fontFamily: "'Black Han Sans', sans-serif",
-            color: "#fff",
-            textAlign: "center" as const,
-            lineHeight: 1.3,
-            wordBreak: "keep-all" as const,
-            textShadow:
-              "0 2px 8px rgba(0,0,0,0.95), 0 4px 20px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.5)",
-          }}
-        >
-          {text}
-        </div>
-      </div>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={subtitleFontSize ?? 60}
+        color={subtitleColor ?? "#fff"}
+        position={subtitlePosition ?? "bottom"}
+        fontFamily="'Black Han Sans', sans-serif"
+        strokeWidth={16}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
 
       {/* Film grain — finer cross-hatch */}
       <AbsoluteFill

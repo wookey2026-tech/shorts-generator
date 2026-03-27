@@ -1,5 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
 const NEON_COLORS = ["#00f5ff", "#ff00ff", "#39ff14", "#ff8c00", "#b829dd"];
 
@@ -15,7 +17,7 @@ export const SlideGradientWave: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, slideIndex = 0 }) => {
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
@@ -38,12 +40,6 @@ export const SlideGradientWave: React.FC<{
     [0.6, 1, 0.6],
     { extrapolateRight: "clamp" },
   );
-
-  // Text fade-in (after frame settles)
-  const textOpacity = interpolate(frame, [12, 24], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
 
   const inset = 32;
 
@@ -92,37 +88,19 @@ export const SlideGradientWave: React.FC<{
         }}
       />
 
-      {/* Subtitle at bottom with neon glow */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 140,
-          left: 48,
-          right: 48,
-          opacity: textOpacity,
-          zIndex: 3,
-        }}
-      >
-        <div
-          style={{
-            fontSize: 64,
-            fontWeight: 900,
-            fontFamily: "'Black Han Sans', sans-serif",
-            color: "#fff",
-            textAlign: "center" as const,
-            lineHeight: 1.3,
-            wordBreak: "keep-all" as const,
-            textShadow: [
-              `0 0 8px ${neonColor}`,
-              `0 0 20px ${neonColor}aa`,
-              `0 0 40px ${neonColor}55`,
-              `0 2px 6px rgba(0,0,0,0.7)`,
-            ].join(", "),
-          }}
-        >
-          {text}
-        </div>
-      </div>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={subtitleFontSize ?? 64}
+        color={subtitleColor ?? "#fff"}
+        position={subtitlePosition ?? "bottom"}
+        fontFamily="'Black Han Sans', sans-serif"
+        strokeWidth={16}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

@@ -1,5 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
 export const SlideCinematic: React.FC<{
   imageUrl: string;
@@ -13,7 +15,7 @@ export const SlideCinematic: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text }) => {
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames, width } = useVideoConfig();
 
@@ -23,9 +25,6 @@ export const SlideCinematic: React.FC<{
   // Letterbox slide-in: 0px → 80px with spring
   const letterboxSpring = spring({ frame, fps, config: { damping: 80, stiffness: 100, mass: 0.8 }, durationInFrames: 25 });
   const letterboxH = interpolate(letterboxSpring, [0, 1], [0, 80]);
-
-  // Subtitle fade-in
-  const textOpacity = interpolate(frame, [10, 25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   // Lens flare: horizontal light streak moving left → right across the frame
   const flareX = interpolate(frame, [5, durationInFrames * 0.7], [-400, width + 400], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -63,28 +62,19 @@ export const SlideCinematic: React.FC<{
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: letterboxH, backgroundColor: "#000" }} />
 
-      {/* Subtitle - just above bottom letterbox, textShadow for readability */}
-      <div style={{
-        position: "absolute",
-        top: "50%",
-        transform: "translateY(-50%)",
-        left: 80,
-        right: 80,
-        opacity: textOpacity,
-      }}>
-        <div style={{
-          fontSize: 72,
-          fontWeight: 900,
-          fontFamily: "'Black Han Sans', sans-serif",
-          color: "#fff",
-          textAlign: "center" as const,
-          lineHeight: 1.3,
-          wordBreak: "keep-all" as const,
-          textShadow: "0 2px 8px rgba(0,0,0,0.9), 0 4px 24px rgba(0,0,0,0.7), 0 0 40px rgba(0,0,0,0.5)",
-        }}>
-          {text}
-        </div>
-      </div>
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={subtitleFontSize ?? 72}
+        color={subtitleColor ?? "#fff"}
+        position={subtitlePosition ?? "center"}
+        fontFamily="'Black Han Sans', sans-serif"
+        strokeWidth={16}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

@@ -1,5 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
+import type { SubtitleStyle } from "../types";
 
 export const SlideQuote: React.FC<{
   imageUrl: string;
@@ -12,7 +14,7 @@ export const SlideQuote: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text }) => {
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
@@ -62,6 +64,7 @@ export const SlideQuote: React.FC<{
           <div style={{ width: lineWidth, height: 2, backgroundColor: "rgba(255,255,255,0.5)", marginTop: 40 }} />
         </div>
       </AbsoluteFill>
+      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Black Han Sans', sans-serif" strokeWidth={16} />
     </AbsoluteFill>
   );
 };
