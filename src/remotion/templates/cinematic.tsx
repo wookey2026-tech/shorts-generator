@@ -68,7 +68,7 @@ export const SlideCinematic: React.FC<{
         fontSize={subtitleFontSize ?? 72}
         color={subtitleColor ?? "#fff"}
         position={subtitlePosition ?? "center"}
-        fontFamily="'Black Han Sans', sans-serif"
+        fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
         strokeWidth={16}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

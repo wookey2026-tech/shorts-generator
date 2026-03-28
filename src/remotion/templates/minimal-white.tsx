@@ -55,7 +55,7 @@ export const SlideMinimalWhite: React.FC<{
         fontSize={72}
         color="#1a1a2e"
         position="center"
-        fontFamily="'Black Han Sans', sans-serif"
+        fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
         strokeWidth={0}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

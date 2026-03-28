@@ -81,7 +81,7 @@ export const SlideNewsFlash: React.FC<{
           <div style={{
             fontSize: 56,
             fontWeight: 900,
-            fontFamily: "'Black Han Sans', sans-serif",
+            fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
             color: "#fff",
             lineHeight: 1.3,
             wordBreak: "keep-all" as const,

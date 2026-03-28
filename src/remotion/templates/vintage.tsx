@@ -67,7 +67,7 @@ export const SlideVintage: React.FC<{
         fontSize={72}
         color="#f5e6d0"
         position="bottom"
-        fontFamily="'Black Han Sans', sans-serif"
+        fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
         strokeWidth={16}
         strokeColor="rgba(30,20,5,0.8)"
         slideIndex={slideIndex}

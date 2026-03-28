@@ -51,7 +51,7 @@ export const SlideQuote: React.FC<{
           <div style={{
             fontSize: 58,
             fontWeight: 900,
-            fontFamily: "'Black Han Sans', sans-serif",
+            fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
             color: "#fff",
             textAlign: "center" as const,
             lineHeight: 1.4,
@@ -64,7 +64,7 @@ export const SlideQuote: React.FC<{
           <div style={{ width: lineWidth, height: 2, backgroundColor: "rgba(255,255,255,0.5)", marginTop: 40 }} />
         </div>
       </AbsoluteFill>
-      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Black Han Sans', sans-serif" strokeWidth={16} />
+      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Pretendard Variable', 'Pretendard', sans-serif" strokeWidth={16} />
     </AbsoluteFill>
   );
 };

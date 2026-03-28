@@ -100,7 +100,7 @@ export const SlideTypewriter: React.FC<{
               <div style={{ fontSize: 20, fontWeight: 600, color: "#888", fontFamily: sfFont, marginBottom: 6 }}>Shorts</div>
               <div style={{
                 fontSize: 48, fontWeight: 900, color: "#000",
-                fontFamily: "'Black Han Sans', sans-serif",
+                fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
                 lineHeight: 1.3, wordBreak: "keep-all" as const,
               }}>
                 {text}
@@ -128,7 +128,7 @@ export const SlideTypewriter: React.FC<{
       <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 30 }}>
         <div style={{ width: 140, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.5)" }} />
       </div>
-      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Black Han Sans', sans-serif" strokeWidth={16} />
+      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Pretendard Variable', 'Pretendard', sans-serif" strokeWidth={16} />
     </AbsoluteFill>
   );
 };

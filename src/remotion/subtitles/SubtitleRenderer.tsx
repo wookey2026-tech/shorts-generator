@@ -62,7 +62,7 @@ export const SubtitleRenderer: React.FC<Props> = ({
   const txt: React.CSSProperties = {
     fontSize,
     fontWeight: 900,
-    fontFamily: fontFamily || "'Noto Sans KR', 'Inter', sans-serif",
+    fontFamily: fontFamily || "'Pretendard Variable', 'Pretendard', sans-serif",
     textAlign: "center" as const,
     lineHeight: 1.25,
     color,

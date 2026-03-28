@@ -89,7 +89,7 @@ export const SlideCube3D: React.FC<{
         textAlign: "center" as const, opacity: textOpacity,
       }}>
         <div style={{
-          fontSize: 56, fontWeight: 900, fontFamily: "'Black Han Sans', sans-serif",
+          fontSize: 56, fontWeight: 900, fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
           color: "#fff", lineHeight: 1.3, wordBreak: "keep-all" as const,
           textShadow: "0 2px 20px rgba(99,102,241,0.6), 0 4px 40px rgba(0,0,0,0.8)",
         }}>{text}</div>

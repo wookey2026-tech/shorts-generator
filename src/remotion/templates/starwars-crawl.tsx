@@ -87,7 +87,7 @@ export const SlideStarwarsCrawl: React.FC<{
           opacity: textOpacity,
         }}>
           <div style={{
-            fontSize: 64, fontWeight: 900, fontFamily: "'Black Han Sans', sans-serif",
+            fontSize: 64, fontWeight: 900, fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
             color: "#ffd700", textAlign: "center" as const, lineHeight: 1.6,
             wordBreak: "keep-all" as const,
             textShadow: "0 0 20px rgba(255,215,0,0.4)",

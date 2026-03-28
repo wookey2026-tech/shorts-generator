@@ -36,7 +36,7 @@ export const SlideCanvaClean: React.FC<{
           <div style={{
             fontSize: 52,
             fontWeight: 900,
-            fontFamily: "'Black Han Sans', sans-serif",
+            fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
             color: "#1a1a2e",
             textAlign: "center",
             lineHeight: 1.3,

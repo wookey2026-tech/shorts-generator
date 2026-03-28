@@ -86,7 +86,7 @@ export const SlideParticleText: React.FC<{
         textAlign: "center" as const, opacity: textOpacity,
       }}>
         <div style={{
-          fontSize: 56, fontWeight: 900, fontFamily: "'Black Han Sans', sans-serif",
+          fontSize: 56, fontWeight: 900, fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
           color: "#fff", lineHeight: 1.3, wordBreak: "keep-all" as const,
           textShadow: "0 0 15px rgba(255,107,107,0.5), 0 0 30px rgba(72,219,251,0.3)",
         }}>

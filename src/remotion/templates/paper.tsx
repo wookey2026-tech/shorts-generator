@@ -89,7 +89,7 @@ export const SlidePaper: React.FC<{
             backgroundColor: "#fae100",
             borderRadius: `${bubbleRadius}px 0px ${bubbleRadius}px ${bubbleRadius}px`,
             padding: "22px 30px", maxWidth: "75%",
-            fontSize: 48, fontFamily: "'Black Han Sans', sans-serif", fontWeight: 900,
+            fontSize: 48, fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif", fontWeight: 900,
             color: "#1a1a1a", lineHeight: 1.35,
             wordBreak: "keep-all" as const,
           }}>
@@ -124,7 +124,7 @@ export const SlidePaper: React.FC<{
           }}>↑</div>
         </div>
       </div>
-      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Black Han Sans', sans-serif" strokeWidth={16} />
+      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Pretendard Variable', 'Pretendard', sans-serif" strokeWidth={16} />
     </AbsoluteFill>
   );
 };

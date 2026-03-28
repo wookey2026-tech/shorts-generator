@@ -53,7 +53,7 @@ export const SlideFullText: React.FC<{
           fontSize={72}
           color="#fff"
           position="center"
-          fontFamily="'Black Han Sans', sans-serif"
+          fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
           strokeWidth={8}
           slideIndex={slideIndex}
           delaySec={subtitleDelay}

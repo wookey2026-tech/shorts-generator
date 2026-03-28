@@ -119,7 +119,7 @@ export const SlideMagazine: React.FC<{
         fontSize={subtitleFontSize ?? 66}
         color={subtitleColor ?? "#fff"}
         position={subtitlePosition ?? "bottom"}
-        fontFamily="'Black Han Sans', sans-serif"
+        fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
         strokeWidth={16}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}

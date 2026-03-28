@@ -65,7 +65,7 @@ export const SlidePolaroid: React.FC<{
               fontSize={42}
               color="#333"
               position="center"
-              fontFamily="'Black Han Sans', sans-serif"
+              fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
               strokeWidth={0}
               delaySec={subtitleDelay}
               rotation={subtitleRotation}
