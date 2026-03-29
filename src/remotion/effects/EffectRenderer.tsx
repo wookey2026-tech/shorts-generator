@@ -98,17 +98,6 @@ export const EffectRenderer: React.FC<Props> = ({ effectId, children }) => {
       );
     }
 
-    case "y2k": {
-      const hue = interpolate(t, [0, 1], [0, 360]);
-      return (
-        <AbsoluteFill
-          style={{ filter: `saturate(2) hue-rotate(${hue}deg)` }}
-        >
-          {children}
-        </AbsoluteFill>
-      );
-    }
-
     case "pink-alert": {
       const pulse = Math.sin(t * Math.PI * 6) * 0.5 + 0.5;
       const hueVal = interpolate(pulse, [0, 1], [300, 340]);
