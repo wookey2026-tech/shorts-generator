@@ -32,7 +32,7 @@ const EFFECTS: { id: string; label: string }[] = [
 ];
 
 const TEST_IMAGES = [1, 2, 3, 4, 5].map(
-  (n) => `http://localhost:3000/test-images/${n}.jpg`,
+  (n) => `/public/test-images/${n}.jpg`,
 );
 
 function makeSlides(label: string) {
@@ -60,6 +60,7 @@ async function main() {
   console.log("Bundling Remotion project...");
   const bundled = await bundle({
     entryPoint: ENTRY,
+    publicDir: path.join(ROOT, "public"),
     webpackOverride: (c) => {
       c.resolve = c.resolve || {};
       c.resolve.alias = {
@@ -97,6 +98,7 @@ async function main() {
       codec: "h264",
       outputLocation: outputPath,
       inputProps: props,
+      concurrency: 2,
     });
 
     console.log(`     -> ${outputPath}`);

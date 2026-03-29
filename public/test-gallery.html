@@ -70,7 +70,7 @@
       overflow: hidden;
       border: 1px solid #222;
     }
-    .card img {
+    .card video {
       width: 100%;
       aspect-ratio: 9 / 16;
       object-fit: cover;
@@ -99,10 +99,10 @@
 <h1>Shorts Generator - Test Gallery</h1>
 
 <div class="tabs">
-  <div class="tab active" data-tab="templates">Templates <span class="badge">23</span></div>
-  <div class="tab" data-tab="effects">Effects <span class="badge">20</span></div>
-  <div class="tab" data-tab="subtitles">Subtitles <span class="badge">20</span></div>
-  <div class="tab" data-tab="transitions">Transitions <span class="badge">20</span></div>
+  <div class="tab active" data-tab="templates">템플릿 <span class="badge">20</span></div>
+  <div class="tab" data-tab="effects">영상효과 <span class="badge">20</span></div>
+  <div class="tab" data-tab="subtitles">자막효과 <span class="badge">20</span></div>
+  <div class="tab" data-tab="transitions">전환효과 <span class="badge">20</span></div>
 </div>
 
 <div class="tab-content active" id="templates">
@@ -125,7 +125,6 @@ const TEMPLATES = [
   "magazine", "gradient-wave", "minimal-dark", "quote",
   "spotlight", "vintage", "neon-city", "paper",
   "comic", "minimal-white", "typewriter", "bokeh",
-  "starwars-crawl", "cube-3d", "particle-text",
 ];
 
 const EFFECTS = [
@@ -200,28 +199,28 @@ const TRANSITIONS = [
 // Render grids
 document.getElementById("templates-grid").innerHTML = TEMPLATES.map(t =>
   `<div class="card">
-    <img src="./gallery/template-${t}.png" alt="${t}" loading="lazy" />
+    <video src="./videos/template-${t}.mp4" controls loop muted></video>
     <div class="label">${t}</div>
   </div>`
 ).join("");
 
 document.getElementById("effects-grid").innerHTML = EFFECTS.map(({ id, ko }) =>
   `<div class="card">
-    <img src="./gallery/effect-${id}.png" alt="${id}" loading="lazy" />
+    <video src="./videos/effect-${id}.mp4" controls loop muted></video>
     <div class="label">${id}<span class="ko">${ko}</span></div>
   </div>`
 ).join("");
 
 document.getElementById("subtitles-grid").innerHTML = SUBTITLES.map(({ id, ko }) =>
   `<div class="card">
-    <img src="./gallery/subtitle-${id}.png" alt="${id}" loading="lazy" />
+    <video src="./videos/subtitle-${id}.mp4" controls loop muted></video>
     <div class="label">${id}<span class="ko">${ko}</span></div>
   </div>`
 ).join("");
 
 document.getElementById("transitions-grid").innerHTML = TRANSITIONS.map(({ id, ko }) =>
   `<div class="card">
-    <img src="./gallery/transition-${id}.png" alt="${id}" loading="lazy" />
+    <video src="./videos/transition-${id}.mp4" controls loop muted></video>
     <div class="label">${id}<span class="ko">${ko}</span></div>
   </div>`
 ).join("");

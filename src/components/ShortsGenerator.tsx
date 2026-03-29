@@ -111,13 +111,13 @@ const EFFECTS: { id: EffectId; name: string }[] = [
 ];
 
 const VOICES: { id: string; label: string }[] = [
-  { id: "ko-KR-Neural2-A", label: "여성1 (밝은)" },
-  { id: "ko-KR-Neural2-B", label: "여성2 (차분)" },
-  { id: "ko-KR-Neural2-C", label: "남성1" },
-  { id: "ko-KR-Wavenet-A", label: "여성3 (밝은 HQ)" },
-  { id: "ko-KR-Wavenet-B", label: "여성4 (차분 HQ)" },
-  { id: "ko-KR-Wavenet-C", label: "남성2 (깊은 HQ)" },
-  { id: "ko-KR-Wavenet-D", label: "남성3 (젊은 HQ)" },
+  { id: "ko-KR-Wavenet-A", label: "여성 · 밝은 톤" },
+  { id: "ko-KR-Neural2-A", label: "여성 · 또렷한 톤" },
+  { id: "ko-KR-Wavenet-B", label: "여성 · 차분한 톤" },
+  { id: "ko-KR-Neural2-B", label: "여성 · 부드러운 톤" },
+  { id: "ko-KR-Wavenet-C", label: "남성 · 깊은 톤" },
+  { id: "ko-KR-Wavenet-D", label: "남성 · 젊은 톤" },
+  { id: "ko-KR-Neural2-C", label: "남성 · 차분한 톤" },
 ];
 
 const CAMERA_KEYWORDS = ["줌인", "줌아웃", "클로즈업", "와이드", "팬 왼쪽", "팬 오른쪽", "틸트 업", "틸트 다운", "시네마틱", "패럴랙스", "회전", "정적", "슬로우줌인", "슬로우줌아웃", "드리프트 좌", "드리프트 우", "바운스", "쉐이크", "플래시", "돌리", "브리딩", "스웨이", "close-up", "wide", "pan left", "pan right", "tilt up", "tilt down", "cinematic", "parallax", "rotate", "static", "slow zoom in", "slow zoom out", "drift left", "drift right", "bounce", "shake", "flash", "dolly", "breathe", "sway"];
@@ -250,11 +250,22 @@ export function ShortsGenerator() {
 
   const handleTtsFileChange = useCallback((file: File | null) => {
     if (!file) return;
-    if (ttsPreview) URL.revokeObjectURL(ttsPreview);
-    const url = URL.createObjectURL(file);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      setSlides((prev) => {
+        const next = [...prev];
+        for (let i = 0; i < next.length; i++) {
+          next[i] = { ...next[i], subtitle: lines[i]?.trim() || "" };
+        }
+        return next;
+      });
+    };
+    reader.readAsText(file);
     setTtsFile(file);
-    setTtsPreview(url);
-  }, [ttsPreview]);
+    setTtsPreview(file.name);
+  }, []);
 
   const generateTts = useCallback(async () => {
     setTtsLoading(true);
@@ -272,7 +283,11 @@ export function ShortsGenerator() {
         });
         if (!res.ok) throw new Error(`TTS 생성 실패 (슬라이드 ${i + 1})`);
         const blob = await res.blob();
-        updated[i] = { ...updated[i], ttsUrl: URL.createObjectURL(blob) };
+        const objectUrl = URL.createObjectURL(blob);
+        const audio = new Audio(objectUrl);
+        await new Promise<void>((resolve) => { audio.onloadedmetadata = () => resolve(); });
+        const dur = audio.duration;
+        updated[i] = { ...updated[i], ttsUrl: objectUrl, durationSec: Math.ceil(dur + 0.5) };
       }
       setSlides(updated);
     } catch (err: unknown) {
@@ -552,7 +567,7 @@ export function ShortsGenerator() {
                 }}
                 className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900 text-xs text-gray-400 hover:border-gray-600 transition-all"
               >
-                {bgmFile ? bgmFile.name.slice(0, 25) : "파일 선택"}
+                {bgmFile ? bgmFile.name.slice(0, 25) : ".mp3 파일 선택"}
               </button>
               {bgmFile && (
                 <button
@@ -567,9 +582,24 @@ export function ShortsGenerator() {
                 </button>
               )}
             </div>
-            {/* TTS row */}
+            {/* TTS row - 파일선택 먼저, 성우 우측 */}
             <div className="flex items-center gap-3 bg-gray-800/30 border border-gray-700/50 rounded-lg px-3 py-2">
               <span className="text-xs font-semibold text-gray-400 w-16 flex-shrink-0">음성자막</span>
+              <button
+                onClick={() => {
+                  const input = document.createElement("input");
+                  input.type = "file";
+                  input.accept = ".txt";
+                  input.onchange = (e) => {
+                    const file = (e.target as HTMLInputElement).files?.[0];
+                    handleTtsFileChange(file || null);
+                  };
+                  input.click();
+                }}
+                className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900 text-xs text-gray-400 hover:border-gray-600 transition-all"
+              >
+                {ttsFile ? ttsFile.name.slice(0, 20) : "자막 파일(.txt)"}
+              </button>
               <select
                 value={voiceName}
                 onChange={(e) => setVoiceName(e.target.value)}
@@ -581,19 +611,23 @@ export function ShortsGenerator() {
                 ))}
               </select>
               <button
-                onClick={() => {
-                  const input = document.createElement("input");
-                  input.type = "file";
-                  input.accept = "audio/*";
-                  input.onchange = (e) => {
-                    const file = (e.target as HTMLInputElement).files?.[0];
-                    handleTtsFileChange(file || null);
-                  };
-                  input.click();
-                }}
-                className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900 text-xs text-gray-400 hover:border-gray-600 transition-all"
+                onClick={generateTts}
+                disabled={ttsLoading || !slides.some((s) => s.subtitle.trim())}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                  ttsLoading || !slides.some((s) => s.subtitle.trim())
+                    ? "border-gray-700 bg-gray-800 text-gray-600 cursor-not-allowed"
+                    : "border-indigo-500 bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30"
+                }`}
               >
-                {ttsFile ? ttsFile.name.slice(0, 20) : "파일 선택"}
+                {ttsLoading ? (
+                  <span className="flex items-center gap-1">
+                    <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    생성중...
+                  </span>
+                ) : "음성 생성"}
               </button>
               {ttsFile && (
                 <button

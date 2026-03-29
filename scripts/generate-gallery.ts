@@ -48,10 +48,20 @@ const baseProps = {
   bgmVolume: 0,
 };
 
+// 20 transitions
+const TRANSITIONS = [
+  "fade", "slide-right", "slide-left", "slide-up", "slide-down",
+  "wipe-right", "wipe-left", "wipe-up", "wipe-down",
+  "flip-right", "flip-left", "flip-up", "flip-down",
+  "clock-wipe", "iris", "cube-right", "cube-left",
+  "dissolve", "zoom-in", "zoom-out",
+];
+
 type Task = {
   name: string;
   props: Record<string, unknown>;
   output: string;
+  frame: number;
 };
 
 async function main() {
@@ -78,6 +88,7 @@ async function main() {
       name: `template-${t}`,
       props: { ...baseProps, template: t },
       output: path.join(OUT_DIR, `template-${t}.png`),
+      frame: 15,
     });
   }
 
@@ -87,15 +98,38 @@ async function main() {
       name: `effect-${e}`,
       props: { ...baseProps, effect: e },
       output: path.join(OUT_DIR, `effect-${e}.png`),
+      frame: 15,
     });
   }
 
-  // 3) Subtitle styles × default template(capcut-bold)
+  // 3) Subtitle styles × capcut-bold, frame 10
   for (const s of SUBTITLES) {
     tasks.push({
       name: `subtitle-${s}`,
-      props: { ...baseProps, subtitleStyle: s },
+      props: {
+        ...baseProps,
+        subtitleStyle: s,
+        slides: [{ imageUrl: "", text: "자막효과 테스트", prompt: "", durationSec: 3 }],
+      },
       output: path.join(OUT_DIR, `subtitle-${s}.png`),
+      frame: 10,
+    });
+  }
+
+  // 4) Transitions × capcut-bold 2 slides, frame 82 (midpoint of transition at ~75-90)
+  for (const tr of TRANSITIONS) {
+    tasks.push({
+      name: `transition-${tr}`,
+      props: {
+        ...baseProps,
+        transition: tr,
+        slides: [
+          { imageUrl: "", text: "슬라이드 1", prompt: "", durationSec: 3 },
+          { imageUrl: "", text: "슬라이드 2", prompt: "", durationSec: 3 },
+        ],
+      },
+      output: path.join(OUT_DIR, `transition-${tr}.png`),
+      frame: 75,
     });
   }
 
@@ -116,7 +150,7 @@ async function main() {
       composition,
       serveUrl: bundled,
       output: task.output,
-      frame: 15,
+      frame: task.frame,
       inputProps: task.props,
     });
   }

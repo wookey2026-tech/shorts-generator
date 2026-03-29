@@ -96,6 +96,9 @@
 <h2>Subtitle Effects <span class="badge">20</span></h2>
 <div class="grid" id="subtitles"></div>
 
+<h2>Transitions <span class="badge">20</span></h2>
+<div class="grid" id="transitions"></div>
+
 <script>
 const TEMPLATES = [
   "capcut-bold","canva-clean","news-flash","cinematic",
@@ -120,6 +123,14 @@ const SUBTITLES = [
   "glitch","karaoke","split"
 ];
 
+const TRANSITIONS = [
+  "fade","slide-right","slide-left","slide-up","slide-down",
+  "wipe-right","wipe-left","wipe-up","wipe-down",
+  "flip-right","flip-left","flip-up","flip-down",
+  "clock-wipe","iris","cube-right","cube-left",
+  "dissolve","zoom-in","zoom-out"
+];
+
 function renderCards(containerId, prefix, items) {
   const el = document.getElementById(containerId);
   el.innerHTML = items.map(name =>
@@ -133,6 +144,7 @@ function renderCards(containerId, prefix, items) {
 renderCards("templates", "template", TEMPLATES);
 renderCards("effects", "effect", EFFECTS);
 renderCards("subtitles", "subtitle", SUBTITLES);
+renderCards("transitions", "transition", TRANSITIONS);
 </script>
 </body>
 </html>

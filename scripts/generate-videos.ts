@@ -49,7 +49,7 @@ const CAPTIONS = [
 
 function makeSlides() {
   return Array.from({ length: 5 }, (_, i) => ({
-    imageUrl: `http://localhost:3000/test-images/${i + 1}.jpg`,
+    imageUrl: `/public/test-images/${i + 1}.jpg`,
     text: CAPTIONS[i],
     prompt: "",
     durationSec: 3,
@@ -62,6 +62,7 @@ async function main() {
   console.log("Bundling Remotion project...");
   const bundled = await bundle({
     entryPoint: ENTRY,
+    publicDir: path.join(ROOT, "public"),
     webpackOverride: (c) => {
       c.resolve = c.resolve || {};
       c.resolve.alias = {
@@ -106,6 +107,7 @@ async function main() {
       codec: "h264",
       outputLocation: outputPath,
       inputProps,
+      concurrency: 2,
       chromiumOptions: { gl: "angle" },
     });
   }
