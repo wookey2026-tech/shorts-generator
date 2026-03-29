@@ -16,6 +16,29 @@ const TEMPLATES = [
   "comic", "minimal-white", "typewriter", "bokeh",
 ];
 
+const TEMPLATE_LABELS: Record<string, string> = {
+  "capcut-bold": "캡컷볼드",
+  "canva-clean": "캔바클린",
+  "news-flash": "뉴스플래시",
+  "cinematic": "시네마틱",
+  "full-text": "풀텍스트",
+  "filmstrip": "필름스트립",
+  "polaroid": "폴라로이드",
+  "retro-vhs": "레트로VHS",
+  "magazine": "매거진",
+  "gradient-wave": "네온글로우",
+  "minimal-dark": "미니멀다크",
+  "quote": "명언",
+  "spotlight": "스포트라이트",
+  "vintage": "빈티지",
+  "neon-city": "네온시티",
+  "paper": "카톡",
+  "comic": "웹툰",
+  "minimal-white": "미니멀화이트",
+  "typewriter": "iOS알림",
+  "bokeh": "보케",
+};
+
 const CAPTIONS = [
   "오늘의 커피 꿀조합",
   "여행의 시작",
@@ -58,7 +81,8 @@ async function main() {
     const label = `[${String(i + 1).padStart(2)}/${TEMPLATES.length}]`;
     const outputPath = path.join(OUT_DIR, `template-${tpl}.mp4`);
 
-    console.log(`${label} ${tpl}`);
+    const displayName = TEMPLATE_LABELS[tpl] ?? tpl;
+    console.log(`${label} ${displayName} (${tpl})`);
 
     const inputProps = {
       slides,

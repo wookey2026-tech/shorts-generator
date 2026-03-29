@@ -1,7 +1,5 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import type { SubtitleStyle } from "../types";
 
 export const SlideComic: React.FC<{
   imageUrl: string;
@@ -15,8 +13,7 @@ export const SlideComic: React.FC<{
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
 }> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
+  imageUrl, text, subtitleFontSize,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -41,47 +38,42 @@ export const SlideComic: React.FC<{
         <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }} />
       )}
 
-      {/* Webtoon dialogue box at bottom */}
+      {/* Webtoon dialogue box - bottom 20% */}
       <div style={{
         position: "absolute",
-        bottom: 60,
-        left: 40,
-        right: 40,
-        transform: `translateY(${boxTranslateY}px)`,
-        opacity: boxOpacity,
-        backgroundColor: "#fff",
-        border: "4px solid #000",
-        borderRadius: 16,
-        padding: "32px 40px",
-        minHeight: 100,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: "20%",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        padding: "0 32px 24px",
+        transform: `translateY(${boxTranslateY}px)`,
+        opacity: boxOpacity,
       }}>
         <div style={{
-          fontSize: subtitleFontSize ?? 46,
-          fontFamily: "'Do Hyeon', sans-serif",
-          color: "#000",
-          textAlign: "center",
-          lineHeight: 1.4,
+          width: "100%",
+          backgroundColor: "#fff",
+          border: "4px solid #000",
+          borderRadius: 12,
+          padding: "24px 36px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         }}>
-          {text}
+          <div style={{
+            fontSize: subtitleFontSize ?? 46,
+            fontFamily: "'Do Hyeon', sans-serif",
+            color: "#000",
+            textAlign: "center",
+            lineHeight: 1.4,
+            fontWeight: 700,
+          }}>
+            {text}
+          </div>
         </div>
       </div>
-
-      <SubtitleRenderer
-        text={text}
-        style={subtitleStyle as SubtitleStyle}
-        fontSize={subtitleFontSize ?? 46}
-        color={subtitleColor ?? "#000"}
-        position={subtitlePosition ?? "bottom"}
-        fontFamily="'Do Hyeon', sans-serif"
-        strokeWidth={0}
-        slideIndex={slideIndex}
-        delaySec={subtitleDelay}
-        rotation={subtitleRotation}
-        pixelY={subtitlePixelY}
-      />
     </AbsoluteFill>
   );
 };

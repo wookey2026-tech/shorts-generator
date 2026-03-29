@@ -1,7 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
-import type { SubtitleStyle } from "../types";
+import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
 export const SlideMinimalWhite: React.FC<{
   imageUrl: string;
@@ -14,12 +12,9 @@ export const SlideMinimalWhite: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
-}) => {
+}> = ({ imageUrl, text }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames, width, height } = useVideoConfig();
+  const { durationInFrames, width, height } = useVideoConfig();
 
   // Image subtle zoom
   const imgScale = interpolate(frame, [0, durationInFrames], [1.0, 1.03], { extrapolateRight: "clamp" });
@@ -28,11 +23,13 @@ export const SlideMinimalWhite: React.FC<{
   // Profile bar fade in
   const profileOpacity = interpolate(frame, [0, 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  // Square image sizing — centered with padding
-  const padding = 48;
-  const squareSize = width - padding * 2;
+  // Text fade in
+  const textOpacity = interpolate(frame, [6, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
   const profileBarHeight = 72;
-  const topOffset = profileBarHeight + 24;
+  const sidePadding = 40;
+  const imageHeight = height * 0.6;
+  const iconRowHeight = 64;
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#ffffff", overflow: "hidden" }}>
@@ -45,80 +42,101 @@ export const SlideMinimalWhite: React.FC<{
         height: profileBarHeight,
         display: "flex",
         alignItems: "center",
-        paddingLeft: padding,
-        gap: 14,
+        justifyContent: "space-between",
+        paddingLeft: sidePadding,
+        paddingRight: sidePadding,
         opacity: profileOpacity,
       }}>
-        {/* Profile icon circle */}
-        <div style={{
-          width: 40,
-          height: 40,
-          borderRadius: "50%",
-          background: "linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          {/* Grey circle profile icon */}
           <div style={{
-            width: 36,
-            height: 36,
+            width: 40,
+            height: 40,
             borderRadius: "50%",
-            backgroundColor: "#fff",
-            border: "2px solid #fff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            backgroundColor: "#c7c7c7",
+          }} />
+          <span style={{
+            fontSize: 28,
+            fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
+            fontWeight: 600,
+            color: "#262626",
           }}>
-            <div style={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              backgroundColor: "#e0e0e0",
-            }} />
-          </div>
+            @shorts
+          </span>
         </div>
+        {/* ··· menu */}
         <span style={{
-          fontSize: 28,
-          fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
-          fontWeight: 600,
+          fontSize: 32,
+          fontWeight: 700,
           color: "#262626",
+          letterSpacing: 3,
+          lineHeight: 1,
         }}>
-          @shorts_creator
+          ···
         </span>
       </div>
 
-      {/* Square image area */}
+      {/* Full-width image */}
       {imageUrl ? (
         <div style={{
           position: "absolute",
-          top: topOffset,
-          left: padding,
-          width: squareSize,
-          height: squareSize,
+          top: profileBarHeight,
+          left: 0,
+          width,
+          height: imageHeight,
           overflow: "hidden",
-          borderRadius: 4,
         }}>
           <Img src={imageUrl} style={{
-            width: "100%", height: "100%", objectFit: "cover",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
             transform: `scale(${imgScale})`,
             opacity: imgOpacity,
           }} />
         </div>
       ) : null}
 
-      <SubtitleRenderer
-        text={text}
-        style={subtitleStyle as SubtitleStyle}
-        fontSize={subtitleFontSize ?? 60}
-        color={subtitleColor ?? "#262626"}
-        position={subtitlePosition ?? "bottom"}
-        fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
-        strokeWidth={0}
-        slideIndex={slideIndex}
-        delaySec={subtitleDelay}
-        rotation={subtitleRotation}
-        pixelY={subtitlePixelY}
-      />
+      {/* Action icons row: ♡ 💬 ↗ */}
+      <div style={{
+        position: "absolute",
+        top: profileBarHeight + imageHeight,
+        left: 0,
+        right: 0,
+        height: iconRowHeight,
+        display: "flex",
+        alignItems: "center",
+        paddingLeft: sidePadding,
+        gap: 28,
+        opacity: textOpacity,
+      }}>
+        <span style={{ fontSize: 36, color: "#262626" }}>♡</span>
+        <span style={{ fontSize: 34, color: "#262626" }}>💬</span>
+        <span style={{ fontSize: 34, color: "#262626" }}>↗</span>
+      </div>
+
+      {/* Subtitle text — left-aligned, direct render */}
+      <div style={{
+        position: "absolute",
+        top: profileBarHeight + imageHeight + iconRowHeight,
+        left: sidePadding,
+        right: sidePadding,
+        bottom: 0,
+        display: "flex",
+        alignItems: "flex-start",
+        opacity: textOpacity,
+      }}>
+        <span style={{
+          fontSize: 48,
+          fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
+          fontWeight: 500,
+          color: "#000000",
+          lineHeight: 1.4,
+          textAlign: "left",
+          wordBreak: "keep-all",
+        }}>
+          {text}
+        </span>
+      </div>
     </AbsoluteFill>
   );
 };
