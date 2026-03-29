@@ -34,7 +34,7 @@ export const SlideBokeh: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a14", overflow: "hidden" }}>
       {/* Blurred background image */}
-      <div style={{ position: "absolute", inset: -20, filter: "blur(8px) brightness(0.7)" }}>
+      <div style={{ position: "absolute", inset: -20, filter: "blur(3px) brightness(0.85)" }}>
         <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
 

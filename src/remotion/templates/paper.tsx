@@ -124,7 +124,6 @@ export const SlidePaper: React.FC<{
           }}>↑</div>
         </div>
       </div>
-      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Pretendard Variable', 'Pretendard', sans-serif" strokeWidth={16} />
     </AbsoluteFill>
   );
 };

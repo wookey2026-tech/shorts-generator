@@ -34,7 +34,7 @@ export const SlideSpotlight: React.FC<{
 
   const pos = SPOT_POSITIONS[slideIndex % SPOT_POSITIONS.length];
   // Spotlight radius grows on enter
-  const radius = interpolate(frame, [0, 20, durationInFrames], [5, 35, 40], {
+  const radius = interpolate(frame, [0, 20, durationInFrames], [5, 50, 55], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -53,7 +53,7 @@ export const SlideSpotlight: React.FC<{
 
       {/* Spotlight mask - dark everywhere except spotlight circle */}
       <AbsoluteFill style={{
-        background: `radial-gradient(circle at ${driftX}% ${driftY}%, transparent ${spotRadius}%, rgba(0,0,0,0.85) ${spotRadius + 15}%)`,
+        background: `radial-gradient(circle at ${driftX}% ${driftY}%, transparent ${spotRadius}%, rgba(0,0,0,0.85) ${spotRadius + 10}%)`,
       }} />
 
       {/* Subtle warm glow at spotlight edge */}

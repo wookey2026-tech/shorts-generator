@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
@@ -23,7 +23,7 @@ export const SlideFullText: React.FC<{
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
 }> = ({
-  text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex,
+  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex,
   subtitleDelay, subtitleRotation, subtitlePixelY,
 }) => {
   const frame = useCurrentFrame();
@@ -39,8 +39,14 @@ export const SlideFullText: React.FC<{
 
   return (
     <AbsoluteFill style={{ background: gradient, overflow: "hidden" }}>
+      {imageUrl && (
+        <Img src={imageUrl} style={{
+          position: "absolute", width: "100%", height: "100%",
+          objectFit: "cover", filter: "brightness(0.3)",
+        }} />
+      )}
       <AbsoluteFill style={{
-        background: "radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15) 0%, transparent 50%)",
+        background: imageUrl ? "none" : "radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15) 0%, transparent 50%)",
       }} />
 
       <AbsoluteFill style={{

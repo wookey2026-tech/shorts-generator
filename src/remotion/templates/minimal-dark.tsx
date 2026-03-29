@@ -51,7 +51,7 @@ export const SlideMinimalDark: React.FC<{
         color="#fff"
         position="bottom"
         fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
-        strokeWidth={0}
+        strokeWidth={8}
         slideIndex={slideIndex}
         delaySec={subtitleDelay}
         rotation={subtitleRotation}

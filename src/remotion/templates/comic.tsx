@@ -21,77 +21,67 @@ export const SlideComic: React.FC<{
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  const sp = spring({ frame: frame - 3, fps, config: { damping: 10, stiffness: 300, mass: 0.6 } });
-  const bubbleScale = interpolate(sp, [0, 1], [0, 1]);
-  const rotation = interpolate(sp, [0, 1], [-8, -1.5]);
-
+  // Slow Ken Burns zoom on image
   const bgScale = interpolate(frame, [0, durationInFrames], [1.0, 1.05], { extrapolateRight: "clamp" });
-  const textOpacity = interpolate(frame, [5, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  // Alternate tail position per slide
-  const tailLeft = slideIndex % 2 === 0 ? 100 : undefined;
-  const tailRight = slideIndex % 2 === 1 ? 100 : undefined;
+  // Dialogue box slides up from bottom
+  const boxSpring = spring({ frame: frame - 2, fps, config: { damping: 14, stiffness: 200, mass: 0.7 } });
+  const boxTranslateY = interpolate(boxSpring, [0, 1], [120, 0]);
+  const boxOpacity = interpolate(frame, [2, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#fffde0", overflow: "hidden" }}>
-      {/* Full-screen image — no heavy filters */}
+    <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
+      {/* Full-screen image */}
       {imageUrl ? (
         <Img src={imageUrl} style={{
           width: "100%", height: "100%", objectFit: "cover",
           transform: `scale(${bgScale})`,
         }} />
       ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(135deg, #fffde0 0%, #fff5a0 100%)" }} />
+        <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }} />
       )}
 
-      {/* Thick comic border */}
-      <AbsoluteFill style={{
-        border: "10px solid #000",
-        boxSizing: "border-box",
-        pointerEvents: "none",
-      }} />
-
-      {/* Speech bubble with subtitle */}
+      {/* Webtoon dialogue box at bottom */}
       <div style={{
         position: "absolute",
-        top: 200,
-        left: "50%",
-        transform: `translateX(-50%) scale(${bubbleScale}) rotate(${rotation}deg)`,
-        opacity: textOpacity,
+        bottom: 60,
+        left: 40,
+        right: 40,
+        transform: `translateY(${boxTranslateY}px)`,
+        opacity: boxOpacity,
         backgroundColor: "#fff",
-        border: "7px solid #000",
-        borderRadius: 24,
-        padding: "36px 52px",
-        minWidth: 700,
-        maxWidth: 960,
-        boxShadow: "8px 8px 0 #000",
+        border: "4px solid #000",
+        borderRadius: 16,
+        padding: "32px 40px",
+        minHeight: 100,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
       }}>
-        {/* Speech bubble tail */}
         <div style={{
-          position: "absolute",
-          bottom: -52,
-          ...(tailLeft !== undefined ? { left: tailLeft } : { right: tailRight }),
-          width: 0,
-          height: 0,
-          borderLeft: "30px solid transparent",
-          borderRight: "10px solid transparent",
-          borderTop: "52px solid #000",
-        }} />
-        <div style={{
-          position: "absolute",
-          bottom: -42,
-          ...(tailLeft !== undefined ? { left: tailLeft + 7 } : { right: (tailRight || 0) + 7 }),
-          width: 0,
-          height: 0,
-          borderLeft: "22px solid transparent",
-          borderRight: "6px solid transparent",
-          borderTop: "42px solid #fff",
-        }} />
-
-        <div style={{ position: "relative", width: "100%", minHeight: 120, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ fontSize: 46, fontFamily: "'Do Hyeon', sans-serif", color: "#000", textAlign: "center" }}>{text}</div>
+          fontSize: subtitleFontSize ?? 46,
+          fontFamily: "'Do Hyeon', sans-serif",
+          color: "#000",
+          textAlign: "center",
+          lineHeight: 1.4,
+        }}>
+          {text}
         </div>
       </div>
+
+      <SubtitleRenderer
+        text={text}
+        style={subtitleStyle as SubtitleStyle}
+        fontSize={subtitleFontSize ?? 46}
+        color={subtitleColor ?? "#000"}
+        position={subtitlePosition ?? "bottom"}
+        fontFamily="'Do Hyeon', sans-serif"
+        strokeWidth={0}
+        slideIndex={slideIndex}
+        delaySec={subtitleDelay}
+        rotation={subtitleRotation}
+        pixelY={subtitlePixelY}
+      />
     </AbsoluteFill>
   );
 };

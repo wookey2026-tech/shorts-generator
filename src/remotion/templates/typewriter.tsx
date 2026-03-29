@@ -128,7 +128,6 @@ export const SlideTypewriter: React.FC<{
       <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 30 }}>
         <div style={{ width: 140, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.5)" }} />
       </div>
-      <SubtitleRenderer text={text} style={subtitleStyle as SubtitleStyle} fontSize={72} color='#fff' position='bottom' fontFamily="'Pretendard Variable', 'Pretendard', sans-serif" strokeWidth={16} />
     </AbsoluteFill>
   );
 };

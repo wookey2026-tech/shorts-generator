@@ -44,8 +44,8 @@ export const SlidePolaroid: React.FC<{
           boxShadow: "0 20px 60px rgba(0,0,0,0.15), 0 8px 20px rgba(0,0,0,0.1)",
           width: 750,
         }}>
-          {/* Photo area */}
-          <div style={{ width: 690, height: 690, overflow: "hidden", backgroundColor: "#eee" }}>
+          {/* Photo area – 3:4 ratio */}
+          <div style={{ width: 690, height: 920, overflow: "hidden", backgroundColor: "#eee" }}>
             {imageUrl ? (
               <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
