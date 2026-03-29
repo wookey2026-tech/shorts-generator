@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
@@ -15,7 +16,7 @@ export const SlideFilmstrip: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
@@ -27,11 +28,6 @@ export const SlideFilmstrip: React.FC<{
 
   // Sprockets scroll top→bottom, 3x faster than before
   const scrollOffset = (frame * 3.5) % sprocketSpacing;
-
-  // Subtle zoom on fullscreen image
-  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.06], {
-    extrapolateRight: "clamp",
-  });
 
   // Film grain - finer
   const grainOpacity = 0.01 + (frame % 3 === 0 ? 0.006 : 0);
@@ -53,22 +49,8 @@ export const SlideFilmstrip: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a0a", overflow: "hidden" }}>
-      {/* Fullscreen image */}
-      {imageUrl ? (
-        <Img
-          src={imageUrl}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            transform: `scale(${imgScale})`,
-          }}
-        />
-      ) : (
-        <AbsoluteFill
-          style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%)" }}
-        />
-      )}
+      {/* Fullscreen image with camera movement */}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* White frame lines — top & bottom */}
       <div

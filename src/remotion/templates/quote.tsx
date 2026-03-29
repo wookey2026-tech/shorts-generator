@@ -1,7 +1,8 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
+import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlideQuote: React.FC<{
   imageUrl: string;
@@ -14,11 +15,11 @@ export const SlideQuote: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+  prompt?: string;
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, prompt }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps } = useVideoConfig();
 
-  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.05], { extrapolateRight: "clamp" });
   const sp = spring({ frame: frame - 5, fps, config: { damping: 200 }, durationInFrames: 12 });
   const textOpacity = interpolate(sp, [0, 1], [0, 1]);
   const lineWidth = interpolate(sp, [0, 1], [0, 200]);
@@ -26,11 +27,7 @@ export const SlideQuote: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       {/* Fullscreen image */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${imgScale})` }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #0f2027 100%)" }} />
-      )}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Center card - semi-transparent dark plate */}
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>

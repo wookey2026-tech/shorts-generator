@@ -1,7 +1,8 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
+import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlideNewsFlash: React.FC<{
   imageUrl: string;
@@ -14,12 +15,10 @@ export const SlideNewsFlash: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+  prompt?: string;
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, prompt }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
-
-  // Image slow pan
-  const panX = interpolate(frame, [0, durationInFrames], [0, -30], { extrapolateRight: "clamp" });
 
   // Banner slide in from left
   const bannerSpring = spring({ frame: frame - 8, fps, config: { damping: 200 }, durationInFrames: 10 });
@@ -37,11 +36,7 @@ export const SlideNewsFlash: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a1a", overflow: "hidden" }}>
       {/* Full image with slow pan */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "110%", height: "100%", objectFit: "cover", transform: `translateX(${panX}px)` }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, #1a1a3e 0%, #0a0a2e 100%)" }} />
-      )}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Subtle bottom gradient for text readability */}
       <AbsoluteFill style={{ background: "linear-gradient(transparent 60%, rgba(0,0,0,0.4) 100%)" }} />

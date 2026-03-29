@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill } from "remotion";
+import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
@@ -14,27 +15,14 @@ export const SlideMinimalDark: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  prompt?: string;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, prompt,
 }) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
-
-  const opacity = interpolate(frame, [0, 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const scale = interpolate(frame, [0, durationInFrames], [1.0, 1.04], { extrapolateRight: "clamp" });
-
   return (
     <AbsoluteFill style={{ backgroundColor: "#0d0d0d", overflow: "hidden" }}>
-      {imageUrl ? (
-        <Img src={imageUrl} style={{
-          width: "100%", height: "100%", objectFit: "cover",
-          transform: `scale(${scale})`,
-          opacity,
-        }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(160deg, #0d0d0d 0%, #1a1a2e 100%)" }} />
-      )}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Subtle bottom gradient only - 20% opacity */}
       <div style={{

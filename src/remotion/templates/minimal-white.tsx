@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlideMinimalWhite: React.FC<{
   imageUrl: string;
@@ -12,22 +13,18 @@ export const SlideMinimalWhite: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text }) => {
+  prompt?: string;
+}> = ({ imageUrl, text, prompt }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
   const progress = interpolate(frame, [0, durationInFrames], [0, 0.7], { extrapolateRight: "clamp" });
-  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.04], { extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       {/* Image FULLSCREEN - the album art IS the background */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${imgScale})` }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(135deg, #667eea, #764ba2)" }} />
-      )}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Dark gradient overlay for UI readability */}
       <AbsoluteFill style={{ background: "linear-gradient(transparent 30%, rgba(0,0,0,0.7) 100%)" }} />

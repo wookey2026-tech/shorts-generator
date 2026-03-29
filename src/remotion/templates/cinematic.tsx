@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
@@ -15,12 +16,9 @@ export const SlideCinematic: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames, width } = useVideoConfig();
-
-  // Slow Ken Burns zoom
-  const scale = interpolate(frame, [0, durationInFrames], [1, 1.06], { extrapolateRight: "clamp" });
 
   // Letterbox slide-in: 0px → 80px with spring
   const letterboxSpring = spring({ frame, fps, config: { damping: 80, stiffness: 100, mass: 0.8 }, durationInFrames: 25 });
@@ -32,12 +30,8 @@ export const SlideCinematic: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
-      {/* Full image - must be 60%+ visible */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${scale})` }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)" }} />
-      )}
+      {/* Full image with camera movement */}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Teal & Orange color grading overlay - very subtle 15% */}
       <AbsoluteFill style={{

@@ -1,7 +1,8 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
+import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlideTypewriter: React.FC<{
   imageUrl: string;
@@ -14,11 +15,11 @@ export const SlideTypewriter: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+  prompt?: string;
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, prompt }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps } = useVideoConfig();
 
-  const imgScale = interpolate(frame, [0, durationInFrames], [1.0, 1.06], { extrapolateRight: "clamp" });
   const sfFont = "-apple-system, 'Helvetica Neue', sans-serif";
 
   const timeStr = "9:41";
@@ -44,11 +45,7 @@ export const SlideTypewriter: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       {/* Image fullscreen */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${imgScale})` }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(180deg, #1a1a2e 0%, #0f3460 100%)" }} />
-      )}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Apple logo - top center above time */}
       <div style={{

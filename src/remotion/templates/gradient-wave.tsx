@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
@@ -17,16 +18,11 @@ export const SlideGradientWave: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps } = useVideoConfig();
 
   const neonColor = NEON_COLORS[slideIndex % NEON_COLORS.length];
-
-  // Image: slow ken-burns zoom
-  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.06], {
-    extrapolateRight: "clamp",
-  });
 
   // Frame spring entrance
   const frameProgress = spring({ frame, fps, config: { damping: 14, stiffness: 80, mass: 0.8 } });
@@ -45,24 +41,8 @@ export const SlideGradientWave: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a14", overflow: "hidden" }}>
-      {/* Fullscreen image */}
-      {imageUrl ? (
-        <Img
-          src={imageUrl}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            transform: `scale(${imgScale})`,
-          }}
-        />
-      ) : (
-        <AbsoluteFill
-          style={{
-            background: `radial-gradient(ellipse at center, ${neonColor}22, #0a0a14)`,
-          }}
-        />
-      )}
+      {/* Fullscreen image with camera movement */}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Neon rectangle frame */}
       <div

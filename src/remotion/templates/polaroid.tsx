@@ -1,7 +1,8 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
+import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 // Per-slide rotation angles for variety
 const POLAROID_ANGLES = [-8, 3, -5, 6, -2];
@@ -17,9 +18,10 @@ export const SlidePolaroid: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  prompt?: string;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
-  subtitleDelay, subtitleRotation, subtitlePixelY,
+  subtitleDelay, subtitleRotation, subtitlePixelY, prompt,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -45,12 +47,8 @@ export const SlidePolaroid: React.FC<{
           width: 750,
         }}>
           {/* Photo area – 3:4 ratio */}
-          <div style={{ width: 690, height: 920, overflow: "hidden", backgroundColor: "#eee" }}>
-            {imageUrl ? (
-              <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            ) : (
-              <div style={{ width: "100%", height: "100%", background: "linear-gradient(135deg, #ffecd2, #fcb69f)" }} />
-            )}
+          <div style={{ width: 690, height: 920, overflow: "hidden", backgroundColor: "#eee", position: "relative" }}>
+            <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
           </div>
 
           {/* Caption area handled by SubtitleRenderer */}

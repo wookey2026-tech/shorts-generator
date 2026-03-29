@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
+import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlidePaper: React.FC<{
   imageUrl: string;
@@ -14,11 +15,10 @@ export const SlidePaper: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+  prompt?: string;
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, prompt }) => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-
-  const imgScale = interpolate(frame, [0, durationInFrames], [1, 1.04], { extrapolateRight: "clamp" });
+  const { fps } = useVideoConfig();
 
   const b1 = spring({ frame: Math.max(0, frame - 3), fps, config: { damping: 16, stiffness: 80 } });
   const b2 = spring({ frame: Math.max(0, frame - 14), fps, config: { damping: 16, stiffness: 80 } });
@@ -34,11 +34,7 @@ export const SlidePaper: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#abc1d1", overflow: "hidden" }}>
       {/* Image fullscreen */}
-      {imageUrl ? (
-        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${imgScale})` }} />
-      ) : (
-        <AbsoluteFill style={{ background: "linear-gradient(135deg, #abc1d1 0%, #8faab8 100%)" }} />
-      )}
+      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Chat overlay - short, bottom only, light */}
       <div style={{
