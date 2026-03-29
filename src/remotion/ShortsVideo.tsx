@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, interpolate, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, useVideoConfig } from "remotion";
 import { TransitionSeries, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
@@ -132,21 +132,18 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
           }}
         />
       )}
-      {/* Per-slide TTS audio */}
+      {/* Per-slide TTS audio - each wrapped in Sequence for correct timing */}
       {slides.map((s, i) => {
         if (!s.ttsUrl) return null;
         const startFrame = slides
           .slice(0, i)
           .reduce((acc, prev) => acc + Math.round(prev.durationSec * fps), 0) -
           TRANSITION_FRAMES * Math.min(i, slides.length - 1);
+        const slideDur = Math.round(s.durationSec * fps);
         return (
-          <Audio
-            key={`tts-${i}`}
-            src={s.ttsUrl}
-            startFrom={0}
-            volume={1}
-            {...(startFrame > 0 ? { from: startFrame } : {})}
-          />
+          <Sequence key={`tts-${i}`} from={Math.max(0, startFrame)} durationInFrames={slideDur}>
+            <Audio src={s.ttsUrl} volume={1} />
+          </Sequence>
         );
       })}
       <TransitionSeries>
