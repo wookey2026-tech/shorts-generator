@@ -61,6 +61,7 @@ const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
   { id: "rotate-in", name: "회전" },
   { id: "glitch", name: "글리치" },
   { id: "split", name: "스플릿" },
+  { id: "karaoke", name: "줌팝" },
 ];
 
 const TRANSITIONS: { id: TransitionId; name: string }[] = [

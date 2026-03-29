@@ -190,22 +190,24 @@ export const SubtitleRenderer: React.FC<Props> = ({
         {isGlitch && <div style={{ ...txt, position: "absolute", color: "#00ff40", opacity: 0.5, transform: `translateX(${gx - 4}px)`, mixBlendMode: "screen" }}>{text}</div>}
       </div>;
     }
-    // 19. Karaoke - 노래방 채우기
+    // 19. Zoom Pop - 줌인 임팩트 등장
     case "karaoke": {
-      const fill = interpolate(frame, [5, durationInFrames - 10], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-      return <div style={base}><div style={{ ...txt, opacity: op(), background: `linear-gradient(90deg, #feca57 ${fill}%, #fff ${fill}%)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", WebkitTextStroke: `${strokeWidth}px ${strokeColor}` }}>{text}</div></div>;
+      const s = spring({ frame: frame - 5, fps, config: { damping: 12, stiffness: 200, mass: 0.8 } });
+      const sc = interpolate(s, [0, 1], [3, 1]);
+      const o = interpolate(frame, [3, 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      return <div style={base}><div style={{ ...txt, opacity: o, transform: `scale(${sc})`, textShadow: "0 4px 20px rgba(0,0,0,0.6)" }}>{text}</div></div>;
     }
-    // 20. Split - 텍스트 분리 합체 (띄어쓰기 기준 분할)
+    // 20. Split - 단어별 좌우 분리 합체
     case "split": {
       const s = sp(3, 200, 10);
-      const words = text.split(" ");
-      const midIdx = Math.ceil(words.length / 2);
-      const leftText = words.slice(0, midIdx).join(" ");
-      const rightText = words.slice(midIdx).join(" ");
-      const d = interpolate(s, [0, 1], [200, 0]);
-      return <div style={base}><div style={txt}>
-        <span style={{ display: "inline-block", transform: `translateX(-${d}px)`, opacity: op(2, 12) }}>{leftText}</span>
-        <span style={{ display: "inline-block", transform: `translateX(${d}px)`, opacity: op(2, 12) }}>{rightText ? ` ${rightText}` : ""}</span>
+      const words = text.split(/(\s+)/); // 공백 포함 분할
+      const d = interpolate(s, [0, 1], [120, 0]);
+      return <div style={base}><div style={{ ...txt, display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
+        {words.map((w, i) => {
+          if (w.trim() === "") return <span key={i} style={{ width: 12 }}>{" "}</span>;
+          const goLeft = i % 4 < 2;
+          return <span key={i} style={{ display: "inline-block", transform: `translateX(${goLeft ? -d : d}px)`, opacity: op(2, 12) }}>{w}</span>;
+        })}
       </div></div>;
     }
     default:
