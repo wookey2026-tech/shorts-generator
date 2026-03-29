@@ -1,21 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
-const FONT = "'Pretendard', sans-serif";
-const SHADOW = "0 1px 6px rgba(0,0,0,0.7)";
-
-const IconBtn: React.FC<{ emoji: string; label: string; size?: number }> = ({
-  emoji, label, size = 40,
-}) => (
-  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: 20 }}>
-    <div style={{ fontSize: size, textShadow: SHADOW, lineHeight: 1 }}>{emoji}</div>
-    <div style={{
-      fontSize: 13, color: "#fff", fontFamily: FONT, fontWeight: 600,
-      textShadow: SHADOW, marginTop: 4,
-    }}>{label}</div>
-  </div>
-);
-
 export const SlideComic: React.FC<{
   imageUrl: string;
   text: string;
@@ -27,103 +12,101 @@ export const SlideComic: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleFontSize }) => {
+}> = ({ imageUrl, text }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
-  // Slow Ken Burns
   const bgScale = interpolate(frame, [0, durationInFrames], [1.0, 1.06], { extrapolateRight: "clamp" });
-
-  // Rotating music disc
-  const discRotation = (frame / 30) * 360 * 0.25; // 1 revolution per 4 seconds at 30fps
-
-  // Music marquee scroll
-  const marqueeX = interpolate(frame, [0, durationInFrames], [320, -600], { extrapolateRight: "clamp" });
-
-  // Subtitle fade in
   const textOpacity = interpolate(frame, [4, 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const discRotation = interpolate(frame, [0, durationInFrames], [0, 720]);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden", fontFamily: FONT }}>
+    <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       {/* Fullscreen image */}
       {imageUrl ? (
-        <Img src={imageUrl} style={{
-          width: "100%", height: "100%", objectFit: "cover",
-          transform: `scale(${bgScale})`,
-        }} />
+        <Img src={imageUrl} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${bgScale})` }} />
       ) : (
         <AbsoluteFill style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }} />
       )}
 
-      {/* Right side icon bar */}
+      {/* Right side icon bar - BIGGER */}
       <div style={{
-        position: "absolute", right: 12, bottom: 200,
-        display: "flex", flexDirection: "column", alignItems: "center",
+        position: "absolute", right: 20, bottom: 300,
+        display: "flex", flexDirection: "column", alignItems: "center", gap: 28,
       }}>
         {/* Profile */}
         <div style={{
-          width: 52, height: 52, borderRadius: "50%",
-          border: "2px solid #fff", backgroundColor: "#555",
-          marginBottom: 24, overflow: "hidden",
-          display: "flex", alignItems: "center", justifyContent: "center",
+          width: 80, height: 80, borderRadius: "50%",
+          border: "3px solid #fff", backgroundColor: "#555",
+          overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
         }}>
-          <div style={{ fontSize: 28, lineHeight: 1 }}>👤</div>
+          <span style={{ fontSize: 44 }}>👤</span>
         </div>
-        <IconBtn emoji="♡" label="3.2만" size={36} />
-        <IconBtn emoji="💬" label="1,842" size={32} />
-        <IconBtn emoji="↗" label="공유" size={32} />
-        <IconBtn emoji="🎵" label="원음" size={28} />
+        {/* Like */}
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: 52, textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>♡</div>
+          <div style={{ fontSize: 22, color: "#fff", fontWeight: 700, textShadow: "0 1px 4px rgba(0,0,0,0.7)" }}>3.2만</div>
+        </div>
+        {/* Comment */}
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: 48, textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>💬</div>
+          <div style={{ fontSize: 22, color: "#fff", fontWeight: 700, textShadow: "0 1px 4px rgba(0,0,0,0.7)" }}>1,842</div>
+        </div>
+        {/* Share */}
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: 48, textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>↗</div>
+          <div style={{ fontSize: 22, color: "#fff", fontWeight: 700, textShadow: "0 1px 4px rgba(0,0,0,0.7)" }}>공유</div>
+        </div>
       </div>
 
-      {/* Bottom left: username + subtitle */}
+      {/* CENTER: main subtitle text - BIG, CENTER ALIGNED */}
       <div style={{
-        position: "absolute", bottom: 80, left: 16, right: 80,
+        position: "absolute", top: "50%", left: 60, right: 60,
+        transform: "translateY(-50%)",
         opacity: textOpacity,
       }}>
         <div style={{
-          fontSize: 18, color: "#fff", fontWeight: 700,
-          fontFamily: FONT, textShadow: SHADOW, marginBottom: 8,
-        }}>
-          @creator_official
-        </div>
-        <div style={{
-          fontSize: subtitleFontSize ?? 42, color: "#fff", fontWeight: 400,
-          fontFamily: FONT, textShadow: SHADOW, lineHeight: 1.35,
+          fontSize: 72, color: "#fff", fontWeight: 900,
+          fontFamily: "'Pretendard Variable', 'Pretendard', sans-serif",
+          textAlign: "center" as const,
+          textShadow: "0 3px 16px rgba(0,0,0,0.9)",
+          lineHeight: 1.3, wordBreak: "keep-all" as const,
         }}>
           {text}
         </div>
       </div>
 
-      {/* Bottom right: rotating disc */}
+      {/* Bottom: username + music */}
       <div style={{
-        position: "absolute", bottom: 84, right: 12,
-        width: 48, height: 48, borderRadius: "50%",
-        background: "radial-gradient(circle, #333 30%, #111 70%)",
-        border: "2px solid #444",
+        position: "absolute", bottom: 100, left: 30, right: 120,
+        opacity: textOpacity,
+      }}>
+        <div style={{
+          fontSize: 28, color: "#fff", fontWeight: 700,
+          fontFamily: "'Pretendard', sans-serif",
+          textShadow: "0 1px 6px rgba(0,0,0,0.7)", marginBottom: 10,
+        }}>
+          @shorts_creator
+        </div>
+        <div style={{
+          fontSize: 22, color: "rgba(255,255,255,0.8)",
+          fontFamily: "'Pretendard', sans-serif",
+          textShadow: "0 1px 4px rgba(0,0,0,0.5)",
+        }}>
+          ♪ 트렌딩 뮤직 - 아티스트
+        </div>
+      </div>
+
+      {/* Bottom right: rotating disc - BIGGER */}
+      <div style={{
+        position: "absolute", bottom: 100, right: 24,
+        width: 64, height: 64, borderRadius: "50%",
+        background: "radial-gradient(circle, #444 30%, #111 70%)",
+        border: "3px solid #555",
         transform: `rotate(${discRotation}deg)`,
         display: "flex", alignItems: "center", justifyContent: "center",
       }}>
-        <div style={{
-          width: 14, height: 14, borderRadius: "50%",
-          backgroundColor: "#fff",
-        }} />
-      </div>
-
-      {/* Bottom music marquee bar */}
-      <div style={{
-        position: "absolute", bottom: 44, left: 0, right: 0, height: 28,
-        overflow: "hidden",
-        display: "flex", alignItems: "center",
-      }}>
-        <div style={{
-          position: "absolute", left: 0,
-          transform: `translateX(${marqueeX}px)`,
-          whiteSpace: "nowrap",
-          fontSize: 14, color: "#fff", fontFamily: FONT, fontWeight: 500,
-          textShadow: SHADOW,
-        }}>
-          ♪ 좋은 날 - IU&nbsp;&nbsp;&nbsp;&nbsp;♪ 좋은 날 - IU
-        </div>
+        <div style={{ width: 18, height: 18, borderRadius: "50%", backgroundColor: "#fff" }} />
       </div>
     </AbsoluteFill>
   );

@@ -15,26 +15,47 @@
     h1 {
       text-align: center;
       font-size: 1.8rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
       color: #fff;
     }
-    h2 {
-      font-size: 1.3rem;
-      margin: 2rem 0 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid #333;
-      color: #ccc;
+    .tabs {
+      display: flex;
+      gap: 0;
+      max-width: 1400px;
+      margin: 0 auto 1.5rem;
+      border-bottom: 2px solid #333;
     }
-    h2 .badge {
+    .tab {
+      padding: 0.75rem 1.5rem;
+      cursor: pointer;
+      color: #888;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .tab:hover { color: #ccc; }
+    .tab.active {
+      color: #fff;
+      border-bottom-color: #4a9eff;
+    }
+    .tab .badge {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       background: #333;
       color: #aaa;
-      padding: 2px 8px;
-      border-radius: 10px;
-      margin-left: 8px;
-      vertical-align: middle;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-left: 6px;
       font-weight: normal;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
     }
     .grid {
       display: grid;
@@ -49,7 +70,7 @@
       overflow: hidden;
       border: 1px solid #222;
     }
-    .card video {
+    .card img {
       width: 100%;
       aspect-ratio: 9 / 16;
       object-fit: cover;
@@ -77,11 +98,25 @@
 
 <h1>Shorts Generator - Test Gallery</h1>
 
-<h2>Templates <span class="badge">20</span></h2>
-<div class="grid" id="templates"></div>
+<div class="tabs">
+  <div class="tab active" data-tab="templates">Templates <span class="badge">23</span></div>
+  <div class="tab" data-tab="effects">Effects <span class="badge">20</span></div>
+  <div class="tab" data-tab="subtitles">Subtitles <span class="badge">20</span></div>
+  <div class="tab" data-tab="transitions">Transitions <span class="badge">20</span></div>
+</div>
 
-<h2>Effects <span class="badge">20</span></h2>
-<div class="grid" id="effects"></div>
+<div class="tab-content active" id="templates">
+  <div class="grid" id="templates-grid"></div>
+</div>
+<div class="tab-content" id="effects">
+  <div class="grid" id="effects-grid"></div>
+</div>
+<div class="tab-content" id="subtitles">
+  <div class="grid" id="subtitles-grid"></div>
+</div>
+<div class="tab-content" id="transitions">
+  <div class="grid" id="transitions-grid"></div>
+</div>
 
 <script>
 const TEMPLATES = [
@@ -90,6 +125,7 @@ const TEMPLATES = [
   "magazine", "gradient-wave", "minimal-dark", "quote",
   "spotlight", "vintage", "neon-city", "paper",
   "comic", "minimal-white", "typewriter", "bokeh",
+  "starwars-crawl", "cube-3d", "particle-text",
 ];
 
 const EFFECTS = [
@@ -115,19 +151,90 @@ const EFFECTS = [
   { id: "light-leak", ko: "빛샘" },
 ];
 
-document.getElementById("templates").innerHTML = TEMPLATES.map(t =>
+const SUBTITLES = [
+  { id: "snap", ko: "스냅" },
+  { id: "typing", ko: "타이핑" },
+  { id: "bounce", ko: "바운스" },
+  { id: "highlight", ko: "하이라이트" },
+  { id: "fade", ko: "페이드" },
+  { id: "glow", ko: "글로우" },
+  { id: "neon", ko: "네온" },
+  { id: "shake", ko: "흔들림" },
+  { id: "pop", ko: "팝" },
+  { id: "slide-left", ko: "왼쪽 슬라이드" },
+  { id: "slide-right", ko: "오른쪽 슬라이드" },
+  { id: "slide-up", ko: "위로 슬라이드" },
+  { id: "wave", ko: "웨이브" },
+  { id: "blur-in", ko: "블러 인" },
+  { id: "color-shift", ko: "색상 전환" },
+  { id: "outline-pulse", ko: "외곽선 펄스" },
+  { id: "rotate-in", ko: "회전 등장" },
+  { id: "glitch", ko: "글리치" },
+  { id: "karaoke", ko: "가라오케" },
+  { id: "split", ko: "분할" },
+];
+
+const TRANSITIONS = [
+  { id: "fade", ko: "페이드" },
+  { id: "slide-right", ko: "오른쪽 슬라이드" },
+  { id: "slide-left", ko: "왼쪽 슬라이드" },
+  { id: "slide-up", ko: "위로 슬라이드" },
+  { id: "slide-down", ko: "아래로 슬라이드" },
+  { id: "wipe-right", ko: "오른쪽 와이프" },
+  { id: "wipe-left", ko: "왼쪽 와이프" },
+  { id: "wipe-up", ko: "위로 와이프" },
+  { id: "wipe-down", ko: "아래로 와이프" },
+  { id: "flip-right", ko: "오른쪽 플립" },
+  { id: "flip-left", ko: "왼쪽 플립" },
+  { id: "flip-up", ko: "위로 플립" },
+  { id: "flip-down", ko: "아래로 플립" },
+  { id: "clock-wipe", ko: "시계 와이프" },
+  { id: "iris", ko: "아이리스" },
+  { id: "cube-right", ko: "오른쪽 큐브" },
+  { id: "cube-left", ko: "왼쪽 큐브" },
+  { id: "dissolve", ko: "디졸브" },
+  { id: "zoom-in", ko: "줌 인" },
+  { id: "zoom-out", ko: "줌 아웃" },
+];
+
+// Render grids
+document.getElementById("templates-grid").innerHTML = TEMPLATES.map(t =>
   `<div class="card">
-    <video src="./videos/template-${t}.mp4" controls loop muted autoplay></video>
+    <img src="./gallery/template-${t}.png" alt="${t}" loading="lazy" />
     <div class="label">${t}</div>
   </div>`
 ).join("");
 
-document.getElementById("effects").innerHTML = EFFECTS.map(({ id, ko }) =>
+document.getElementById("effects-grid").innerHTML = EFFECTS.map(({ id, ko }) =>
   `<div class="card">
-    <video src="./videos/effect-${id}.mp4" controls loop muted autoplay></video>
+    <img src="./gallery/effect-${id}.png" alt="${id}" loading="lazy" />
     <div class="label">${id}<span class="ko">${ko}</span></div>
   </div>`
 ).join("");
+
+document.getElementById("subtitles-grid").innerHTML = SUBTITLES.map(({ id, ko }) =>
+  `<div class="card">
+    <img src="./gallery/subtitle-${id}.png" alt="${id}" loading="lazy" />
+    <div class="label">${id}<span class="ko">${ko}</span></div>
+  </div>`
+).join("");
+
+document.getElementById("transitions-grid").innerHTML = TRANSITIONS.map(({ id, ko }) =>
+  `<div class="card">
+    <img src="./gallery/transition-${id}.png" alt="${id}" loading="lazy" />
+    <div class="label">${id}<span class="ko">${ko}</span></div>
+  </div>`
+).join("");
+
+// Tab switching
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.add("active");
+  });
+});
 </script>
 </body>
 </html>

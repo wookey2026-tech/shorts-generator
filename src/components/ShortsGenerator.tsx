@@ -35,8 +35,8 @@ const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[]
   { id: "vintage", name: "Vintage", desc: "빈티지 감성", color: "from-cyan-500 to-blue-600" },
   { id: "neon-city", name: "Neon City", desc: "네온 사이버펑크", color: "from-fuchsia-500 to-cyan-400" },
   { id: "paper", name: "Chat", desc: "메시지 대화창", color: "from-amber-200 to-yellow-300" },
-  { id: "comic", name: "Comic", desc: "만화 스타일", color: "from-yellow-400 to-red-500" },
-  { id: "minimal-white", name: "White Minimal", desc: "화이트 미니멀", color: "from-gray-200 to-gray-400" },
+  { id: "comic", name: "TikTok", desc: "틱톡 UI", color: "from-yellow-400 to-red-500" },
+  { id: "minimal-white", name: "Album Cover", desc: "앨범 표지", color: "from-gray-200 to-gray-400" },
   { id: "typewriter", name: "iOS Notify", desc: "알림 스타일", color: "from-red-500 to-black" },
   { id: "bokeh", name: "Bokeh", desc: "보케 블러", color: "from-sky-500 to-indigo-600" },
 ];
@@ -95,7 +95,6 @@ const EFFECTS: { id: EffectId; name: string }[] = [
   { id: "sepia", name: "세피아" },
   { id: "flash-key", name: "플래시키" },
   { id: "zoom-blur", name: "줌블러" },
-  { id: "y2k", name: "Y2K" },
   { id: "pink-alert", name: "핑크알림" },
   { id: "rgb-glitch", name: "RGB글리치" },
   { id: "chromatic-aberration", name: "색수차" },

@@ -30,7 +30,7 @@ export type TransitionId =
 
 export type EffectId =
   | "none" | "blur" | "dreamy" | "grayscale" | "sepia"
-  | "flash-key" | "zoom-blur" | "y2k" | "pink-alert" | "rgb-glitch"
+  | "flash-key" | "zoom-blur" | "pink-alert" | "rgb-glitch"
   | "chromatic-aberration" | "vignette" | "scanlines" | "film-grain"
   | "cross-split" | "nine-split" | "mirror" | "shake" | "invert-flash"
   | "pulse-glitch" | "light-leak";
