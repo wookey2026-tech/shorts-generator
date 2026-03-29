@@ -119,10 +119,10 @@ export const SubtitleRenderer: React.FC<Props> = ({
       const pulse = 0.6 + Math.sin(frame * 0.15) * 0.4;
       return <div style={base}><div style={{ ...txt, opacity: op(2, 15), transform: `scale(${interpolate(p, [0, 1], [0.9, 1])})`, textShadow: `0 0 ${20 * pulse}px #fff, 0 0 ${40 * pulse}px #6366f1, 0 0 ${60 * pulse}px #6366f1` }}>{text}</div></div>;
     }
-    // 7. Neon - 네온 사인
+    // 7. Neon - 네온 사인 (테두리 보강)
     case "neon": {
       const flicker = frame < 15 ? (frame % 4 < 2 ? 1 : 0.3) : 1;
-      return <div style={base}><div style={{ ...txt, color: "#ff6bff", WebkitTextStroke: `2px #ff6bff`, opacity: flicker, textShadow: "0 0 10px #ff6bff, 0 0 30px #ff6bff, 0 0 60px #ff00ff, 0 0 80px #ff00ff" }}>{text}</div></div>;
+      return <div style={base}><div style={{ ...txt, color: "#fff", WebkitTextStroke: `4px #ff6bff`, paintOrder: "stroke" as const, opacity: flicker, textShadow: "0 0 10px #ff6bff, 0 0 30px #ff6bff, 0 0 60px #ff00ff, 0 0 80px #ff00ff, 0 2px 4px rgba(0,0,0,0.8)" }}>{text}</div></div>;
     }
     // 8. Shake - 흔들림
     case "shake": {
@@ -168,10 +168,10 @@ export const SubtitleRenderer: React.FC<Props> = ({
       const hue = interpolate(frame, [0, durationInFrames], [0, 360], { extrapolateRight: "clamp" });
       return <div style={base}><div style={{ ...txt, opacity: op(), color: `hsl(${hue}, 80%, 65%)`, WebkitTextStroke: `${strokeWidth}px rgba(0,0,0,0.8)` }}>{text}</div></div>;
     }
-    // 16. Outline Pulse - 아웃라인 펄스
+    // 16. Outline Pulse - 아웃라인 펄스 (가독성 보강)
     case "outline-pulse": {
-      const pulse = 8 + Math.sin(frame * 0.2) * 8;
-      return <div style={base}><div style={{ ...txt, opacity: op(), color: "transparent", WebkitTextStroke: `${pulse}px #fff`, textShadow: `0 0 ${pulse}px rgba(255,255,255,0.5)` }}>{text}</div></div>;
+      const pulse = 10 + Math.sin(frame * 0.2) * 6;
+      return <div style={base}><div style={{ ...txt, opacity: op(), color: "#fff", WebkitTextStroke: `${pulse}px rgba(255,255,255,0.8)`, paintOrder: "stroke" as const, textShadow: `0 0 ${pulse}px rgba(255,255,255,0.5), 0 2px 8px rgba(0,0,0,0.8)` }}>{text}</div></div>;
     }
     // 17. Rotate In - 회전 등장
     case "rotate-in": {
@@ -195,16 +195,17 @@ export const SubtitleRenderer: React.FC<Props> = ({
       const fill = interpolate(frame, [5, durationInFrames - 10], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       return <div style={base}><div style={{ ...txt, opacity: op(), background: `linear-gradient(90deg, #feca57 ${fill}%, #fff ${fill}%)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", WebkitTextStroke: `${strokeWidth}px ${strokeColor}` }}>{text}</div></div>;
     }
-    // 20. Split - 텍스트 분리 합체
+    // 20. Split - 텍스트 분리 합체 (띄어쓰기 기준 분할)
     case "split": {
       const s = sp(3, 200, 10);
-      const half = Math.ceil(text.length / 2);
-      const left = text.slice(0, half);
-      const right = text.slice(half);
+      const words = text.split(" ");
+      const midIdx = Math.ceil(words.length / 2);
+      const leftText = words.slice(0, midIdx).join(" ");
+      const rightText = words.slice(midIdx).join(" ");
       const d = interpolate(s, [0, 1], [200, 0]);
       return <div style={base}><div style={txt}>
-        <span style={{ display: "inline-block", transform: `translateX(-${d}px)`, opacity: op(2, 12) }}>{left}</span>
-        <span style={{ display: "inline-block", transform: `translateX(${d}px)`, opacity: op(2, 12) }}>{right}</span>
+        <span style={{ display: "inline-block", transform: `translateX(-${d}px)`, opacity: op(2, 12) }}>{leftText}</span>
+        <span style={{ display: "inline-block", transform: `translateX(${d}px)`, opacity: op(2, 12) }}>{rightText ? ` ${rightText}` : ""}</span>
       </div></div>;
     }
     default:

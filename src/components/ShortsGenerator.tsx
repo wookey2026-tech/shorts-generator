@@ -60,7 +60,6 @@ const SUBTITLE_STYLES: { id: SubtitleStyle; name: string }[] = [
   { id: "outline-pulse", name: "아웃라인" },
   { id: "rotate-in", name: "회전" },
   { id: "glitch", name: "글리치" },
-  { id: "karaoke", name: "노래방" },
   { id: "split", name: "스플릿" },
 ];
 
@@ -567,7 +566,7 @@ export function ShortsGenerator() {
                 }}
                 className="px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900 text-xs text-gray-400 hover:border-gray-600 transition-all"
               >
-                {bgmFile ? bgmFile.name.slice(0, 25) : ".mp3 파일 선택"}
+                {bgmFile ? bgmFile.name.slice(0, 25) : "음악파일(.mp3)"}
               </button>
               {bgmFile && (
                 <button
