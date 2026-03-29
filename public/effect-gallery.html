@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shorts Generator - Effect Video Gallery</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 2rem;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 2.5rem;
+    font-size: 0.95rem;
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #333;
+  }
+  h2 .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    background: #333;
+    color: #aaa;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+    font-weight: normal;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+  .card {
+    background: #161616;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #222;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+  }
+  .card video {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    display: block;
+    background: #111;
+  }
+  .card .label {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: center;
+    color: #ccc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card .label .ko {
+    color: #888;
+    font-size: 0.8rem;
+    margin-left: 6px;
+  }
+  @media (max-width: 600px) {
+    body { padding: 1rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Effect Video Gallery</h1>
+<p class="subtitle">20 effects &times; 5 slides &times; 3s = 15s per video / template: capcut-bold</p>
+
+<h2>Video Effects <span class="badge">20</span></h2>
+<div class="grid" id="effects"></div>
+
+<script>
+const EFFECTS = [
+  { id: "blur", ko: "블러 효과" },
+  { id: "dreamy", ko: "몽환적 효과" },
+  { id: "grayscale", ko: "흑백 효과" },
+  { id: "sepia", ko: "세피아 효과" },
+  { id: "flash-key", ko: "플래시 키 효과" },
+  { id: "zoom-blur", ko: "줌 블러 효과" },
+  { id: "y2k", ko: "Y2K 효과" },
+  { id: "pink-alert", ko: "핑크 알럿 효과" },
+  { id: "rgb-glitch", ko: "RGB 글리치 효과" },
+  { id: "chromatic-aberration", ko: "색수차 효과" },
+  { id: "vignette", ko: "비네팅 효과" },
+  { id: "scanlines", ko: "스캔라인 효과" },
+  { id: "film-grain", ko: "필름 그레인 효과" },
+  { id: "cross-split", ko: "크로스 분할 효과" },
+  { id: "nine-split", ko: "9분할 효과" },
+  { id: "mirror", ko: "미러 효과" },
+  { id: "shake", ko: "흔들림 효과" },
+  { id: "invert-flash", ko: "반전 플래시 효과" },
+  { id: "pulse-glitch", ko: "펄스 글리치 효과" },
+  { id: "light-leak", ko: "빛샘 효과" },
+];
+
+const el = document.getElementById("effects");
+el.innerHTML = EFFECTS.map(({ id, ko }) =>
+  `<div class="card">
+    <video src="./videos/effect-${id}.mp4" controls preload="metadata" loop muted></video>
+    <div class="label">${id}<span class="ko">${ko}</span></div>
+  </div>`
+).join("");
+</script>
+</body>
+</html>

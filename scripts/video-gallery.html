@@ -48,19 +48,34 @@
   <div class="grid" id="grid"></div>
   <script>
     const templates = [
-      "capcut-bold", "canva-clean", "news-flash", "cinematic",
-      "full-text", "filmstrip", "polaroid", "retro-vhs",
-      "magazine", "gradient-wave", "minimal-dark", "quote",
-      "spotlight", "vintage", "neon-city", "paper",
-      "comic", "minimal-white", "typewriter", "bokeh",
+      { id: "capcut-bold", label: "캡컷볼드" },
+      { id: "canva-clean", label: "캔바클린" },
+      { id: "news-flash", label: "뉴스플래시" },
+      { id: "cinematic", label: "시네마틱" },
+      { id: "full-text", label: "텍스트 중심" },
+      { id: "filmstrip", label: "필름스트립" },
+      { id: "polaroid", label: "폴라로이드" },
+      { id: "retro-vhs", label: "레트로VHS" },
+      { id: "magazine", label: "매거진" },
+      { id: "gradient-wave", label: "네온 글로우" },
+      { id: "minimal-dark", label: "미니멀다크" },
+      { id: "quote", label: "명언" },
+      { id: "spotlight", label: "스포트라이트" },
+      { id: "vintage", label: "빈티지" },
+      { id: "neon-city", label: "네온시티" },
+      { id: "paper", label: "카톡(Chat)" },
+      { id: "comic", label: "TikTok" },
+      { id: "minimal-white", label: "Album Cover" },
+      { id: "typewriter", label: "iOS 알림" },
+      { id: "bokeh", label: "보케" },
     ];
     const grid = document.getElementById("grid");
-    templates.forEach((t) => {
+    templates.forEach(({ id, label }) => {
       const card = document.createElement("div");
       card.className = "card";
       card.innerHTML = `
-        <video src="../out/videos/template-${t}.mp4" controls loop muted></video>
-        <div class="name">${t}</div>
+        <video src="../out/videos/template-${id}.mp4" controls loop muted></video>
+        <div class="name">${label}</div>
       `;
       grid.appendChild(card);
     });

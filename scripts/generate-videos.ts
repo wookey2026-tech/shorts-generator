@@ -8,36 +8,28 @@ const OUT_DIR = path.join(ROOT, "out", "videos");
 const ENTRY = path.join(ROOT, "src", "remotion", "index.ts");
 
 // 20 templates (Three.js 3개 제외: cube-3d, particle-text, starwars-crawl)
-const TEMPLATES = [
-  "capcut-bold", "canva-clean", "news-flash", "cinematic",
-  "full-text", "filmstrip", "polaroid", "retro-vhs",
-  "magazine", "gradient-wave", "minimal-dark", "quote",
-  "spotlight", "vintage", "neon-city", "paper",
-  "comic", "minimal-white", "typewriter", "bokeh",
+const TEMPLATES: { id: string; label: string }[] = [
+  { id: "capcut-bold", label: "캡컷볼드" },
+  { id: "canva-clean", label: "캔바클린" },
+  { id: "news-flash", label: "뉴스플래시" },
+  { id: "cinematic", label: "시네마틱" },
+  { id: "full-text", label: "텍스트 중심" },
+  { id: "filmstrip", label: "필름스트립" },
+  { id: "polaroid", label: "폴라로이드" },
+  { id: "retro-vhs", label: "레트로VHS" },
+  { id: "magazine", label: "매거진" },
+  { id: "gradient-wave", label: "네온 글로우" },
+  { id: "minimal-dark", label: "미니멀다크" },
+  { id: "quote", label: "명언" },
+  { id: "spotlight", label: "스포트라이트" },
+  { id: "vintage", label: "빈티지" },
+  { id: "neon-city", label: "네온시티" },
+  { id: "paper", label: "카톡(Chat)" },
+  { id: "comic", label: "TikTok" },
+  { id: "minimal-white", label: "Album Cover" },
+  { id: "typewriter", label: "iOS 알림" },
+  { id: "bokeh", label: "보케" },
 ];
-
-const TEMPLATE_LABELS: Record<string, string> = {
-  "capcut-bold": "캡컷볼드",
-  "canva-clean": "캔바클린",
-  "news-flash": "뉴스플래시",
-  "cinematic": "시네마틱",
-  "full-text": "풀텍스트",
-  "filmstrip": "필름스트립",
-  "polaroid": "폴라로이드",
-  "retro-vhs": "레트로VHS",
-  "magazine": "매거진",
-  "gradient-wave": "네온글로우",
-  "minimal-dark": "미니멀다크",
-  "quote": "명언",
-  "spotlight": "스포트라이트",
-  "vintage": "빈티지",
-  "neon-city": "네온시티",
-  "paper": "카톡",
-  "comic": "웹툰",
-  "minimal-white": "미니멀화이트",
-  "typewriter": "iOS알림",
-  "bokeh": "보케",
-};
 
 const CAPTIONS = [
   "오늘의 커피 꿀조합",
@@ -78,16 +70,15 @@ async function main() {
   console.log(`Rendering ${TEMPLATES.length} videos...\n`);
 
   for (let i = 0; i < TEMPLATES.length; i++) {
-    const tpl = TEMPLATES[i];
+    const { id, label: displayName } = TEMPLATES[i];
     const label = `[${String(i + 1).padStart(2)}/${TEMPLATES.length}]`;
-    const outputPath = path.join(OUT_DIR, `template-${tpl}.mp4`);
+    const outputPath = path.join(OUT_DIR, `template-${id}.mp4`);
 
-    const displayName = TEMPLATE_LABELS[tpl] ?? tpl;
-    console.log(`${label} ${displayName} (${tpl})`);
+    console.log(`${label} ${displayName} (${id})`);
 
     const inputProps = {
       slides,
-      template: tpl,
+      template: id,
       subtitleStyle: "snap" as const,
       transition: "fade" as const,
       bgColor: "#000000",

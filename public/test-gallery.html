@@ -120,11 +120,26 @@
 
 <script>
 const TEMPLATES = [
-  "capcut-bold", "canva-clean", "news-flash", "cinematic",
-  "full-text", "filmstrip", "polaroid", "retro-vhs",
-  "magazine", "gradient-wave", "minimal-dark", "quote",
-  "spotlight", "vintage", "neon-city", "paper",
-  "comic", "minimal-white", "typewriter", "bokeh",
+  { id: "capcut-bold", label: "CapCut Bold" },
+  { id: "canva-clean", label: "Canva Clean" },
+  { id: "news-flash", label: "뉴스 속보" },
+  { id: "cinematic", label: "시네마틱" },
+  { id: "full-text", label: "텍스트 중심" },
+  { id: "filmstrip", label: "필름스트립" },
+  { id: "polaroid", label: "폴라로이드" },
+  { id: "retro-vhs", label: "레트로 VHS" },
+  { id: "magazine", label: "매거진" },
+  { id: "gradient-wave", label: "네온 글로우" },
+  { id: "minimal-dark", label: "다크 미니멀" },
+  { id: "quote", label: "명언 인용" },
+  { id: "spotlight", label: "스포트라이트" },
+  { id: "vintage", label: "빈티지" },
+  { id: "neon-city", label: "네온 시티" },
+  { id: "paper", label: "카톡(Chat)" },
+  { id: "comic", label: "TikTok" },
+  { id: "minimal-white", label: "Album Cover" },
+  { id: "typewriter", label: "iOS 알림" },
+  { id: "bokeh", label: "보케" },
 ];
 
 const EFFECTS = [
@@ -197,31 +212,31 @@ const TRANSITIONS = [
 ];
 
 // Render grids
-document.getElementById("templates-grid").innerHTML = TEMPLATES.map(t =>
+document.getElementById("templates-grid").innerHTML = TEMPLATES.map(({ id, label }) =>
   `<div class="card">
-    <video src="./videos/template-${t}.mp4" controls loop muted></video>
-    <div class="label">${t}</div>
+    <video src="./videos/template-${id}.mp4" controls loop muted></video>
+    <div class="label">${label}</div>
   </div>`
 ).join("");
 
 document.getElementById("effects-grid").innerHTML = EFFECTS.map(({ id, ko }) =>
   `<div class="card">
     <video src="./videos/effect-${id}.mp4" controls loop muted></video>
-    <div class="label">${id}<span class="ko">${ko}</span></div>
+    <div class="label">${ko}</div>
   </div>`
 ).join("");
 
 document.getElementById("subtitles-grid").innerHTML = SUBTITLES.map(({ id, ko }) =>
   `<div class="card">
     <video src="./videos/subtitle-${id}.mp4" controls loop muted></video>
-    <div class="label">${id}<span class="ko">${ko}</span></div>
+    <div class="label">${ko}</div>
   </div>`
 ).join("");
 
 document.getElementById("transitions-grid").innerHTML = TRANSITIONS.map(({ id, ko }) =>
   `<div class="card">
     <video src="./videos/transition-${id}.mp4" controls loop muted></video>
-    <div class="label">${id}<span class="ko">${ko}</span></div>
+    <div class="label">${ko}</div>
   </div>`
 ).join("");
 

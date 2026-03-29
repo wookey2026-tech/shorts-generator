@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Template Video Gallery</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #111;
+      color: #eee;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 24px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 1.5rem;
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #1a1a1a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .card video {
+      width: 100%;
+      display: block;
+    }
+    .card .name {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: #aaa;
+      text-align: center;
+      border-top: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>Shorts Template Videos (20)</h1>
+  <div class="grid" id="grid"></div>
+  <script>
+    const templates = [
+      "capcut-bold", "canva-clean", "news-flash", "cinematic",
+      "full-text", "filmstrip", "polaroid", "retro-vhs",
+      "magazine", "gradient-wave", "minimal-dark", "quote",
+      "spotlight", "vintage", "neon-city", "paper",
+      "comic", "minimal-white", "typewriter", "bokeh",
+    ];
+    const grid = document.getElementById("grid");
+    templates.forEach((t) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <video src="./videos/template-${t}.mp4" controls loop muted></video>
+        <div class="name">${t}</div>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
