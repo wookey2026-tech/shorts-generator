@@ -1,8 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import type { CameraPreset } from "@/lib/camera-detect";
-export type { CameraPreset } from "@/lib/camera-detect";
-export { detectCameraPreset, CAMERA_PRESETS } from "@/lib/camera-detect";
+import type { CameraPreset } from "../../lib/camera-detect";
+export type { CameraPreset } from "../../lib/camera-detect";
+export { detectCameraPreset, CAMERA_PRESETS } from "../../lib/camera-detect";
 
 type Props = {
   imageUrl: string;
