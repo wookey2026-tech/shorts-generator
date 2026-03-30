@@ -40,7 +40,15 @@ export async function ensureBundle() {
   if (bundleLocation) return bundleLocation;
   bundleLocation = await bundle({
     entryPoint: path.resolve(process.cwd(), "src/remotion/index.ts"),
-    webpackOverride: (config) => config,
+    webpackOverride: (config) => {
+      config.resolve = config.resolve || {};
+      config.resolve.alias = {
+        ...(config.resolve.alias || {}),
+        "@": path.resolve(process.cwd(), "src"),
+      };
+      return config;
+    },
+    publicDir: path.resolve(process.cwd(), "public"),
   });
   return bundleLocation;
 }
@@ -62,7 +70,7 @@ export async function parseRenderFormData(formData: FormData): Promise<RenderReq
     const bgmPath = path.join(uploadDir, `bgm.${ext}`);
     const buffer = Buffer.from(await bgmFile.arrayBuffer());
     await fs.writeFile(bgmPath, buffer);
-    bgmUrl = `file://${bgmPath}`;
+    bgmUrl = bgmPath;
   }
 
   const slidesJson = formData.get("slides") as string;
@@ -83,7 +91,7 @@ export async function parseRenderFormData(formData: FormData): Promise<RenderReq
         const filepath = path.join(uploadDir, filename);
         const buffer = Buffer.from(await imageFile.arrayBuffer());
         await fs.writeFile(filepath, buffer);
-        imageUrl = `file://${filepath}`;
+        imageUrl = filepath;
       }
 
       return {
@@ -120,19 +128,17 @@ export async function renderShortsVideo(
   const bundlePublic = path.join(serveUrl, "public");
   await fs.mkdir(bundlePublic, { recursive: true });
   for (const slide of payload.slides) {
-    if (slide.imageUrl.startsWith("file://")) {
-      const filePath = slide.imageUrl.replace("file://", "");
-      const filename = path.basename(filePath);
+    if (slide.imageUrl && slide.imageUrl.startsWith("/tmp/")) {
+      const filename = path.basename(slide.imageUrl);
       const dest = path.join(bundlePublic, filename);
-      try { await fs.copyFile(filePath, dest); } catch {}
+      try { await fs.copyFile(slide.imageUrl, dest); } catch {}
       slide.imageUrl = `/public/${filename}`;
     }
   }
-  if (payload.bgmUrl.startsWith("file://")) {
-    const filePath = payload.bgmUrl.replace("file://", "");
-    const filename = path.basename(filePath);
+  if (payload.bgmUrl && payload.bgmUrl.startsWith("/tmp/")) {
+    const filename = path.basename(payload.bgmUrl);
     const dest = path.join(bundlePublic, filename);
-    try { await fs.copyFile(filePath, dest); } catch {}
+    try { await fs.copyFile(payload.bgmUrl, dest); } catch {}
     payload.bgmUrl = `/public/${filename}`;
   }
   const inputProps = {
