@@ -153,10 +153,13 @@ export async function renderShortsVideo(
     subtitlePosition: payload.subtitlePosition,
   };
 
+  const chromiumExecutable = process.env.REMOTION_CHROME_EXECUTABLE_PATH || undefined;
+
   const composition = await selectComposition({
     serveUrl,
     id: "ShortsVideo",
     inputProps,
+    chromiumOptions: chromiumExecutable ? { executablePath: chromiumExecutable } : undefined,
   });
 
   const outputPath = path.join(payload.renderDir, `${payload.requestId}.mp4`);
@@ -168,6 +171,7 @@ export async function renderShortsVideo(
     outputLocation: outputPath,
     inputProps,
     onProgress,
+    chromiumOptions: chromiumExecutable ? { executablePath: chromiumExecutable } : undefined,
   });
 
   return { outputPath, serveUrl };
