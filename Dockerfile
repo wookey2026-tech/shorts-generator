@@ -38,7 +38,7 @@ COPY . .
 # Build Next.js
 RUN npm run build
 
-EXPOSE 3000
+EXPOSE 8080
 
 ENV NODE_OPTIONS="--max-old-space-size=1536"
 ENV PORT=3000
