@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
     "remotion:preview": "remotion preview src/remotion/index.ts"
   },
   "dependencies": {
@@ -24,6 +24,7 @@
     "react-dom": "^18.3.0",
     "remotion": "^4.0.438",
     "three": "^0.160.1",
+    "tsx": "^4.21.0",
     "uuid": "^10.0.0"
   },
   "devDependencies": {
