@@ -130,7 +130,7 @@ function extractSubtitleFromPrompt(prompt: string): string {
   return subtitle.trim().replace(/^[,\s]+|[,\s]+$/g, "");
 }
 
-const EMPTY_SLIDES: SlideInput[] = Array.from({ length: 5 }, () => ({
+const createEmptySlide = (): SlideInput => ({
   image: null,
   imagePreview: "",
   prompt: "",
@@ -138,7 +138,9 @@ const EMPTY_SLIDES: SlideInput[] = Array.from({ length: 5 }, () => ({
   durationSec: 3,
   ttsUrl: "",
   cameraPreset: "auto" as const,
-}));
+});
+
+const EMPTY_SLIDES: SlideInput[] = Array.from({ length: 5 }, createEmptySlide);
 
 export function ShortsGenerator() {
   const [slides, setSlides] = useState<SlideInput[]>(EMPTY_SLIDES);
@@ -333,6 +335,20 @@ export function ShortsGenerator() {
 
   const hasContent = slides.some((s) => s.subtitle.trim() || s.image);
   const totalDuration = slides.reduce((acc, s) => acc + s.durationSec, 0);
+
+  const addSlide = useCallback(() => {
+    setSlides((prev) => [...prev, createEmptySlide()]);
+  }, []);
+
+  const removeSlide = useCallback((index: number) => {
+    setSlides((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = [...prev];
+      if (next[index].imagePreview) URL.revokeObjectURL(next[index].imagePreview);
+      next.splice(index, 1);
+      return next;
+    });
+  }, []);
 
   const getRenderStatusLabel = (status: string) => {
     switch (status) {
@@ -647,10 +663,17 @@ export function ShortsGenerator() {
           {/* 5. Slides */}
           <section>
             <div className="flex justify-between items-center mb-3">
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">
-                슬라이드 ({slides.filter((s) => s.subtitle.trim() || s.image).length}/5)
-              </h2>
-              <span className="text-xs text-gray-500">총 {totalDuration}초</span>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">
+                  슬라이드 ({slides.filter((s) => s.subtitle.trim() || s.image).length}/{slides.length})
+                </h2>
+                <button
+                  onClick={addSlide}
+                  className="w-6 h-6 rounded-md bg-indigo-600/20 border border-indigo-500/50 text-indigo-400 text-sm font-bold hover:bg-indigo-600/40 transition-all flex items-center justify-center"
+                  title="슬라이드 추가"
+                >+</button>
+              </div>
+              <span className="text-xs text-gray-500">총 {totalDuration}초 · {slides.length}장</span>
             </div>
             <div className="space-y-3">
               {slides.map((slide, i) => {
@@ -696,6 +719,13 @@ export function ShortsGenerator() {
                             placeholder="자막을 입력하세요"
                             className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 transition-colors"
                           />
+                          {slides.length > 1 && (
+                            <button
+                              onClick={() => removeSlide(i)}
+                              className="w-7 h-7 flex-shrink-0 rounded-md bg-red-900/20 border border-red-800/50 text-red-400 text-xs hover:bg-red-900/40 transition-all flex items-center justify-center"
+                              title="슬라이드 삭제"
+                            >✕</button>
+                          )}
                         </div>
                       </div>
                     </div>
