@@ -159,7 +159,7 @@ export async function renderShortsVideo(
     serveUrl,
     id: "ShortsVideo",
     inputProps,
-    chromiumOptions: chromiumExecutable ? { executablePath: chromiumExecutable } : undefined,
+    browserExecutable: chromiumExecutable,
   });
 
   const outputPath = path.join(payload.renderDir, `${payload.requestId}.mp4`);
@@ -171,7 +171,7 @@ export async function renderShortsVideo(
     outputLocation: outputPath,
     inputProps,
     onProgress,
-    chromiumOptions: chromiumExecutable ? { executablePath: chromiumExecutable } : undefined,
+    browserExecutable: chromiumExecutable,
   });
 
   return { outputPath, serveUrl };

@@ -40,4 +40,7 @@ RUN npm run build
 
 EXPOSE 3000
 
-CMD ["npm", "start"]
+ENV NODE_OPTIONS="--max-old-space-size=1536"
+ENV PORT=3000
+
+CMD ["npx", "next", "start", "-H", "0.0.0.0", "-p", "3000"]
