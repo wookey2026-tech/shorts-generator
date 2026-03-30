@@ -115,6 +115,26 @@ export async function renderShortsVideo(
   onProgress?: (progress: RenderMediaProgress) => void
 ) {
   const serveUrl = await ensureBundle();
+
+  // Copy uploaded files into bundle's public dir so Remotion can serve them
+  const bundlePublic = path.join(serveUrl, "public");
+  await fs.mkdir(bundlePublic, { recursive: true });
+  for (const slide of payload.slides) {
+    if (slide.imageUrl.startsWith("file://")) {
+      const filePath = slide.imageUrl.replace("file://", "");
+      const filename = path.basename(filePath);
+      const dest = path.join(bundlePublic, filename);
+      try { await fs.copyFile(filePath, dest); } catch {}
+      slide.imageUrl = `/public/${filename}`;
+    }
+  }
+  if (payload.bgmUrl.startsWith("file://")) {
+    const filePath = payload.bgmUrl.replace("file://", "");
+    const filename = path.basename(filePath);
+    const dest = path.join(bundlePublic, filename);
+    try { await fs.copyFile(filePath, dest); } catch {}
+    payload.bgmUrl = `/public/${filename}`;
+  }
   const inputProps = {
     slides: payload.slides,
     template: payload.template,
