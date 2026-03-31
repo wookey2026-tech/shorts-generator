@@ -1,0 +1,372 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1774845438205,
+  "projectRoot": "/home/daniel/shorts-generator",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "next",
+        "version": "14.2.0",
+        "category": "fullstack"
+      },
+      {
+        "name": "react",
+        "version": "18.3.0",
+        "category": "frontend"
+      },
+      {
+        "name": "react-dom",
+        "version": "18.3.0",
+        "category": "frontend"
+      }
+    ],
+    "packageManager": "npm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "npm run build",
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": "npm run dev",
+    "scripts": {
+      "dev": "next dev",
+      "build": "next build",
+      "start": "next start",
+      "remotion:preview": "remotion preview src/remotion/index.ts"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": "type-based"
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs",
+      "public",
+      "scripts",
+      "src"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 7,
+      "lastAccessed": 1774845438152,
+      "keyFiles": [
+        "camera-presets.md",
+        "reference-effects-analysis.md",
+        "remotion-threejs.md",
+        "remotion-transitions.md",
+        "subtitle-effects.md"
+      ]
+    },
+    "out": {
+      "path": "out",
+      "purpose": "Build output",
+      "fileCount": 0,
+      "lastAccessed": 1774845438155,
+      "keyFiles": []
+    },
+    "public": {
+      "path": "public",
+      "purpose": "Public files",
+      "fileCount": 5,
+      "lastAccessed": 1774845438172,
+      "keyFiles": [
+        "effect-gallery.html",
+        "gallery.html",
+        "test-gallery.html",
+        "test-tts-sample.mp3",
+        "video-gallery.html"
+      ]
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 10,
+      "lastAccessed": 1774845438179,
+      "keyFiles": [
+        "effect-gallery.html",
+        "gallery.html",
+        "generate-effect-videos.ts",
+        "generate-gallery.ts",
+        "generate-subtitle-videos.ts"
+      ]
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 0,
+      "lastAccessed": 1774845438181,
+      "keyFiles": []
+    },
+    "src/app": {
+      "path": "src/app",
+      "purpose": "Application code",
+      "fileCount": 4,
+      "lastAccessed": 1774845438185,
+      "keyFiles": [
+        "globals.css",
+        "layout.tsx",
+        "not-found.tsx"
+      ]
+    },
+    "src/components": {
+      "path": "src/components",
+      "purpose": "UI components",
+      "fileCount": 2,
+      "lastAccessed": 1774845438187,
+      "keyFiles": [
+        "ShortsGenerator.tsx",
+        "VideoPreview.tsx"
+      ]
+    },
+    "src/lib": {
+      "path": "src/lib",
+      "purpose": "Library code",
+      "fileCount": 1,
+      "lastAccessed": 1774845438188,
+      "keyFiles": [
+        "camera-detect.ts"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "src/components/VideoPreview.tsx",
+      "accessCount": 53,
+      "lastAccessed": 1774902584918,
+      "type": "file"
+    },
+    {
+      "path": "src/components/ShortsGenerator.tsx",
+      "accessCount": 28,
+      "lastAccessed": 1774900227015,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/subtitles/SubtitleRenderer.tsx",
+      "accessCount": 20,
+      "lastAccessed": 1774902511279,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/ShortsVideo.tsx",
+      "accessCount": 17,
+      "lastAccessed": 1774902576542,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/capcut-bold.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902665115,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/cinematic.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902665684,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/full-text.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902667303,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/filmstrip.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902668311,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/polaroid.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902669096,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/retro-vhs.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902699663,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/magazine.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902700419,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/gradient-wave.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902701816,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/minimal-dark.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902703547,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/spotlight.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902705402,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/vintage.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902706353,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/neon-city.tsx",
+      "accessCount": 6,
+      "lastAccessed": 1774902708043,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/bokeh.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1774902693100,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates",
+      "accessCount": 4,
+      "lastAccessed": 1774902610168,
+      "type": "directory"
+    },
+    {
+      "path": "Dockerfile",
+      "accessCount": 3,
+      "lastAccessed": 1774849405011,
+      "type": "file"
+    },
+    {
+      "path": "src/lib/server/rendering.ts",
+      "accessCount": 3,
+      "lastAccessed": 1774865760862,
+      "type": "file"
+    },
+    {
+      "path": "src/components/SubtitleDragOverlay.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1774868055456,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/canva-clean.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1774902615224,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/news-flash.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1774902615842,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/quote.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1774902623798,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/paper.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1774902626347,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/typewriter.tsx",
+      "accessCount": 3,
+      "lastAccessed": 1774902628517,
+      "type": "file"
+    },
+    {
+      "path": "package.json",
+      "accessCount": 2,
+      "lastAccessed": 1774849399730,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/SubtitleDragHandle.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1774869697302,
+      "type": "file"
+    },
+    {
+      "path": "src/components",
+      "accessCount": 1,
+      "lastAccessed": 1774849766866,
+      "type": "directory"
+    },
+    {
+      "path": "",
+      "accessCount": 1,
+      "lastAccessed": 1774866483863,
+      "type": "directory"
+    },
+    {
+      "path": "src/remotion/templates/comic.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1774902627401,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/minimal-white.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1774902628177,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/starwars-crawl.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1774902630637,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/cube-3d.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1774902631146,
+      "type": "file"
+    },
+    {
+      "path": "src/remotion/templates/particle-text.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1774902631653,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

@@ -15,8 +15,12 @@ export const SlideTypewriter: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, prompt }) => {
+}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 

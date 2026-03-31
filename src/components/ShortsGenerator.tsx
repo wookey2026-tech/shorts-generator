@@ -16,6 +16,10 @@ type SlideInput = {
   durationSec: number;
   ttsUrl: string;
   cameraPreset: CameraPreset | "auto";
+  subtitleX: number;
+  subtitleY: number;
+  subtitleFontSize: number;
+  subtitleColor: string;
 };
 
 const TEMPLATES: { id: TemplateId; name: string; desc: string; color: string }[] = [
@@ -138,6 +142,10 @@ const createEmptySlide = (): SlideInput => ({
   durationSec: 3,
   ttsUrl: "",
   cameraPreset: "auto" as const,
+  subtitleX: 540,
+  subtitleY: -1,
+  subtitleFontSize: 72,
+  subtitleColor: "#ffffff",
 });
 
 const EMPTY_SLIDES: SlideInput[] = Array.from({ length: 5 }, createEmptySlide);
@@ -159,6 +167,9 @@ export function ShortsGenerator() {
   const [renderStatus, setRenderStatus] = useState("idle");
   const [voiceName, setVoiceName] = useState("ko-KR-Wavenet-A");
   const [error, setError] = useState("");
+  const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
+  const [subtitleRotation, setSubtitleRotation] = useState(0);
+  const [editMode, setEditMode] = useState(false);
 
   const handleImageChange = useCallback((index: number, file: File | null) => {
     if (!file) return;
@@ -239,7 +250,7 @@ export function ShortsGenerator() {
   const handleDrop = useCallback((index: number, e: React.DragEvent) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    if (file?.type.startsWith("image/")) handleImageChange(index, file);
+    if (file?.type.startsWith("image/") || file?.type.startsWith("video/")) handleImageChange(index, file);
   }, [handleImageChange]);
 
   const handleBgmChange = useCallback((file: File | null) => {
@@ -329,12 +340,26 @@ export function ShortsGenerator() {
       prompt: s.subtitle,
       durationSec: s.durationSec,
       ttsUrl: s.ttsUrl || undefined,
+      subtitleX: s.subtitleX,
+      subtitleY: s.subtitleY,
+      subtitleFontSize: s.subtitleFontSize,
+      subtitleColor: s.subtitleColor,
     })),
     [slides]
   );
 
   const hasContent = slides.some((s) => s.subtitle.trim() || s.image);
   const totalDuration = slides.reduce((acc, s) => acc + s.durationSec, 0);
+
+  const selectedSlide = slides[selectedSlideIndex] || slides[0];
+
+  const updateSlideSubtitle = useCallback((index: number, updates: Partial<Pick<SlideInput, "subtitleX" | "subtitleY" | "subtitleFontSize" | "subtitleColor">>) => {
+    setSlides((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], ...updates };
+      return next;
+    });
+  }, []);
 
   const addSlide = useCallback(() => {
     setSlides((prev) => [...prev, createEmptySlide()]);
@@ -348,7 +373,8 @@ export function ShortsGenerator() {
       next.splice(index, 1);
       return next;
     });
-  }, []);
+    setSelectedSlideIndex((prev) => Math.min(prev, slides.length - 2));
+  }, [slides.length]);
 
   const getRenderStatusLabel = (status: string) => {
     switch (status) {
@@ -466,9 +492,9 @@ export function ShortsGenerator() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-5">
-        {/* Left: Input */}
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5 lg:h-[calc(100vh-4rem)]">
+        {/* Left: Input — 독립 스크롤, 스크롤바 숨김 */}
+        <div className="space-y-6 lg:overflow-y-auto" style={{ scrollbarWidth: "none" }}>
           {/* 1. Templates */}
           <section>
             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
@@ -681,7 +707,7 @@ export function ShortsGenerator() {
                   ? (slide.subtitle ? detectCameraPreset(slide.subtitle) : "ken-burns")
                   : slide.cameraPreset;
                 return (
-                  <div key={i} className="bg-gray-800/50 rounded-xl p-3 border border-gray-700 space-y-2">
+                  <div key={i} onClick={() => setSelectedSlideIndex(i)} className={`rounded-xl p-3 border space-y-2 cursor-pointer transition-all ${selectedSlideIndex === i ? "bg-indigo-900/20 border-indigo-500/50" : "bg-gray-800/50 border-gray-700 hover:border-gray-600"}`}>
                     <div className="flex gap-3 items-center">
                       {/* Image upload */}
                       <div
@@ -693,7 +719,7 @@ export function ShortsGenerator() {
                         onClick={() => {
                           const input = document.createElement("input");
                           input.type = "file";
-                          input.accept = "image/*";
+                          input.accept = "image/*,video/*";
                           input.onchange = (e) => {
                             const file = (e.target as HTMLInputElement).files?.[0];
                             handleImageChange(i, file || null);
@@ -809,8 +835,23 @@ export function ShortsGenerator() {
         </div>
 
         {/* Right: Preview */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">미리보기</h2>
+        <div className="lg:overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+          {/* 헤더: 재생/편집 토글 + 슬라이드 번호 */}
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-1 bg-gray-800/30 border border-gray-700/50 rounded-lg p-0.5">
+              <button onClick={() => setEditMode(false)}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 ${!editMode ? "bg-gray-700 text-white" : "text-gray-500 hover:text-gray-300"}`}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21" /></svg>
+                재생
+              </button>
+              <button onClick={() => setEditMode(true)}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 ${editMode ? "bg-indigo-600 text-white" : "text-gray-500 hover:text-gray-300"}`}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                편집
+              </button>
+            </div>
+            <span className="text-[10px] text-gray-500">슬라이드 {selectedSlideIndex + 1} · {totalDuration}초</span>
+          </div>
           <div className="bg-gray-800/50 rounded-xl border border-gray-700 overflow-hidden">
             <VideoPreview
               slides={previewSlides}
@@ -818,9 +859,62 @@ export function ShortsGenerator() {
               subtitleStyle={subtitleStyle}
               transition={transition}
               effect={effect}
+              subtitleRotation={subtitleRotation}
+              selectedSlideIndex={selectedSlideIndex}
+              onSubtitleMove={(nx, ny) => updateSlideSubtitle(selectedSlideIndex, { subtitleX: nx, subtitleY: ny })}
+              onSubtitleResize={(fs) => updateSlideSubtitle(selectedSlideIndex, { subtitleFontSize: fs })}
+              onSubtitleRotate={(deg) => setSubtitleRotation(deg)}
+              editMode={editMode}
             />
           </div>
-          <p className="text-xs text-gray-600 mt-2 text-center">1080 x 1920 (9:16) &bull; 30fps &bull; {totalDuration}초</p>
+
+          {/* 자막 스타일 */}
+          <div className="mt-3 bg-gray-800/50 rounded-xl border border-gray-700 p-3 space-y-2">
+            {/* 크기 + 회전 — 한 줄, 동일 너비 */}
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] text-gray-500 w-5 flex-shrink-0">크기</span>
+                <input type="range" min={24} max={160} value={selectedSlide.subtitleFontSize}
+                  onChange={(e) => updateSlideSubtitle(selectedSlideIndex, { subtitleFontSize: Number(e.target.value) })}
+                  onWheel={(e) => e.currentTarget.blur()}
+                  className="flex-1 h-1 bg-gray-700 rounded-full appearance-none cursor-pointer accent-indigo-500 min-w-0" />
+                <span className="text-[10px] text-indigo-400 font-mono w-6 text-right flex-shrink-0">{selectedSlide.subtitleFontSize}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] text-gray-500 w-5 flex-shrink-0">회전</span>
+                <input type="range" min={-45} max={45} value={subtitleRotation}
+                  onChange={(e) => setSubtitleRotation(Number(e.target.value))}
+                  onWheel={(e) => e.currentTarget.blur()}
+                  className="flex-1 h-1 bg-gray-700 rounded-full appearance-none cursor-pointer accent-indigo-500 min-w-0" />
+                <span className="text-[10px] text-indigo-400 font-mono w-6 text-right flex-shrink-0">{subtitleRotation}°</span>
+              </div>
+            </div>
+
+            {/* 색상 + 전체 적용 — 한 줄 */}
+            <div className="flex items-center gap-1.5">
+              {["#ffffff", "#FFD700", "#00FF88", "#FF6B6B", "#00D4FF", "#FF69B4", "#000000"].map((c) => (
+                <button key={c}
+                  onClick={() => updateSlideSubtitle(selectedSlideIndex, { subtitleColor: c })}
+                  className={`w-5 h-5 rounded-sm transition-all ${selectedSlide.subtitleColor.toUpperCase() === c.toUpperCase() ? "ring-2 ring-indigo-400 ring-offset-1 ring-offset-gray-900" : "ring-1 ring-gray-700"}`}
+                  style={{ backgroundColor: c }} />
+              ))}
+              <label className="w-5 h-5 rounded-sm ring-1 ring-gray-700 cursor-pointer overflow-hidden relative flex-shrink-0">
+                <div className="absolute inset-0" style={{ background: "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)" }} />
+                <input type="color" value={selectedSlide.subtitleColor}
+                  onChange={(e) => updateSlideSubtitle(selectedSlideIndex, { subtitleColor: e.target.value })}
+                  className="absolute inset-0 opacity-0 cursor-pointer" />
+              </label>
+              <button
+                onClick={() => {
+                  const { subtitleX, subtitleY, subtitleFontSize: fs, subtitleColor: sc } = selectedSlide;
+                  setSlides((prev) => prev.map((s) => ({ ...s, subtitleX, subtitleY, subtitleFontSize: fs, subtitleColor: sc })));
+                }}
+                className="ml-auto px-2 py-0.5 rounded text-[10px] font-medium bg-gray-700/50 border border-gray-600 text-gray-500 hover:text-white hover:border-indigo-500 transition-all flex-shrink-0"
+              >
+                전체적용
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

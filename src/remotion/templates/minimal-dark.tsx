@@ -15,10 +15,15 @@ export const SlideMinimalDark: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, prompt,
+  slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt,
+  subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#0d0d0d", overflow: "hidden" }}>
@@ -35,8 +40,8 @@ export const SlideMinimalDark: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={72}
-        color="#fff"
+        fontSize={subtitleFontSize || 72}
+        color={subtitleColor || "#fff"}
         position="bottom"
         fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
         strokeWidth={8}
@@ -44,6 +49,10 @@ export const SlideMinimalDark: React.FC<{
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
         pixelY={subtitlePixelY}
+        pixelX={subtitlePixelX}
+        editMode={subtitleEditMode}
+        onMove={onSubtitleMove}
+        onResize={onSubtitleResize}
       />
     </AbsoluteFill>
   );

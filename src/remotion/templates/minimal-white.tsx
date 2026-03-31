@@ -13,8 +13,12 @@ export const SlideMinimalWhite: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
-}> = ({ imageUrl, text, prompt }) => {
+}> = ({ imageUrl, text, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 

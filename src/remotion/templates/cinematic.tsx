@@ -16,7 +16,11 @@ export const SlideCinematic: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
-}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY }) => {
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
+}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames, width } = useVideoConfig();
 
@@ -68,6 +72,10 @@ export const SlideCinematic: React.FC<{
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
         pixelY={subtitlePixelY}
+        pixelX={subtitlePixelX}
+        editMode={subtitleEditMode}
+        onMove={onSubtitleMove}
+        onResize={onSubtitleResize}
       />
     </AbsoluteFill>
   );

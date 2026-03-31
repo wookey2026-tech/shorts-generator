@@ -16,9 +16,14 @@ export const SlideVintage: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX,
+  subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
   const frame = useCurrentFrame();
 
@@ -64,8 +69,8 @@ export const SlideVintage: React.FC<{
       <SubtitleRenderer
         text={text}
         style={subtitleStyle as SubtitleStyle}
-        fontSize={72}
-        color="#f5e6d0"
+        fontSize={subtitleFontSize || 72}
+        color={subtitleColor || "#f5e6d0"}
         position="bottom"
         fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
         strokeWidth={16}
@@ -74,6 +79,10 @@ export const SlideVintage: React.FC<{
         delaySec={subtitleDelay}
         rotation={subtitleRotation}
         pixelY={subtitlePixelY}
+        pixelX={subtitlePixelX}
+        editMode={subtitleEditMode}
+        onMove={onSubtitleMove}
+        onResize={onSubtitleResize}
       />
     </AbsoluteFill>
   );

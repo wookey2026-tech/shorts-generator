@@ -98,7 +98,7 @@ async function main() {
       codec: "h264",
       outputLocation: outputPath,
       inputProps,
-      concurrency: 2,
+      concurrency: 1,
       chromiumOptions: { gl: "angle" },
     });
   }

@@ -59,7 +59,11 @@ export const SlideStarwarsCrawl: React.FC<{
   prompt?: string; subtitleFontSize?: number; subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top"; slideIndex?: number;
   subtitleDelay?: number; subtitleRotation?: number; subtitlePixelY?: number | null;
-}> = ({ text }) => {
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
+}> = ({ text, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const { width, height, durationInFrames } = useVideoConfig();
   const frame = useCurrentFrame();
   const textY = interpolate(frame, [0, durationInFrames], [120, -30]);

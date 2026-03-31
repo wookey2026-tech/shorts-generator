@@ -172,6 +172,7 @@ export async function renderShortsVideo(
     inputProps,
     onProgress,
     browserExecutable: chromiumExecutable,
+    timeoutInMilliseconds: 120000,
   });
 
   return { outputPath, serveUrl };

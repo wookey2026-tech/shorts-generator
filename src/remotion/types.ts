@@ -4,6 +4,10 @@ export type Slide = {
   prompt: string;
   durationSec: number;
   ttsUrl?: string;
+  subtitleX?: number;
+  subtitleY?: number;
+  subtitleFontSize?: number;
+  subtitleColor?: string;
 };
 
 export type TemplateId =
@@ -50,4 +54,8 @@ export type ShortsProps = {
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  editMode?: boolean;
+  editSlideIndex?: number;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
 };

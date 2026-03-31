@@ -98,7 +98,7 @@ async function main() {
       codec: "h264",
       outputLocation: outputPath,
       inputProps: props,
-      concurrency: 2,
+      concurrency: 1,
     });
 
     console.log(`     -> ${outputPath}`);

@@ -69,7 +69,11 @@ export const SlideCube3D: React.FC<{
   prompt?: string; subtitleFontSize?: number; subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top"; slideIndex?: number;
   subtitleDelay?: number; subtitleRotation?: number; subtitlePixelY?: number | null;
-}> = ({ text }) => {
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
+}> = ({ text, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const { width, height } = useVideoConfig();
   const frame = useCurrentFrame();
   const textOpacity = interpolate(frame, [10, 25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });

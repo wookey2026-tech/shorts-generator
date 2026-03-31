@@ -18,10 +18,15 @@ export const SlidePolaroid: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
 }> = ({
   imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
-  subtitleDelay, subtitleRotation, subtitlePixelY, prompt,
+  subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt,
+  subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -60,14 +65,18 @@ export const SlidePolaroid: React.FC<{
             <SubtitleRenderer
               text={text}
               style={subtitleStyle as SubtitleStyle}
-              fontSize={42}
-              color="#333"
+              fontSize={subtitleFontSize || 42}
+              color={subtitleColor || "#333"}
               position="center"
               fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
               strokeWidth={0}
               delaySec={subtitleDelay}
               rotation={subtitleRotation}
               pixelY={subtitlePixelY}
+              pixelX={subtitlePixelX}
+              editMode={subtitleEditMode}
+              onMove={onSubtitleMove}
+              onResize={onSubtitleResize}
             />
           </div>
         </div>

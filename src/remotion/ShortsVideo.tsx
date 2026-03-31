@@ -73,6 +73,11 @@ const templateComponents: Record<TemplateId, React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
+  onSubtitleRotate?: (deg: number) => void;
 }>> = {
   "capcut-bold": SlideCapcutBold,
   "canva-clean": SlideCanvaClean,
@@ -114,6 +119,10 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
   subtitleDelay,
   subtitleRotation,
   subtitlePixelY,
+  editMode,
+  editSlideIndex,
+  onSubtitleMove,
+  onSubtitleResize,
 }) => {
   const SlideComponent = templateComponents[template];
   const { fps, durationInFrames } = useVideoConfig();
@@ -122,15 +131,18 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
   return (
     <AbsoluteFill style={{ backgroundColor: bgColor }}>
       {bgmUrl && (
-        <Audio
-          src={bgmUrl}
-          loop
-          volume={(f) => {
-            const fadeIn = interpolate(f, [0, fps], [0, bgmVolume], { extrapolateRight: "clamp" });
-            const fadeOut = interpolate(f, [durationInFrames - fps * 2, durationInFrames], [bgmVolume, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-            return Math.min(fadeIn, fadeOut);
-          }}
-        />
+        <Sequence from={0} durationInFrames={durationInFrames}>
+          <Audio
+            src={bgmUrl}
+            loop
+            endAt={durationInFrames}
+            volume={(f) => {
+              const fadeIn = interpolate(f, [0, fps], [0, bgmVolume], { extrapolateRight: "clamp" });
+              const fadeOut = interpolate(f, [durationInFrames - fps * 2, durationInFrames], [bgmVolume, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+              return Math.min(fadeIn, fadeOut);
+            }}
+          />
+        </Sequence>
       )}
       {/* Per-slide TTS audio - each wrapped in Sequence for correct timing */}
       {slides.map((s, i) => {
@@ -158,13 +170,17 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
                     text={s.text}
                     subtitleStyle={subtitleStyle}
                     prompt={s.prompt}
-                    subtitleFontSize={subtitleFontSize}
-                    subtitleColor={subtitleColor}
+                    subtitleFontSize={s.subtitleFontSize ?? subtitleFontSize}
+                    subtitleColor={s.subtitleColor ?? subtitleColor}
                     subtitlePosition={subtitlePosition}
                     slideIndex={i}
                     subtitleDelay={subtitleDelay}
                     subtitleRotation={subtitleRotation}
-                    subtitlePixelY={subtitlePixelY}
+                    subtitlePixelY={s.subtitleY != null && s.subtitleY >= 0 ? s.subtitleY : subtitlePixelY}
+                    subtitlePixelX={s.subtitleX != null && s.subtitleX !== 540 ? s.subtitleX : undefined}
+                    subtitleEditMode={editMode && editSlideIndex === i}
+                    onSubtitleMove={onSubtitleMove}
+                    onSubtitleResize={onSubtitleResize}
                   />
                 </EffectRenderer>
               </TransitionSeries.Sequence>

@@ -25,9 +25,14 @@ export const SlideCapcutBold: React.FC<{
   subtitleDelay?: number;
   subtitleRotation?: number;
   subtitlePixelY?: number | null;
+  subtitlePixelX?: number | null;
+  subtitleEditMode?: boolean;
+  onSubtitleMove?: (x: number, y: number) => void;
+  onSubtitleResize?: (fontSize: number) => void;
 }> = ({
   imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
-  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY,
+  slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX,
+  subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
   const frame = useCurrentFrame();
   const overlayGradient = OVERLAY_GRADIENTS[slideIndex % OVERLAY_GRADIENTS.length];
@@ -39,8 +44,8 @@ export const SlideCapcutBold: React.FC<{
         <SubtitleRenderer
           text={text}
           style={subtitleStyle as SubtitleStyle}
-          fontSize={72}
-          color="#fff"
+          fontSize={subtitleFontSize || 72}
+          color={subtitleColor || "#fff"}
           position="bottom"
           fontFamily="'Pretendard Variable', 'Pretendard', sans-serif"
           strokeWidth={16}
@@ -48,6 +53,10 @@ export const SlideCapcutBold: React.FC<{
           delaySec={subtitleDelay}
           rotation={subtitleRotation}
           pixelY={subtitlePixelY}
+          pixelX={subtitlePixelX}
+          editMode={subtitleEditMode}
+          onMove={onSubtitleMove}
+          onResize={onSubtitleResize}
         />
         <AbsoluteFill style={{ justifyContent: "flex-end" }}>
           <div style={{ height: 6, background: "linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3)", opacity: interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" }) }} />
