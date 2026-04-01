@@ -17,6 +17,7 @@ export type RenderRequestPayload = {
   bgmUrl: string;
   slides: Array<{
     imageUrl: string;
+    videoUrl?: string;
     text: string;
     prompt: string;
     durationSec: number;
@@ -78,12 +79,15 @@ export async function parseRenderFormData(formData: FormData): Promise<RenderReq
     text: string;
     prompt: string;
     hasImage: boolean;
+    hasVideo: boolean;
     durationSec: number;
   }>;
 
   const slides = await Promise.all(
     slidesData.map(async (slide, index) => {
       let imageUrl = "";
+      let videoUrl: string | undefined;
+
       const imageFile = formData.get(`image_${index}`) as File | null;
       if (imageFile && slide.hasImage) {
         const ext = imageFile.name.split(".").pop() || "jpg";
@@ -94,8 +98,19 @@ export async function parseRenderFormData(formData: FormData): Promise<RenderReq
         imageUrl = filepath;
       }
 
+      const videoFile = formData.get(`video_${index}`) as File | null;
+      if (videoFile && slide.hasVideo) {
+        const ext = videoFile.name.split(".").pop() || "mp4";
+        const filename = `${uuid()}.${ext}`;
+        const filepath = path.join(uploadDir, filename);
+        const buffer = Buffer.from(await videoFile.arrayBuffer());
+        await fs.writeFile(filepath, buffer);
+        videoUrl = filepath;
+      }
+
       return {
         imageUrl,
+        videoUrl,
         text: slide.text,
         prompt: slide.prompt || "",
         durationSec: slide.durationSec || 3,
@@ -133,6 +148,12 @@ export async function renderShortsVideo(
       const dest = path.join(bundlePublic, filename);
       try { await fs.copyFile(slide.imageUrl, dest); } catch {}
       slide.imageUrl = `/public/${filename}`;
+    }
+    if (slide.videoUrl && slide.videoUrl.startsWith("/tmp/")) {
+      const filename = path.basename(slide.videoUrl);
+      const dest = path.join(bundlePublic, filename);
+      try { await fs.copyFile(slide.videoUrl, dest); } catch {}
+      slide.videoUrl = `/public/${filename}`;
     }
   }
   if (payload.bgmUrl && payload.bgmUrl.startsWith("/tmp/")) {

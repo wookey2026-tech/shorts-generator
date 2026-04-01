@@ -6,6 +6,7 @@ import type { SubtitleStyle } from "../types";
 
 export const SlideCanvaClean: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   subtitleFontSize?: number;
@@ -21,7 +22,7 @@ export const SlideCanvaClean: React.FC<{
   onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
 }> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, videoUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
   slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -30,7 +31,7 @@ export const SlideCanvaClean: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#fafafa", overflow: "hidden" }}>
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
       <AbsoluteFill style={{ justifyContent: "flex-end" }}>
         <div style={{ width: "100%", height: "15%", backgroundColor: "#fff", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", position: "relative", padding: "0 40px" }}>
           <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: `${barWidth}%`, maxWidth: 120, height: 4, backgroundColor: "#6366f1", borderRadius: 2 }} />

@@ -6,6 +6,7 @@ import type { SubtitleStyle } from "../types";
 
 export const SlideMagazine: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -20,7 +21,7 @@ export const SlideMagazine: React.FC<{
   subtitleEditMode?: boolean;
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
-}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
+}> = ({ imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -36,7 +37,7 @@ export const SlideMagazine: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#111", overflow: "hidden" }}>
       {/* Fullscreen image with camera movement */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Top masthead area */}
       <div style={{

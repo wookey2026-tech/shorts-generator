@@ -1,11 +1,12 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig, OffthreadVideo, staticFile } from "remotion";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
 
 export const SlideCinematic: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -20,7 +21,7 @@ export const SlideCinematic: React.FC<{
   subtitleEditMode?: boolean;
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
-}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
+}> = ({ imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames, width } = useVideoConfig();
 
@@ -34,8 +35,12 @@ export const SlideCinematic: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
-      {/* Full image with camera movement */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      {/* Full image or video background */}
+      {videoUrl ? (
+        <OffthreadVideo src={staticFile(videoUrl)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      ) : (
+        <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      )}
 
       {/* Teal & Orange color grading overlay - very subtle 15% */}
       <AbsoluteFill style={{

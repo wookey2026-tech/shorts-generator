@@ -6,6 +6,7 @@ import type { SubtitleStyle } from "../types";
 
 export const SlideVintage: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -21,7 +22,7 @@ export const SlideVintage: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
 }> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
   slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -40,7 +41,7 @@ export const SlideVintage: React.FC<{
         position: "absolute", inset: 0,
         filter: "sepia(0.3) saturate(0.8) brightness(0.95) contrast(1.05)",
       }}>
-        <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
+        <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
 
       {/* Warm color overlay */}

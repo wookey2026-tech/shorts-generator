@@ -6,6 +6,7 @@ import type { SubtitleStyle } from "../types";
 
 export const SlideMinimalDark: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   subtitleFontSize?: number;
@@ -21,13 +22,13 @@ export const SlideMinimalDark: React.FC<{
   onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
 }> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, videoUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition,
   slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#0d0d0d", overflow: "hidden" }}>
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Subtle bottom gradient only - 20% opacity */}
       <div style={{

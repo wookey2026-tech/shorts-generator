@@ -63,6 +63,7 @@ function getTransitionPresentation(id: TransitionId): any {
 
 const templateComponents: Record<TemplateId, React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -167,6 +168,7 @@ export const ShortsVideo: React.FC<ShortsProps> = ({
                 <EffectRenderer effectId={effect || "none"}>
                   <SlideComponent
                     imageUrl={s.imageUrl}
+                    videoUrl={s.videoUrl}
                     text={s.text}
                     subtitleStyle={subtitleStyle}
                     prompt={s.prompt}

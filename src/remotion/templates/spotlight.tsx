@@ -15,6 +15,7 @@ const SPOT_POSITIONS = [
 
 export const SlideSpotlight: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -30,7 +31,7 @@ export const SlideSpotlight: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
 }> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
   slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -54,7 +55,7 @@ export const SlideSpotlight: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       {/* Full image */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || "")} />
 
       {/* Spotlight mask - dark everywhere except spotlight circle */}
       <AbsoluteFill style={{

@@ -4,6 +4,7 @@ import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlideComic: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   subtitleFontSize?: number;
@@ -18,7 +19,7 @@ export const SlideComic: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
-}> = ({ imageUrl, text, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
+}> = ({ imageUrl, videoUrl, text, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
@@ -28,7 +29,7 @@ export const SlideComic: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       {/* Fullscreen image */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Right side icon bar - BIGGER */}
       <div style={{

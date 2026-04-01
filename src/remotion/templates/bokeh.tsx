@@ -13,6 +13,7 @@ const BOKEH_SETS = [
 
 export const SlideBokeh: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -28,7 +29,7 @@ export const SlideBokeh: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
 }> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
   slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -40,7 +41,7 @@ export const SlideBokeh: React.FC<{
     <AbsoluteFill style={{ backgroundColor: "#0a0a14", overflow: "hidden" }}>
       {/* Blurred background image */}
       <div style={{ position: "absolute", inset: -20, filter: "blur(3px) brightness(0.85)" }}>
-        <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
+        <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
 
       {/* Bokeh circles */}

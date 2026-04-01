@@ -8,6 +8,7 @@ const NEON_COLORS = ["#00f5ff", "#ff00ff", "#39ff14", "#ff8c00", "#b829dd"];
 
 export const SlideGradientWave: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -22,7 +23,7 @@ export const SlideGradientWave: React.FC<{
   subtitleEditMode?: boolean;
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
-}> = ({ imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
+}> = ({ imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -46,7 +47,7 @@ export const SlideGradientWave: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#0a0a14", overflow: "hidden" }}>
       {/* Fullscreen image with camera movement */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Neon rectangle frame */}
       <div

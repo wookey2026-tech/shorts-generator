@@ -1,16 +1,17 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, staticFile, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { CameraPreset } from "../../lib/camera-detect";
 export type { CameraPreset } from "../../lib/camera-detect";
 export { detectCameraPreset, CAMERA_PRESETS } from "../../lib/camera-detect";
 
 type Props = {
   imageUrl: string;
+  videoUrl?: string;
   preset: CameraPreset;
   children?: React.ReactNode;
 };
 
-export const CameraMove: React.FC<Props> = ({ imageUrl, preset, children }) => {
+export const CameraMove: React.FC<Props> = ({ imageUrl, videoUrl, preset, children }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const t = frame / durationInFrames; // 0→1 normalized time
@@ -138,7 +139,17 @@ export const CameraMove: React.FC<Props> = ({ imageUrl, preset, children }) => {
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      {imageUrl ? (
+      {videoUrl ? (
+        <OffthreadVideo
+          src={videoUrl.startsWith('http') ? videoUrl : staticFile(videoUrl)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            ...getTransform(),
+          }}
+        />
+      ) : imageUrl ? (
         <Img
           src={imageUrl}
           style={{

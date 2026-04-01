@@ -6,6 +6,7 @@ import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlidePaper: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   subtitleFontSize?: number;
@@ -20,7 +21,7 @@ export const SlidePaper: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
-}> = ({ imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
+}> = ({ imageUrl, videoUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -38,7 +39,7 @@ export const SlidePaper: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#abc1d1", overflow: "hidden" }}>
       {/* Image fullscreen */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Chat overlay - short, bottom only, light */}
       <div style={{

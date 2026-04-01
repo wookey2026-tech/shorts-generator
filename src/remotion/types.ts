@@ -1,5 +1,6 @@
 export type Slide = {
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   prompt: string;
   durationSec: number;

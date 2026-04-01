@@ -15,6 +15,7 @@ const OVERLAY_GRADIENTS = [
 
 export const SlideCapcutBold: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -30,7 +31,7 @@ export const SlideCapcutBold: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
 }> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
+  imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition,
   slideIndex = 0, subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -39,7 +40,7 @@ export const SlideCapcutBold: React.FC<{
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")}>
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || "")}>
         <AbsoluteFill style={{ background: overlayGradient }} />
         <SubtitleRenderer
           text={text}

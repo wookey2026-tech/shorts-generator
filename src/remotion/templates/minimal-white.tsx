@@ -4,6 +4,7 @@ import { CameraMove, detectCameraPreset } from '../camera/CameraMove';
 
 export const SlideMinimalWhite: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   subtitleFontSize?: number;
@@ -18,7 +19,7 @@ export const SlideMinimalWhite: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
-}> = ({ imageUrl, text, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
+}> = ({ imageUrl, videoUrl, text, prompt, subtitleEditMode, onSubtitleMove, onSubtitleResize }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
 
@@ -28,7 +29,7 @@ export const SlideMinimalWhite: React.FC<{
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       {/* Image FULLSCREEN - the album art IS the background */}
-      <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+      <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
 
       {/* Dark gradient overlay for UI readability */}
       <AbsoluteFill style={{ background: "linear-gradient(transparent 30%, rgba(0,0,0,0.7) 100%)" }} />

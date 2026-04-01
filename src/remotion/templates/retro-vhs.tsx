@@ -6,6 +6,7 @@ import type { SubtitleStyle } from "../types";
 
 export const SlideRetroVhs: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   prompt?: string;
@@ -21,7 +22,7 @@ export const SlideRetroVhs: React.FC<{
   onSubtitleMove?: (x: number, y: number) => void;
   onSubtitleResize?: (fontSize: number) => void;
 }> = ({
-  imageUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
+  imageUrl, videoUrl, text, subtitleStyle, prompt, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
   subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -50,7 +51,7 @@ export const SlideRetroVhs: React.FC<{
         transform: `translateX(${rgbShift}px)`,
         filter: "saturate(1.05) contrast(1.0)",
       }}>
-        <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
+        <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || "")} />
       </div>
 
       {/* VHS overlay effects */}

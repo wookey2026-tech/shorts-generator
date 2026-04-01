@@ -14,6 +14,7 @@ const GRADIENTS = [
 
 export const SlideFullText: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   subtitleFontSize?: number;
@@ -29,7 +30,7 @@ export const SlideFullText: React.FC<{
   onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
 }> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex,
+  imageUrl, videoUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex,
   subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -48,7 +49,7 @@ export const SlideFullText: React.FC<{
     <AbsoluteFill style={{ background: gradient, overflow: "hidden" }}>
       {imageUrl && (
         <div style={{ position: "absolute", inset: 0, filter: "brightness(0.3)" }}>
-          <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || "")} />
+          <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || "")} />
         </div>
       )}
       <AbsoluteFill style={{

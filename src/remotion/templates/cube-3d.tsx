@@ -65,7 +65,7 @@ const Ring: React.FC = () => {
 };
 
 export const SlideCube3D: React.FC<{
-  imageUrl: string; text: string; subtitleStyle: string;
+  imageUrl: string; videoUrl?: string; text: string; subtitleStyle: string;
   prompt?: string; subtitleFontSize?: number; subtitleColor?: string;
   subtitlePosition?: "bottom" | "center" | "top"; slideIndex?: number;
   subtitleDelay?: number; subtitleRotation?: number; subtitlePixelY?: number | null;

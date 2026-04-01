@@ -9,6 +9,7 @@ const POLAROID_ANGLES = [-8, 3, -5, 6, -2];
 
 export const SlidePolaroid: React.FC<{
   imageUrl: string;
+  videoUrl?: string;
   text: string;
   subtitleStyle: string;
   subtitleFontSize?: number;
@@ -24,7 +25,7 @@ export const SlidePolaroid: React.FC<{
   onSubtitleResize?: (fontSize: number) => void;
   prompt?: string;
 }> = ({
-  imageUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
+  imageUrl, videoUrl, text, subtitleStyle, subtitleFontSize, subtitleColor, subtitlePosition, slideIndex = 0,
   subtitleDelay, subtitleRotation, subtitlePixelY, subtitlePixelX, prompt,
   subtitleEditMode, onSubtitleMove, onSubtitleResize,
 }) => {
@@ -53,7 +54,7 @@ export const SlidePolaroid: React.FC<{
         }}>
           {/* Photo area – 3:4 ratio */}
           <div style={{ width: 690, height: 920, overflow: "hidden", backgroundColor: "#eee", position: "relative" }}>
-            <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
+            <CameraMove imageUrl={imageUrl} videoUrl={videoUrl} preset={detectCameraPreset(prompt || '')} />
           </div>
 
           {/* Caption area handled by SubtitleRenderer */}
