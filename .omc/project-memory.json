@@ -160,8 +160,8 @@
   "hotPaths": [
     {
       "path": "src/remotion/camera/CameraMove.tsx",
-      "accessCount": 6,
-      "lastAccessed": 1775072869603,
+      "accessCount": 7,
+      "lastAccessed": 1775093542934,
       "type": "file"
     },
     {

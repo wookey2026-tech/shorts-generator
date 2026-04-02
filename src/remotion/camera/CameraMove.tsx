@@ -141,7 +141,7 @@ export const CameraMove: React.FC<Props> = ({ imageUrl, videoUrl, preset, childr
     <AbsoluteFill style={{ overflow: "hidden" }}>
       {videoUrl ? (
         <Video
-          src={videoUrl.startsWith('http') ? videoUrl : staticFile(videoUrl)}
+          src={videoUrl.startsWith('blob:') || videoUrl.startsWith('http') ? videoUrl : staticFile(videoUrl)}
           style={{
             width: "100%",
             height: "100%",
