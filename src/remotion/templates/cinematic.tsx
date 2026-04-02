@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig, OffthreadVideo, staticFile } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig, Video, staticFile } from "remotion";
 import { CameraMove, detectCameraPreset } from "../camera/CameraMove";
 import { SubtitleRenderer } from "../subtitles/SubtitleRenderer";
 import type { SubtitleStyle } from "../types";
@@ -37,7 +37,7 @@ export const SlideCinematic: React.FC<{
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       {/* Full image or video background */}
       {videoUrl ? (
-        <OffthreadVideo src={staticFile(videoUrl)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <Video src={videoUrl.startsWith('blob:') || videoUrl.startsWith('http') ? videoUrl : staticFile(videoUrl)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       ) : (
         <CameraMove imageUrl={imageUrl} preset={detectCameraPreset(prompt || '')} />
       )}

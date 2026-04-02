@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, staticFile, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, Video, staticFile, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { CameraPreset } from "../../lib/camera-detect";
 export type { CameraPreset } from "../../lib/camera-detect";
 export { detectCameraPreset, CAMERA_PRESETS } from "../../lib/camera-detect";
@@ -140,7 +140,7 @@ export const CameraMove: React.FC<Props> = ({ imageUrl, videoUrl, preset, childr
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       {videoUrl ? (
-        <OffthreadVideo
+        <Video
           src={videoUrl.startsWith('http') ? videoUrl : staticFile(videoUrl)}
           style={{
             width: "100%",
