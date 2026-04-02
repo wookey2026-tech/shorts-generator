@@ -201,6 +201,12 @@
       "type": "file"
     },
     {
+      "path": "src/components/ShortsGenerator.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1775092710323,
+      "type": "file"
+    },
+    {
       "path": "src/remotion/types.ts",
       "accessCount": 1,
       "lastAccessed": 1775043163110,
@@ -282,6 +288,12 @@
       "path": "scripts/render-kyungbok-scholarship.ts",
       "accessCount": 1,
       "lastAccessed": 1775043510429,
+      "type": "file"
+    },
+    {
+      "path": "src/components/VideoPreview.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1775092728776,
       "type": "file"
     }
   ],
