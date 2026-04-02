@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"python3 -c \\\"\\nimport google.genai as genai\\nclient = genai.Client(api_key='AIzaSyDp8G6bcv54ExFkh1ywj9eXK0N16xN3U7M')\\ndocs = list(client.file_search_stores.documents.list(parent='fileSear...",
+  "error": "Exit code 1\nTraceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"/usr/local/lib/python3.12/dist-packages/google/genai/documents.py\", line 325, in list\n    self._list(parent=parent, config=config),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/google/genai/documents.py\", line 286, in _list\n    response = self._api_client.request('get', path, request_dict, http_options)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...",
+  "timestamp": "2026-04-01T20:19:01.447Z",
+  "retry_count": 1
+}

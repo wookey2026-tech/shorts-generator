@@ -335,7 +335,8 @@ export function ShortsGenerator() {
 
   const previewSlides = useMemo(
     () => slides.map((s) => ({
-      imageUrl: s.imagePreview,
+      imageUrl: s.image?.type.startsWith('video/') ? '' : (s.imagePreview || ''),
+      videoUrl: s.image?.type.startsWith('video/') ? s.imagePreview : undefined,
       text: s.subtitle || "텍스트를 입력하세요",
       prompt: s.subtitle,
       durationSec: s.durationSec,
@@ -728,7 +729,11 @@ export function ShortsGenerator() {
                         }}
                       >
                         {slide.imagePreview ? (
-                          <img src={slide.imagePreview} alt={`${i + 1}`} className="w-full h-full object-cover" />
+                          slide.image?.type.startsWith('video/') ? (
+                            <video src={slide.imagePreview} className="w-full h-full object-cover" muted autoPlay loop />
+                          ) : (
+                            <img src={slide.imagePreview} alt={`${i + 1}`} className="w-full h-full object-cover" />
+                          )
                         ) : (
                           <div className="text-gray-500 text-xs text-center">
                             <div className="text-lg">+</div>
